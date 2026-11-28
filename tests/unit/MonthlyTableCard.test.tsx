@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import MonthlyTableCard from '../../src/components/cards/MonthlyTableCard'
-import type { DataPoint, MonthlyRollup } from '../../src/types/schema'
+import type { DataPoint, MonthlyRollup, ReleaseEntry } from '../../src/types/schema'
 
 const mockRollups: MonthlyRollup[] = [
   { yearMonth: '2025-01', installsEndOfMonth: 1000, installsGained: 200, avgRating: 4.5, ratingCountEndOfMonth: 50, openVsxDownloadsEndOfMonth: 100, dataPointsInMonth: 10, starsEndOfMonth: 50, forksEndOfMonth: 10, contributionsEndOfMonth: 5 },
@@ -32,6 +32,13 @@ const dataFixture: DataPoint[] = [
   makePoint('2025-01-06T00:00:00.000Z', 1010),
   makePoint('2025-01-07T00:00:00.000Z', 1050),
   makePoint('2025-01-08T00:00:00.000Z', 1060),
+]
+
+// Jan 2025: two releases, Feb 2025: none, Mar 2025: one.
+const releasesFixture: ReleaseEntry[] = [
+  { version: '1.0.0', publishedAt: '2025-01-04T10:00:00.000Z', installsAtRelease: 900 },
+  { version: '1.1.0', publishedAt: '2025-01-20T10:00:00.000Z', installsAtRelease: 950 },
+  { version: '1.2.0', publishedAt: '2025-03-02T10:00:00.000Z', installsAtRelease: 1900 },
 ]
 
 describe('MonthlyTableCard', () => {
@@ -152,11 +159,41 @@ describe('MonthlyTableCard', () => {
     expect(rows[1]).toHaveTextContent('10')
   })
 
+  it('counts the releases published in each month', () => {
+    render(<MonthlyTableCard rollups={mockRollups} releases={releasesFixture} />)
+
+    const jan = screen.getByText('Jan 2025').closest('tr')!
+    expect(within(jan).getByTitle('2 releases: 1.0.0, 1.1.0')).toHaveTextContent('2')
+
+    const feb = screen.getByText('Feb 2025').closest('tr')!
+    expect(within(feb).getByTitle('No releases published in this month')).toHaveTextContent('0')
+
+    const mar = screen.getByText('Mar 2025').closest('tr')!
+    expect(within(mar).getByTitle('1 release: 1.2.0')).toHaveTextContent('1')
+  })
+
+  it('sorts by number of releases when clicking that header', () => {
+    render(<MonthlyTableCard rollups={mockRollups} releases={releasesFixture} />)
+    fireEvent.click(screen.getByText('Releases'))
+    const rows = screen.getAllByRole('row')
+    // Descending by default: Jan 2025 has the most releases (2), Feb 2025 none.
+    expect(rows[1]).toHaveTextContent('Jan 2025')
+    expect(rows[2]).toHaveTextContent('Mar 2025')
+    expect(rows[3]).toHaveTextContent('Feb 2025')
+  })
+
+  it('renders an em dash for the Releases column when release history is unavailable', () => {
+    render(<MonthlyTableCard rollups={mockRollups} />)
+    const table = screen.getByRole('table')
+    expect(within(table).getAllByTitle('No release data for this extension')).toHaveLength(3)
+  })
+
   it('renders all column headers', () => {
     render(<MonthlyTableCard rollups={mockRollups} />)
     expect(screen.getByText('Month')).toBeInTheDocument()
     expect(screen.getByText('Installs (EOM)')).toBeInTheDocument()
     expect(screen.getByText('Gained')).toBeInTheDocument()
+    expect(screen.getByText('Releases')).toBeInTheDocument()
     expect(screen.getByText('Avg Rating')).toBeInTheDocument()
     expect(screen.getByText('Data Points')).toBeInTheDocument()
     expect(screen.getByText('Stars')).toBeInTheDocument()
@@ -206,15 +243,17 @@ describe('MonthlyTableCard', () => {
   it('renders em dashes when no time-series data is provided', () => {
     render(<MonthlyTableCard rollups={mockRollups} />)
     const table = screen.getByRole('table')
-    expect(within(table).getAllByText('—')).toHaveLength(6)
+    // 3 months × (top day, weekday distribution, releases)
+    expect(within(table).getAllByText('—')).toHaveLength(9)
     expect(screen.queryByText(/Daily installs are derived/)).toBeNull()
   })
 
   it('renders em dashes for months without daily data and explains the derivation', () => {
     render(<MonthlyTableCard rollups={mockRollups} data={dataFixture} />)
     const table = screen.getByRole('table')
-    // Feb 2025 and Mar 2025 have no daily points in the fixture
-    expect(within(table).getAllByText('—')).toHaveLength(4)
+    // Feb 2025 and Mar 2025 have no daily points in the fixture (2 cols each),
+    // plus the Releases column for all three months
+    expect(within(table).getAllByText('—')).toHaveLength(7)
     expect(screen.getByText(/Daily installs are derived/)).toBeInTheDocument()
   })
 

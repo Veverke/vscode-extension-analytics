@@ -19,9 +19,10 @@ import { getExtensionIconUrl } from '../utils/icons'
 import { computeVelocity } from '../metrics/velocity'
 import { detectPeaks } from '../metrics/peaks'
 import { computeReleaseImpact } from '../metrics/releaseCorrelation'
+import { computeMonthlyReleases } from '../metrics/monthlyReleases'
 import React, { useState } from 'react'
 import CompetitorList from '../components/cards/CompetitorList'
-import type { MonthlyRollup, DataPoint } from '../types/schema'
+import type { MonthlyRollup, DataPoint, ReleaseEntry } from '../types/schema'
 
 export default function ExtensionDetail() {
   const { extensionId } = useParams<{ extensionId: string }>()
@@ -35,7 +36,7 @@ export default function ExtensionDetail() {
     error: extensionsError,
   } = useExtensions()
   const { data, loading, error } = useExtensionData(extensionId ?? '')
-  const { releases } = useReleaseData(extensionId ?? '')
+  const { releases, loading: releasesLoading } = useReleaseData(extensionId ?? '')
   const { events } = useEvents()
   const { rollups: monthlyRollups } = useMonthlyRollups(extensionId ?? '')
   const [projectionMonths, setProjectionMonths] = useState(1)
@@ -270,7 +271,7 @@ export default function ExtensionDetail() {
             <div className="monthly-export-buttons">
               <button
                 className="btn btn--sm"
-                onClick={() => exportCsv(monthlyRollups, extension.id)}
+                onClick={() => exportCsv(monthlyRollups, extension.id, releases)}
               >
                 Export Report (CSV)
               </button>
@@ -284,7 +285,11 @@ export default function ExtensionDetail() {
           </div>
           <MonthlyInstallsChart rollups={monthlyRollups} />
           <div style={{ marginTop: 'var(--space-md)' }}>
-            <MonthlyTableCard rollups={monthlyRollups} data={data} />
+            <MonthlyTableCard
+              rollups={monthlyRollups}
+              data={data}
+              releases={releasesLoading ? undefined : releases}
+            />
           </div>
         </section>
       </div>
@@ -339,12 +344,14 @@ function ProjectionSummary({ data, projectionMonths, currentInstalls }: { data: 
   )
 }
 
-function exportCsv(rollups: MonthlyRollup[], extensionId: string): void {
-  const headers = ['YearMonth', 'InstallsEndOfMonth', 'InstallsGained', 'AvgRating', 'RatingCountEndOfMonth', 'OpenVsxDownloadsEndOfMonth', 'DataPointsInMonth']
+function exportCsv(rollups: MonthlyRollup[], extensionId: string, releases: ReleaseEntry[] = []): void {
+  const releasesByMonth = computeMonthlyReleases(releases)
+  const headers = ['YearMonth', 'InstallsEndOfMonth', 'InstallsGained', 'Releases', 'AvgRating', 'RatingCountEndOfMonth', 'OpenVsxDownloadsEndOfMonth', 'DataPointsInMonth']
   const rows = rollups.map(r => [
     r.yearMonth,
     r.installsEndOfMonth,
     r.installsGained,
+    releasesByMonth.get(r.yearMonth)?.count ?? 0,
     r.avgRating,
     r.ratingCountEndOfMonth,
     r.openVsxDownloadsEndOfMonth,

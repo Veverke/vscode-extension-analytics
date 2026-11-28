@@ -110,7 +110,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Only Chromium is needed for smoke tests; --with-deps installs OS-level libs
+      # Only Chromium is needed for smoke tests; --with-deps installs OS-level libs.
+      # NOTE: @playwright/test must stay new enough to support the current
+      # `ubuntu-latest` image (e.g. 26.04). Older releases abort with
+      # "Playwright does not support chromium on ubuntuXX.YY-x64" before any
+      # test runs — bump the dependency when the runner image is upgraded.
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 

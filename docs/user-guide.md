@@ -418,6 +418,19 @@ A release's **active window** starts when it is published and ends when the next
 
 Because the gained amounts and the day count always use the same window boundary, the per-day rates of a superseded release stay stable — they do not keep shrinking just because time passes.
 
+**Release cadence:**
+
+Two summary figures sit above the release table:
+
+```
+LongestHiatus = max(PublishedAt[i] − PublishedAt[i−1])   over consecutive releases
+AvgInterval   = (NewestPublishedAt − OldestPublishedAt) / (ReleaseCount − 1)
+```
+
+Both are measured **only between two releases that actually shipped**. The open-ended time since the newest release is deliberately left out, so a project that has not published in months does not inflate its average cadence, and an in-progress gap never takes the "longest hiatus" record from a real interval between two shipped versions. Releases with an unparsable publish date are ignored, and with fewer than two releases both figures show **N/A**.
+
+**Interpretation:** an `AvgInterval` of **14 days** means users can expect a new version roughly every two weeks, and a `LongestHiatus` well above that number marks the stretch where development stalled (or where the project's cadence changed for good). Ties for the longest hiatus are reported for the earliest such gap.
+
 **Example:**
 
 ```
@@ -492,6 +505,7 @@ Shows installs gained each month as a bar chart, making it easy to spot seasonal
 | **YearMonth** | The calendar month (e.g., "2026-05") |
 | **Installs End of Month** | Total installs at month end |
 | **Installs Gained** | New installs during the month |
+| **Releases** | Number of Marketplace versions published during the month (by publish date, UTC) — a month can have any number of releases (0, 1 or N). Hover a count to see the versions |
 | **Top Install Days** | The three UTC calendar days with the most installs that month (date, weekday, installs), highest first |
 | **Weekday Distribution** | Installs per weekday (Sun → Sat). The bar compares the **average installs per occurrence** of each weekday in the month; the % is that weekday's share of the month's installs |
 | **Avg Rating** | Average rating during the month |
@@ -624,7 +638,7 @@ Exports the monthly rollup data as a CSV file suitable for spreadsheet applicati
 
 **File name:** `<extension-id>-monthly.csv`
 
-**Columns:** `YearMonth, InstallsEndOfMonth, InstallsGained, AvgRating, RatingCountEndOfMonth, OpenVsxDownloadsEndOfMonth, DataPointsInMonth`
+**Columns:** `YearMonth, InstallsEndOfMonth, InstallsGained, Releases, AvgRating, RatingCountEndOfMonth, OpenVsxDownloadsEndOfMonth, DataPointsInMonth`
 
 ### JSON Export
 
@@ -682,5 +696,7 @@ Exports the raw monthly rollup data as a JSON file for programmatic analysis.
 | **Installs gained (release)** | `NextReleaseInstalls - ThisReleaseInstalls` | [0, +∞) |
 | **Installs per day (release)** | `InstallsGained / DaysActive` (days until the next release, or until the latest data point for the newest release) | [0, +∞) |
 | **Downloads per day (release)** | `DownloadsGained / DaysActive` (same window as installs) | [0, +∞) |
+| **Longest hiatus (release)** | `max(PublishedAt[i] - PublishedAt[i-1])` over consecutive releases (open-ended time since the newest release is excluded) | [0, +∞) days |
+| **Avg release interval** | `(NewestPublishedAt - OldestPublishedAt) / (ReleaseCount - 1)` | [0, +∞) days |
 | **Recency factor** | `max(0, 1 - daysSinceLastPoint / 30)` | [0, +1] |
 | **R² (linear regression)** | Coefficient of determination | [0, +1] |

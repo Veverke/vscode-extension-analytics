@@ -227,7 +227,7 @@ Click any extension to see:
 - **GitHub chart** — stars, forks, and contributions over time.
 - **30-day projections** with confidence indicators (R²) and adjustable horizon.
 - **Peak markers** — vertical reference lines at detected spike events.
-- **Release impact table** — installs gained per version, sorted by impact.
+- **Release impact table** — installs gained per version, sorted by impact, plus release cadence (average days between releases and the longest hiatus).
 - **Event annotations** — dashed lines for developer-defined events.
 - **Metrics panel** — momentum score, velocity, acceleration, projection.
 - **Monthly Statistics** — per-month install gains, average rating, with CSV/JSON export.

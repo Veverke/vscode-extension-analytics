@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ReleaseImpact } from '../../metrics/releaseCorrelation';
+import { computeReleaseCadence } from '../../metrics/releaseCadence';
 
 export type SortField = keyof Pick<
   ReleaseImpact,
@@ -21,6 +22,10 @@ function formatDate(iso: string): string {
     month: 'short',
     day: 'numeric',
   });
+}
+
+function formatDays(days: number): string {
+  return `${days} ${days === 1 ? 'day' : 'days'}`;
 }
 
 /**
@@ -99,9 +104,42 @@ export default function ReleaseImpactPanel({ impacts, githubRepo }: Props) {
     return sortAsc ? ' ▲' : ' ▼';
   };
 
+  // Release cadence is derived from the same release list the table renders, so
+  // the summary and the rows can never disagree.
+  const cadence = computeReleaseCadence(impacts);
+  const { averageDaysBetweenReleases, longestHiatus } = cadence;
+
   return (
     <section className="release-section" aria-label="Release Impact">
       <h2>Release Impact</h2>
+      <div className="release-cadence" role="group" aria-label="Release cadence">
+        <div className="release-cadence__item">
+          <p className="release-cadence__label">Longest Hiatus</p>
+          <p className="release-cadence__value" data-testid="release-longest-hiatus">
+            {longestHiatus ? formatDays(longestHiatus.days) : 'N/A'}
+          </p>
+          <p className="release-cadence__detail">
+            {longestHiatus
+              ? `${longestHiatus.fromVersion} → ${longestHiatus.toVersion} · ${formatDate(
+                  longestHiatus.fromPublishedAt
+                )} → ${formatDate(longestHiatus.toPublishedAt)}`
+              : 'Needs at least two releases'}
+          </p>
+        </div>
+        <div className="release-cadence__item">
+          <p className="release-cadence__label">Avg. Release Interval</p>
+          <p className="release-cadence__value" data-testid="release-avg-interval">
+            {averageDaysBetweenReleases !== null
+              ? formatDays(Number(averageDaysBetweenReleases.toFixed(1)))
+              : 'N/A'}
+          </p>
+          <p className="release-cadence__detail">
+            {averageDaysBetweenReleases !== null
+              ? `Based on ${cadence.releaseCount} releases`
+              : 'Needs at least two releases'}
+          </p>
+        </div>
+      </div>
       <table className="release-table">
         <thead>
           <tr>

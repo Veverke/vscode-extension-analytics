@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { DataPoint, MonthlyRollup } from '../../types/schema'
+import { DataPoint, MonthlyRollup, ReleaseEntry } from '../../types/schema'
 import FormulaTooltip from '../annotations/FormulaTooltip'
 import {
   computeDailyInstalls,
@@ -8,6 +8,10 @@ import {
   WEEKDAY_SHORT,
   type MonthlyDayStats,
 } from '../../metrics/dailyInstalls'
+import {
+  computeMonthlyReleases,
+  type MonthlyReleases,
+} from '../../metrics/monthlyReleases'
 
 interface Props {
   rollups: MonthlyRollup[]
@@ -16,12 +20,18 @@ interface Props {
    * distribution. When omitted, those two columns render an em dash.
    */
   data?: DataPoint[]
+  /**
+   * Release history used to count how many versions shipped each month.
+   * When omitted, the Releases column renders an em dash.
+   */
+  releases?: ReleaseEntry[]
 }
 
 type SortKey =
   | 'yearMonth'
   | 'installsEndOfMonth'
   | 'installsGained'
+  | 'releasesInMonth'
   | 'topDayInstalls'
   | 'avgRating'
   | 'dataPointsInMonth'
@@ -50,6 +60,7 @@ function formatDay(date: string): string {
 }
 
 const NO_DAILY_DATA_TITLE = 'No daily data for this month'
+const NO_RELEASE_DATA_TITLE = 'No release data for this extension'
 
 function TopInstallDaysCell({ stats }: { stats: MonthlyDayStats | undefined }) {
   const topDays = stats?.topDays ?? []
@@ -125,7 +136,29 @@ function WeekdayDistributionCell({ stats }: { stats: MonthlyDayStats | undefined
   )
 }
 
-export default function MonthlyTableCard({ rollups, data }: Props) {
+/**
+ * Number of versions published during the month. The native tooltip lists the
+ * versions so a busy month can be inspected without leaving the table.
+ */
+function ReleasesCell({ stats }: { stats: MonthlyReleases | undefined }) {
+  const count = stats?.count ?? 0
+  if (count === 0) {
+    return (
+      <span className="monthly-table__muted" title="No releases published in this month">
+        0
+      </span>
+    )
+  }
+
+  const versions = stats!.versions.join(', ')
+  return (
+    <span title={`${count} ${count === 1 ? 'release' : 'releases'}: ${versions}`}>
+      {formatNum(count)}
+    </span>
+  )
+}
+
+export default function MonthlyTableCard({ rollups, data, releases }: Props) {
   const [sortKey, setSortKey] = useState<SortKey>('yearMonth')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
 
@@ -146,6 +179,12 @@ export default function MonthlyTableCard({ rollups, data }: Props) {
     return map
   }, [data, rollups])
 
+  // Release counts per month (`null` = release history not available).
+  const releasesByMonth = useMemo(
+    () => (releases ? computeMonthlyReleases(releases) : null),
+    [releases]
+  )
+
   const sorted = useMemo(() => {
     const sorted = [...rollups].sort((a, b) => {
       let cmp = 0
@@ -158,6 +197,11 @@ export default function MonthlyTableCard({ rollups, data }: Props) {
           break
         case 'installsGained':
           cmp = a.installsGained - b.installsGained
+          break
+        case 'releasesInMonth':
+          cmp =
+            (releasesByMonth?.get(a.yearMonth)?.count ?? 0) -
+            (releasesByMonth?.get(b.yearMonth)?.count ?? 0)
           break
         case 'topDayInstalls': {
           const aTop = dayStatsByMonth.get(a.yearMonth)?.topDays[0]?.installs ?? -1
@@ -184,7 +228,7 @@ export default function MonthlyTableCard({ rollups, data }: Props) {
       return sortDir === 'desc' ? -cmp : cmp
     })
     return sorted
-  }, [rollups, dayStatsByMonth, sortKey, sortDir])
+  }, [rollups, dayStatsByMonth, releasesByMonth, sortKey, sortDir])
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) {
@@ -217,6 +261,13 @@ export default function MonthlyTableCard({ rollups, data }: Props) {
             </th>
             <th onClick={() => toggleSort('installsGained')} style={{ cursor: 'pointer' }}>
               Gained <SortIcon column="installsGained" />
+            </th>
+            <th
+              onClick={() => toggleSort('releasesInMonth')}
+              style={{ cursor: 'pointer' }}
+              title="Number of Marketplace versions published in the month (by publish date, UTC). A month can have any number of releases."
+            >
+              Releases <SortIcon column="releasesInMonth" />
             </th>
             <th
               onClick={() => toggleSort('topDayInstalls')}
@@ -263,6 +314,15 @@ export default function MonthlyTableCard({ rollups, data }: Props) {
                   </FormulaTooltip>
                 ) : (
                   <span>+{formatNum(row.installsGained)}</span>
+                )}
+              </td>
+              <td>
+                {releasesByMonth === null ? (
+                  <span className="monthly-table__muted" title={NO_RELEASE_DATA_TITLE}>
+                    —
+                  </span>
+                ) : (
+                  <ReleasesCell stats={releasesByMonth.get(row.yearMonth)} />
                 )}
               </td>
               <td>

@@ -232,5 +232,45 @@ it('builds absolute github.com URLs when githubRepo is a bare owner/repo string'
       const href = link.getAttribute('href') ?? '';
       expect(href).not.toMatch(/vv\d/);
     }
+});
+
+  it('shows the release cadence summary derived from the same releases', () => {
+    render(<ReleaseImpactPanel impacts={getImpacts()} />);
+
+    // Fixture releases: 2026-05-18 → 05-21 → 05-24 (two ~3-day intervals)
+    expect(screen.getByTestId('release-longest-hiatus')).toHaveTextContent('3 days');
+    expect(screen.getByTestId('release-avg-interval')).toHaveTextContent('3.1 days');
+  });
+
+  it('names the versions spanned by the longest hiatus', () => {
+    render(<ReleaseImpactPanel impacts={getImpacts()} />);
+
+    expect(screen.getByText(/1\.0\.0 → 1\.1\.0/)).toBeInTheDocument();
+    expect(screen.getByText(/Based on 3 releases/)).toBeInTheDocument();
+  });
+
+  it('uses the singular "day" for a one-day interval', () => {
+    const [first, second] = getImpacts();
+    const impacts = [
+      { ...first, publishedAt: '2026-05-18T08:00:00.000Z' },
+      { ...second, publishedAt: '2026-05-19T08:00:00.000Z' },
+    ];
+    render(<ReleaseImpactPanel impacts={impacts} />);
+
+    expect(screen.getByTestId('release-longest-hiatus')).toHaveTextContent('1 day');
+    expect(screen.getByTestId('release-avg-interval')).toHaveTextContent('1 day');
+  });
+
+  it('shows N/A cadence when there are fewer than two releases', () => {
+    render(<ReleaseImpactPanel impacts={getImpacts().slice(0, 1)} />);
+
+    expect(screen.getByTestId('release-longest-hiatus')).toHaveTextContent('N/A');
+    expect(screen.getByTestId('release-avg-interval')).toHaveTextContent('N/A');
+    expect(screen.getAllByText('Needs at least two releases')).toHaveLength(2);
+  });
+
+  it('labels the cadence group for assistive tech', () => {
+    render(<ReleaseImpactPanel impacts={getImpacts()} />);
+    expect(screen.getByRole('group', { name: 'Release cadence' })).toBeInTheDocument();
   });
 });

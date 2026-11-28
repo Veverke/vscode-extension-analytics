@@ -120,12 +120,18 @@ export default function ExtensionDetail() {
     data.length > 0 ? data[data.length - 1].marketplace.installs : 0
   const currentDownloads =
     data.length > 0 ? (data[data.length - 1].openVsx?.downloads ?? null) : null
+  // The newest release's "per day" rates must be measured up to the latest
+  // collected data point (not the wall clock), otherwise they decay whenever
+  // the collector hasn't run recently.
+  const lastDataPointMs =
+    data.length > 0 ? new Date(data[data.length - 1].ts).getTime() : Date.now()
 
   const annotations = buildEventReferenceLines(events, releases)
   const releaseImpacts = computeReleaseImpact(
     releases,
     currentInstalls,
-    currentDownloads
+    currentDownloads,
+    lastDataPointMs
   )
 
   return (

@@ -86,14 +86,89 @@ describe('computeReleaseImpact', () => {
     }
   });
 
-  it('installsCurrent is always set to currentInstalls', () => {
+  it('installsAtWindowEnd is the next release snapshot, and latest uses currentInstalls', () => {
     const result = computeReleaseImpact(
       releasesFixture as ReleaseEntry[],
       CURRENT_INSTALLS
     );
-    for (const impact of result) {
-      expect(impact.installsCurrent).toBe(CURRENT_INSTALLS);
-    }
+    expect(result.find((r) => r.version === '1.0.0')!.installsAtWindowEnd).toBe(620);
+    expect(result.find((r) => r.version === '1.1.0')!.installsAtWindowEnd).toBe(980);
+    expect(result.find((r) => r.version === '1.2.0')!.installsAtWindowEnd).toBe(
+      CURRENT_INSTALLS
+    );
+  });
+
+  it('daysElapsed covers only the release active window (superseded releases stop counting)', () => {
+    // Fixture dates: 1.0.0 = 2026-05-18, 1.1.0 = 2026-05-21, 1.2.0 = 2026-05-24
+    const early = computeReleaseImpact(
+      releasesFixture as ReleaseEntry[],
+      CURRENT_INSTALLS,
+      null,
+      new Date('2026-06-01T00:00:00.000Z').getTime()
+    );
+    const later = computeReleaseImpact(
+      releasesFixture as ReleaseEntry[],
+      CURRENT_INSTALLS,
+      null,
+      new Date('2026-08-01T00:00:00.000Z').getTime()
+    );
+
+    const v100Early = early.find((r) => r.version === '1.0.0')!;
+    const v100Later = later.find((r) => r.version === '1.0.0')!;
+    const v110Early = early.find((r) => r.version === '1.1.0')!;
+    const v110Later = later.find((r) => r.version === '1.1.0')!;
+
+    // 1.0.0 → 1.1.0 window is ~3 days, 1.1.0 → 1.2.0 window is ~3 days
+    expect(v100Early.daysElapsed).toBe(3);
+    expect(v110Early.daysElapsed).toBe(3);
+
+    // Regression: moving `asOf` later must NOT change superseded releases,
+    // otherwise "Installs/Day" shrinks every day after a newer release ships.
+    expect(v100Later.daysElapsed).toBe(v100Early.daysElapsed);
+    expect(v100Later.installsPerDay).toBeCloseTo(v100Early.installsPerDay, 10);
+    expect(v110Later.daysElapsed).toBe(v110Early.daysElapsed);
+    expect(v110Later.installsPerDay).toBeCloseTo(v110Early.installsPerDay, 10);
+
+    // Only the newest release keeps accruing days (2026-05-24 → asOf)
+    expect(early.find((r) => r.version === '1.2.0')!.daysElapsed).toBe(7);
+    expect(later.find((r) => r.version === '1.2.0')!.daysElapsed).toBeGreaterThan(
+      early.find((r) => r.version === '1.2.0')!.daysElapsed
+    );
+  });
+
+  it('regression: a release superseded by 1.7.x keeps a stable Installs/Day after 1.7.3 ships', () => {
+    // Shape of the real chatwizard data that exposed the bug.
+    const releases: ReleaseEntry[] = [
+      {
+        version: '1.6.0',
+        publishedAt: '2026-08-13T11:36:23.877Z',
+        installsAtRelease: 234,
+      },
+      {
+        version: '1.7.0',
+        publishedAt: '2026-11-15T00:49:45.467Z',
+        installsAtRelease: 421,
+      },
+      {
+        version: '1.7.3',
+        publishedAt: '2026-11-19T23:24:40.617Z',
+        installsAtRelease: 429,
+      },
+    ];
+    const asOf = new Date('2026-11-28T18:06:30.601Z').getTime();
+
+    const result = computeReleaseImpact(releases, 445, null, asOf);
+    const v160 = result.find((r) => r.version === '1.6.0')!;
+    const v173 = result.find((r) => r.version === '1.7.3')!;
+
+    // 1.6.0's active window ended when 1.7.0 shipped (94 days), not "today".
+    expect(v160.daysElapsed).toBe(94);
+    expect(v160.installsGained).toBe(187);
+    expect(v160.installsPerDay).toBeCloseTo(187 / 94, 5);
+
+    // The newest release is still active, so it runs up to the latest data point.
+    expect(v173.daysElapsed).toBe(9);
+    expect(v173.installsGained).toBe(16);
   });
 
   it('daysElapsed is at least 1 for any release', () => {
@@ -117,7 +192,7 @@ describe('computeReleaseImpact', () => {
     const result = computeReleaseImpact(single, 300);
     expect(result).toHaveLength(1);
     expect(result[0].installsGained).toBe(200);
-    expect(result[0].installsCurrent).toBe(300);
+    expect(result[0].installsAtWindowEnd).toBe(300);
   });
 
   it('preserves installsAtRelease from the release entry', () => {
@@ -129,18 +204,31 @@ describe('computeReleaseImpact', () => {
     expect(v100.installsAtRelease).toBe(450);
   });
 
-  it('downloads fields are null when no current downloads data is provided', () => {
+  it('downloads are attributed to each release window; newest is N/A without current downloads', () => {
     const result = computeReleaseImpact(
       releasesFixture as ReleaseEntry[],
       CURRENT_INSTALLS
     );
-    for (const impact of result) {
-      // downloadsAtRelease comes from the release entry (fixture has values)
-      expect(impact.downloadsAtRelease).not.toBeNull();
-      expect(impact.downloadsCurrent).toBeNull();
-      expect(impact.downloadsGained).toBeNull();
-      expect(impact.downloadsPerDay).toBeNull();
-    }
+
+    // Superseded releases end at the next release's downloads snapshot
+    // Fixture downloadsAtRelease: v1.0.0=120, v1.1.0=180, v1.2.0=260
+    const v100 = result.find((r) => r.version === '1.0.0')!;
+    const v110 = result.find((r) => r.version === '1.1.0')!;
+    const v120 = result.find((r) => r.version === '1.2.0')!;
+
+    expect(v100.downloadsAtRelease).toBe(120);
+    expect(v100.downloadsAtWindowEnd).toBe(180);
+    expect(v100.downloadsGained).toBe(60);
+
+    expect(v110.downloadsAtRelease).toBe(180);
+    expect(v110.downloadsAtWindowEnd).toBe(260);
+    expect(v110.downloadsGained).toBe(80);
+
+    // The newest release needs current downloads to compute its gain
+    expect(v120.downloadsAtRelease).toBe(260);
+    expect(v120.downloadsAtWindowEnd).toBeNull();
+    expect(v120.downloadsGained).toBeNull();
+    expect(v120.downloadsPerDay).toBeNull();
   });
 
   it('computes downloadsGained and downloadsPerDay when downloads data is provided', () => {
@@ -157,19 +245,25 @@ describe('computeReleaseImpact', () => {
     const v110 = result.find((r) => r.version === '1.1.0')!;
     const v120 = result.find((r) => r.version === '1.2.0')!;
 
+    // v1.0.0 → v1.1.0 window: 180 - 120
     expect(v100.downloadsAtRelease).toBe(120);
-    expect(v100.downloadsCurrent).toBe(CURRENT_DOWNLOADS);
-    expect(v100.downloadsGained).toBe(CURRENT_DOWNLOADS - 120);
-    expect(v100.downloadsPerDay).toBeCloseTo(
-      (CURRENT_DOWNLOADS - 120) / v100.daysElapsed,
+    expect(v100.downloadsAtWindowEnd).toBe(180);
+    expect(v100.downloadsGained).toBe(60);
+    expect(v100.downloadsPerDay).toBeCloseTo(60 / v100.daysElapsed, 5);
+
+    // v1.1.0 → v1.2.0 window: 260 - 180
+    expect(v110.downloadsAtRelease).toBe(180);
+    expect(v110.downloadsAtWindowEnd).toBe(260);
+    expect(v110.downloadsGained).toBe(80);
+
+    // Newest release is still active: current downloads - 260
+    expect(v120.downloadsAtRelease).toBe(260);
+    expect(v120.downloadsAtWindowEnd).toBe(CURRENT_DOWNLOADS);
+    expect(v120.downloadsGained).toBe(CURRENT_DOWNLOADS - 260);
+    expect(v120.downloadsPerDay).toBeCloseTo(
+      (CURRENT_DOWNLOADS - 260) / v120.daysElapsed,
       5
     );
-
-    expect(v110.downloadsAtRelease).toBe(180);
-    expect(v110.downloadsGained).toBe(CURRENT_DOWNLOADS - 180);
-
-    expect(v120.downloadsAtRelease).toBe(260);
-    expect(v120.downloadsGained).toBe(CURRENT_DOWNLOADS - 260);
   });
 
   it('downloadsPerDay is null when downloadsAtRelease is missing', () => {

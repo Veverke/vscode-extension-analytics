@@ -407,11 +407,16 @@ Where:
 **Formula:**
 
 ```
-InstallsGained[version] = NextReleaseInstalls - ThisReleaseInstalls
-DownloadsGained[version] = CurrentDownloads - ThisReleaseDownloads
+InstallsGained[version]  = InstallsAtWindowEnd - ThisReleaseInstalls
+DownloadsGained[version] = DownloadsAtWindowEnd - ThisReleaseDownloads
+DaysActive[version]      = WindowEnd - ThisReleasePublishedAt
+InstallsPerDay[version]  = InstallsGained / DaysActive
+DownloadsPerDay[version] = DownloadsGained / DaysActive
 ```
 
-For the latest version: `InstallsGained = CurrentInstalls - ThisReleaseInstalls`
+A release's **active window** starts when it is published and ends when the next release ships — a superseded version stops accumulating installs, downloads, and days the moment a newer version is published (`WindowEnd` = next release's publish date and snapshot). For the newest version the window is still open, so it runs up to the latest collected data point (`InstallsAtWindowEnd` = `CurrentInstalls`, `DownloadsAtWindowEnd` = `CurrentDownloads`).
+
+Because the gained amounts and the day count always use the same window boundary, the per-day rates of a superseded release stay stable — they do not keep shrinking just because time passes.
 
 **Example:**
 
@@ -669,6 +674,7 @@ Exports the raw monthly rollup data as a JSON file for programmatic analysis.
 | **Acceleration** | `Velocity[i] - Velocity[i-1]` | (-∞, +∞) |
 | **Momentum** | `0.5 × mean(Velocity) + 0.3 × mean(Acceleration) + 0.2 × RecencyFactor` | [-1, +1] |
 | **Installs gained (release)** | `NextReleaseInstalls - ThisReleaseInstalls` | [0, +∞) |
-| **Installs per day (release)** | `InstallsGained / DaysElapsed` | [0, +∞) |
+| **Installs per day (release)** | `InstallsGained / DaysActive` (days until the next release, or until the latest data point for the newest release) | [0, +∞) |
+| **Downloads per day (release)** | `DownloadsGained / DaysActive` (same window as installs) | [0, +∞) |
 | **Recency factor** | `max(0, 1 - daysSinceLastPoint / 30)` | [0, +1] |
 | **R² (linear regression)** | Coefficient of determination | [0, +1] |

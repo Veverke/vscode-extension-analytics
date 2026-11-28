@@ -21,10 +21,14 @@ interface VelocityChartPoint {
   velocity: number
 }
 
+function formatNum(value: number): string {
+  return new Intl.NumberFormat('en-US').format(value)
+}
+
 export function formatVelocityTooltipValue(value: unknown): [string, string] {
   const num = typeof value === 'number' ? value : 0
   const sign = num >= 0 ? '+' : ''
-  return [`${sign}${num.toLocaleString()} installs`, 'Velocity']
+  return [`${sign}${formatNum(num)} installs`, 'Velocity']
 }
 
 export function buildChartData(data: DataPoint[]): VelocityChartPoint[] {
@@ -52,7 +56,7 @@ export default function VelocityChart({ data }: Props) {
           domain={['dataMin', 'dataMax']}
           tickFormatter={formatDate}
         />
-        <YAxis tickFormatter={(v: number) => v.toLocaleString()} />
+        <YAxis tickFormatter={(v: number) => formatNum(v)} />
         <Tooltip
           labelFormatter={(label: unknown) => formatDate(label as number)}
           formatter={formatVelocityTooltipValue}

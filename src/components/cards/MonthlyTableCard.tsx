@@ -1,12 +1,33 @@
 import { useState, useMemo } from 'react'
-import { MonthlyRollup } from '../../types/schema'
+import { DataPoint, MonthlyRollup } from '../../types/schema'
 import FormulaTooltip from '../annotations/FormulaTooltip'
+import {
+  computeDailyInstalls,
+  computeMonthlyDayStats,
+  WEEKDAY_LONG,
+  WEEKDAY_SHORT,
+  type MonthlyDayStats,
+} from '../../metrics/dailyInstalls'
 
 interface Props {
   rollups: MonthlyRollup[]
+  /**
+   * Time-series used to derive per-day install peaks and the weekday
+   * distribution. When omitted, those two columns render an em dash.
+   */
+  data?: DataPoint[]
 }
 
-type SortKey = 'yearMonth' | 'installsEndOfMonth' | 'installsGained' | 'avgRating' | 'dataPointsInMonth' | 'starsEndOfMonth' | 'forksEndOfMonth' | 'contributionsEndOfMonth'
+type SortKey =
+  | 'yearMonth'
+  | 'installsEndOfMonth'
+  | 'installsGained'
+  | 'topDayInstalls'
+  | 'avgRating'
+  | 'dataPointsInMonth'
+  | 'starsEndOfMonth'
+  | 'forksEndOfMonth'
+  | 'contributionsEndOfMonth'
 type SortDir = 'asc' | 'desc'
 
 function formatMonth(yearMonth: string): string {
@@ -19,7 +40,92 @@ function formatNum(n: number): string {
   return new Intl.NumberFormat('en-US').format(n)
 }
 
-export default function MonthlyTableCard({ rollups }: Props) {
+/** `YYYY-MM-DD` (a UTC day) → "Nov 25". */
+function formatDay(date: string): string {
+  return new Date(`${date}T00:00:00.000Z`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
+const NO_DAILY_DATA_TITLE = 'No daily data for this month'
+
+function TopInstallDaysCell({ stats }: { stats: MonthlyDayStats | undefined }) {
+  const topDays = stats?.topDays ?? []
+  if (topDays.length === 0 || topDays[0].installs <= 0) {
+    return (
+      <span className="monthly-table__muted" title={NO_DAILY_DATA_TITLE}>
+        —
+      </span>
+    )
+  }
+
+  return (
+    <ol className="monthly-table__peaks" aria-label="Top install days">
+      {topDays.map((day) => (
+        <li key={day.date}>
+          <span className="monthly-table__peak-date">{formatDay(day.date)}</span>{' '}
+          <span className="monthly-table__peak-dow">({WEEKDAY_SHORT[day.dayOfWeek]})</span>{' '}
+          <span className="monthly-table__peak-count">
+            +{formatNum(Math.round(day.installs))}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function WeekdayDistributionCell({ stats }: { stats: MonthlyDayStats | undefined }) {
+  if (!stats || stats.totalInstalls <= 0) {
+    return (
+      <span className="monthly-table__muted" title={NO_DAILY_DATA_TITLE}>
+        —
+      </span>
+    )
+  }
+
+  const maxAvg = Math.max(...stats.weekdays.map((w) => w.avgPerDay))
+
+  return (
+    <div className="monthly-table__weekdays" aria-label="Installs by day of week">
+      {stats.weekdays.map((weekday) => {
+        const isPeak = maxAvg > 0 && weekday.avgPerDay === maxAvg
+        const title =
+          `${WEEKDAY_LONG[weekday.dayOfWeek]}: ` +
+          `${formatNum(Math.round(weekday.installs))} installs over ${weekday.occurrences} ` +
+          `${weekday.occurrences === 1 ? 'day' : 'days'} ` +
+          `(avg ${weekday.avgPerDay.toFixed(1)}/day · ` +
+          `${(weekday.share * 100).toFixed(1)}% of the month)`
+        return (
+          <div
+            key={weekday.dayOfWeek}
+            className={
+              'monthly-table__weekday' + (isPeak ? ' monthly-table__weekday--peak' : '')
+            }
+            title={title}
+          >
+            <span className="monthly-table__weekday-label">
+              {WEEKDAY_SHORT[weekday.dayOfWeek]}
+            </span>
+            <span className="monthly-table__weekday-bar">
+              <span
+                style={{
+                  width: `${maxAvg > 0 ? (weekday.avgPerDay / maxAvg) * 100 : 0}%`,
+                }}
+              />
+            </span>
+            <span className="monthly-table__weekday-pct">
+              {(weekday.share * 100).toFixed(0)}%
+            </span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export default function MonthlyTableCard({ rollups, data }: Props) {
   const [sortKey, setSortKey] = useState<SortKey>('yearMonth')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
 
@@ -27,6 +133,18 @@ export default function MonthlyTableCard({ rollups }: Props) {
     if (rollups.length === 0) return 0
     return Math.max(...rollups.map(r => r.installsGained))
   }, [rollups])
+
+  // Per-month daily install summaries (peak days + weekday breakdown).
+  const dayStatsByMonth = useMemo(() => {
+    const map = new Map<string, MonthlyDayStats>()
+    if (!data || data.length < 2 || rollups.length === 0) return map
+    const daily = computeDailyInstalls(data)
+    if (daily.length === 0) return map
+    for (const rollup of rollups) {
+      map.set(rollup.yearMonth, computeMonthlyDayStats(daily, rollup.yearMonth))
+    }
+    return map
+  }, [data, rollups])
 
   const sorted = useMemo(() => {
     const sorted = [...rollups].sort((a, b) => {
@@ -41,6 +159,12 @@ export default function MonthlyTableCard({ rollups }: Props) {
         case 'installsGained':
           cmp = a.installsGained - b.installsGained
           break
+        case 'topDayInstalls': {
+          const aTop = dayStatsByMonth.get(a.yearMonth)?.topDays[0]?.installs ?? -1
+          const bTop = dayStatsByMonth.get(b.yearMonth)?.topDays[0]?.installs ?? -1
+          cmp = aTop - bTop
+          break
+        }
         case 'avgRating':
           cmp = a.avgRating - b.avgRating
           break
@@ -60,7 +184,7 @@ export default function MonthlyTableCard({ rollups }: Props) {
       return sortDir === 'desc' ? -cmp : cmp
     })
     return sorted
-  }, [rollups, sortKey, sortDir])
+  }, [rollups, dayStatsByMonth, sortKey, sortDir])
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) {
@@ -93,6 +217,18 @@ export default function MonthlyTableCard({ rollups }: Props) {
             </th>
             <th onClick={() => toggleSort('installsGained')} style={{ cursor: 'pointer' }}>
               Gained <SortIcon column="installsGained" />
+            </th>
+            <th
+              onClick={() => toggleSort('topDayInstalls')}
+              style={{ cursor: 'pointer' }}
+              title="The three days with the most installs in the month (UTC calendar days), highest first"
+            >
+              Top Install Days <SortIcon column="topDayInstalls" />
+            </th>
+            <th
+              title="Installs per weekday within the month. Bars compare the average installs per occurrence of each weekday; % is the weekday's share of the month's installs (UTC days)."
+            >
+              Weekday Distribution
             </th>
             <th onClick={() => toggleSort('avgRating')} style={{ cursor: 'pointer' }}>
               Avg Rating <SortIcon column="avgRating" />
@@ -130,6 +266,12 @@ export default function MonthlyTableCard({ rollups }: Props) {
                 )}
               </td>
               <td>
+                <TopInstallDaysCell stats={dayStatsByMonth.get(row.yearMonth)} />
+              </td>
+              <td>
+                <WeekdayDistributionCell stats={dayStatsByMonth.get(row.yearMonth)} />
+              </td>
+              <td>
                 {row.avgRating === 0 ? (
                   <FormulaTooltip
                     label="Avg Rating = 0"
@@ -150,6 +292,14 @@ export default function MonthlyTableCard({ rollups }: Props) {
           ))}
         </tbody>
       </table>
+      {data && data.length >= 2 && (
+        <p className="monthly-table__note">
+          Daily installs are derived from the collected snapshots (UTC calendar days); growth
+          spanning a collector gap is spread evenly across the missing days. Weekday bars compare
+          the average installs per occurrence of that weekday in the month, and % is its share of
+          the month&apos;s installs.
+        </p>
+      )}
     </div>
   )
 }

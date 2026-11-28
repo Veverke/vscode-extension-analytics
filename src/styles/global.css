@@ -1968,6 +1968,91 @@ ol {
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
+/* --- Monthly table: top install days + weekday distribution --- */
+
+.monthly-table__peaks {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-dim);
+  white-space: nowrap;
+}
+
+.monthly-table__peak-date {
+  color: var(--color-text);
+}
+
+.monthly-table__peak-dow {
+  opacity: 0.8;
+}
+
+.monthly-table__peak-count {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.monthly-table__weekdays {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 9rem;
+}
+
+.monthly-table__weekday {
+  display: grid;
+  grid-template-columns: 2.1rem 1fr 2.2rem;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-dim);
+}
+
+.monthly-table__weekday-label {
+  font-variant-numeric: tabular-nums;
+}
+
+.monthly-table__weekday-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(120, 140, 248, 0.16);
+  overflow: hidden;
+}
+
+.monthly-table__weekday-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #7c8cf8;
+  transition: width var(--transition-base);
+}
+
+.monthly-table__weekday-pct {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.monthly-table__weekday--peak {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.monthly-table__weekday--peak .monthly-table__weekday-bar > span {
+  background: var(--color-success);
+}
+
+.monthly-table__muted {
+  color: var(--color-text-dim);
+  opacity: 0.6;
+}
+
+.monthly-table__note {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-dim);
+  line-height: 1.5;
+}
+
 /* ============================================================
    BUTTONS
    ============================================================ */

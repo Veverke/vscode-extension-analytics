@@ -492,6 +492,8 @@ Shows installs gained each month as a bar chart, making it easy to spot seasonal
 | **YearMonth** | The calendar month (e.g., "2026-05") |
 | **Installs End of Month** | Total installs at month end |
 | **Installs Gained** | New installs during the month |
+| **Top Install Days** | The three UTC calendar days with the most installs that month (date, weekday, installs), highest first |
+| **Weekday Distribution** | Installs per weekday (Sun → Sat). The bar compares the **average installs per occurrence** of each weekday in the month; the % is that weekday's share of the month's installs |
 | **Avg Rating** | Average rating during the month |
 | **Rating Count** | Number of ratings at month end |
 | **Open VSX Downloads** | Open VSX downloads at month end |
@@ -499,6 +501,10 @@ Shows installs gained each month as a bar chart, making it easy to spot seasonal
 | **Stars** | GitHub stars at month end |
 | **Forks** | GitHub forks at month end |
 | **Contributions** | Community contributions at month end |
+
+**How daily installs are derived:** the Marketplace and Open VSX APIs only expose *cumulative* counters, so per-day installs are computed from consecutive collected snapshots. When a collector gap spans several days, the growth is spread evenly across the missing days so an outage doesn't masquerade as a "record day". Days without growth count as zero, which keeps weekday averages fair; negative deltas (marketplace corrections) are clamped to zero. All day boundaries and weekdays are **UTC**, matching the monthly rollups.
+
+**Reading the weekday distribution:** compare the bars, not just the % — a month contains four or five occurrences of each weekday, so the average per occurrence is the fair comparison. For example, if Monday and Tuesday tower over Saturday and Sunday, users tend to discover and install the extension at the start of the work week.
 
 **Example:**
 

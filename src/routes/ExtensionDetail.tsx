@@ -284,7 +284,7 @@ export default function ExtensionDetail() {
           </div>
           <MonthlyInstallsChart rollups={monthlyRollups} />
           <div style={{ marginTop: 'var(--space-md)' }}>
-            <MonthlyTableCard rollups={monthlyRollups} />
+            <MonthlyTableCard rollups={monthlyRollups} data={data} />
           </div>
         </section>
       </div>

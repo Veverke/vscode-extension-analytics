@@ -84,6 +84,7 @@ benchmark category decision, frozen route/workspace metadata, frozen view models
 - **No phase skipping** without documenting the missing dependency and its risk.
 - **No phase is done** until its automated tests and manual checklist pass, and the phase is marked ✅ Completed in §0.3.
 - **Every phase must comply with §0.6 development rules** — this is part of the DoD, not optional.
+- **Test coverage must be ≥ 90% in every phase** — a phase closes only when `npm run test -- --coverage` is green at ≥ 90% lines, functions, and statements (branches ≥ 88.6% as configured today, see §9.5). Lowering a coverage threshold is never an acceptable way to make a phase pass.
 - **No hardcoded extension set/count/name/category** — verify 0/1/N where applicable.
 - **No destructive data migration** — schema changes are additive.
 - **Every phase leaves the app shippable**; the previous routes and data remain valid.
@@ -115,6 +116,7 @@ Every phase must comply with these rules. They are part of each phase’s accept
 **Compliance check**
 
 - Each phase DoD includes a “dev rules” check.
+- Each phase DoD includes a “test coverage ≥ 90%” check, evidenced by a green `npm run test -- --coverage` run in the phase report.
 - A phase report must state which rules required extra care and why.
 - Violations must be fixed or explicitly recorded as accepted technical debt with a follow-up task.
 
@@ -2007,7 +2009,7 @@ Update existing tests:
 
 ### 9.5 Coverage and quality gates
 
-- `npm run test` passes with existing thresholds.
+- `npm run test` passes **and test coverage is ≥ 90%** — `npm run test -- --coverage` must report ≥ 90% lines, functions, and statements, and ≥ 88.6% branches (the thresholds enforced in `vitest.config.ts`). This gate applies to every phase; thresholds may not be lowered to make a phase pass.
 - `npm run lint` passes.
 - `npm run build` passes with no TypeScript errors.
 - `npm run test:e2e` passes.
@@ -2083,6 +2085,7 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 - **Dev rules:** all §0.6 development rules were followed; any deviation or accepted technical debt is documented with a follow-up task.
 - **High-quality tests:** every new/changed code path is covered by unit and E2E tests that simulate real workflows and surface workflow bugs — not just coverage percentages.
+- **Test coverage must be ≥ 90%:** `npm run test -- --coverage` is green with ≥ 90% lines, functions, and statements (branches ≥ 88.6%); the run is recorded in the phase report and no threshold is lowered to make this phase pass.
 - **Manual verification:** every item in this phase's manual test checklist was executed and verified to pass before the phase was declared complete.
 - **Status update:** the phase is marked ✅ Completed in the §0.3 status board and in its own Status line, with completion date and notes.
 
@@ -2151,6 +2154,7 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 - **Dev rules:** all §0.6 development rules were followed; any deviation or accepted technical debt is documented with a follow-up task.
 - **High-quality tests:** every new/changed code path is covered by unit and E2E tests that simulate real workflows and surface workflow bugs — not just coverage percentages.
+- **Test coverage must be ≥ 90%:** `npm run test -- --coverage` is green with ≥ 90% lines, functions, and statements (branches ≥ 88.6%); the run is recorded in the phase report and no threshold is lowered to make this phase pass.
 - **Manual verification:** every item in this phase's manual test checklist was executed and verified to pass before the phase was declared complete.
 - **Status update:** the phase is marked ✅ Completed in the §0.3 status board and in its own Status line, with completion date and notes.
 
@@ -2208,6 +2212,7 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 - **Dev rules:** all §0.6 development rules were followed; any deviation or accepted technical debt is documented with a follow-up task.
 - **High-quality tests:** every new/changed code path is covered by unit and E2E tests that simulate real workflows and surface workflow bugs — not just coverage percentages.
+- **Test coverage must be ≥ 90%:** `npm run test -- --coverage` is green with ≥ 90% lines, functions, and statements (branches ≥ 88.6%); the run is recorded in the phase report and no threshold is lowered to make this phase pass.
 - **Manual verification:** every item in this phase's manual test checklist was executed and verified to pass before the phase was declared complete.
 - **Status update:** the phase is marked ✅ Completed in the §0.3 status board and in its own Status line, with completion date and notes.
 
@@ -2264,6 +2269,7 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 - **Dev rules:** all §0.6 development rules were followed; any deviation or accepted technical debt is documented with a follow-up task.
 - **High-quality tests:** every new/changed code path is covered by unit and E2E tests that simulate real workflows and surface workflow bugs — not just coverage percentages.
+- **Test coverage must be ≥ 90%:** `npm run test -- --coverage` is green with ≥ 90% lines, functions, and statements (branches ≥ 88.6%); the run is recorded in the phase report and no threshold is lowered to make this phase pass.
 - **Manual verification:** every item in this phase's manual test checklist was executed and verified to pass before the phase was declared complete.
 - **Status update:** the phase is marked ✅ Completed in the §0.3 status board and in its own Status line, with completion date and notes.
 
@@ -2316,6 +2322,7 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 - **Dev rules:** all §0.6 development rules were followed; any deviation or accepted technical debt is documented with a follow-up task.
 - **High-quality tests:** every new/changed code path is covered by unit and E2E tests that simulate real workflows and surface workflow bugs — not just coverage percentages.
+- **Test coverage must be ≥ 90%:** `npm run test -- --coverage` is green with ≥ 90% lines, functions, and statements (branches ≥ 88.6%); the run is recorded in the phase report and no threshold is lowered to make this phase pass.
 - **Manual verification:** every item in this phase's manual test checklist was executed and verified to pass before the phase was declared complete.
 - **Status update:** the phase is marked ✅ Completed in the §0.3 status board and in its own Status line, with completion date and notes.
 
@@ -2370,6 +2377,7 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 - **Dev rules:** all §0.6 development rules were followed; any deviation or accepted technical debt is documented with a follow-up task.
 - **High-quality tests:** every new/changed code path is covered by unit and E2E tests that simulate real workflows and surface workflow bugs — not just coverage percentages.
+- **Test coverage must be ≥ 90%:** `npm run test -- --coverage` is green with ≥ 90% lines, functions, and statements (branches ≥ 88.6%); the run is recorded in the phase report and no threshold is lowered to make this phase pass.
 - **Manual verification:** every item in this phase's manual test checklist was executed and verified to pass before the phase was declared complete.
 - **Status update:** the phase is marked ✅ Completed in the §0.3 status board and in its own Status line, with completion date and notes.
 
@@ -2424,6 +2432,7 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 - **Dev rules:** all §0.6 development rules were followed; any deviation or accepted technical debt is documented with a follow-up task.
 - **High-quality tests:** every new/changed code path is covered by unit and E2E tests that simulate real workflows and surface workflow bugs — not just coverage percentages.
+- **Test coverage must be ≥ 90%:** `npm run test -- --coverage` is green with ≥ 90% lines, functions, and statements (branches ≥ 88.6%); the run is recorded in the phase report and no threshold is lowered to make this phase pass.
 - **Manual verification:** every item in this phase's manual test checklist was executed and verified to pass before the phase was declared complete.
 - **Status update:** the phase is marked ✅ Completed in the §0.3 status board and in its own Status line, with completion date and notes.
 
@@ -2492,6 +2501,7 @@ This phase has both a collector and a frontend stream. They can run in parallel 
 
 - **Dev rules:** all §0.6 development rules were followed; any deviation or accepted technical debt is documented with a follow-up task.
 - **High-quality tests:** every new/changed code path is covered by unit and E2E tests that simulate real workflows and surface workflow bugs — not just coverage percentages.
+- **Test coverage must be ≥ 90%:** `npm run test -- --coverage` is green with ≥ 90% lines, functions, and statements (branches ≥ 88.6%); the run is recorded in the phase report and no threshold is lowered to make this phase pass.
 - **Manual verification:** every item in this phase's manual test checklist was executed and verified to pass before the phase was declared complete.
 - **Status update:** the phase is marked ✅ Completed in the §0.3 status board and in its own Status line, with completion date and notes.
 
@@ -2547,6 +2557,7 @@ This phase has both a collector and a frontend stream. They can run in parallel 
 
 - **Dev rules:** all §0.6 development rules were followed; any deviation or accepted technical debt is documented with a follow-up task.
 - **High-quality tests:** every new/changed code path is covered by unit and E2E tests that simulate real workflows and surface workflow bugs — not just coverage percentages.
+- **Test coverage must be ≥ 90%:** `npm run test -- --coverage` is green with ≥ 90% lines, functions, and statements (branches ≥ 88.6%); the run is recorded in the phase report and no threshold is lowered to make this phase pass.
 - **Manual verification:** every item in this phase's manual test checklist was executed and verified to pass before the phase was declared complete.
 - **Status update:** the phase is marked ✅ Completed in the §0.3 status board and in its own Status line, with completion date and notes.
 
@@ -2609,6 +2620,7 @@ This phase has both a collector and a frontend stream. They can run in parallel 
 
 - **Dev rules:** all §0.6 development rules were followed; any deviation or accepted technical debt is documented with a follow-up task.
 - **High-quality tests:** every new/changed code path is covered by unit and E2E tests that simulate real workflows and surface workflow bugs — not just coverage percentages.
+- **Test coverage must be ≥ 90%:** `npm run test -- --coverage` is green with ≥ 90% lines, functions, and statements (branches ≥ 88.6%); the run is recorded in the phase report and no threshold is lowered to make this phase pass.
 - **Manual verification:** every item in this phase's manual test checklist was executed and verified to pass before the phase was declared complete.
 - **Status update:** the phase is marked ✅ Completed in the §0.3 status board and in its own Status line, with completion date and notes.
 
@@ -3302,6 +3314,7 @@ A phase is complete only when:
 - The feature works for **0, 1, and N tracked extensions**; no code or test assumes a fixed extension set, count, name, or category.
 - Empty, loading, partial, and error states are implemented.
 - **All written code is covered by high-quality unit and E2E tests** that simulate real-world use cases and surface workflow bugs before the user does — not just coverage percentages.
+- **Test coverage is ≥ 90%** (lines, functions, statements; branches ≥ 88.6%) when the phase closes — verified with `npm run test -- --coverage` in the phase report, and no threshold was lowered to make the phase pass.
 - `npm run test`, `npm run lint`, and `npm run build` pass, including the phase's required E2E specs.
 - **Every manual test step in the phase checklist was executed and verified to succeed** before the phase is declared complete.
 - **All §0.6 development rules were followed**; deviations are documented as accepted technical debt with follow-up tasks.

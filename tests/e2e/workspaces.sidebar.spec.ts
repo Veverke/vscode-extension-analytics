@@ -73,6 +73,24 @@ test.describe('Sidebar registry states', () => {
   })
 
   test('1 tracked extension: derived count and overview link', async ({ page }) => {
+    // With exactly one tracked extension the portfolio redirects to
+    // `/extension/:id` as soon as that extension's time series have loaded,
+    // which swaps the sidebar to the extension layout and unmounts the link the
+    // assertions below target. Hold the response until the click has been
+    // dispatched so the test never races the redirect.
+    let releaseData: () => void = () => undefined
+    const dataGate = new Promise<void>((resolve) => {
+      releaseData = resolve
+    })
+    await page.route('**/data/Veverke/chatwizard/data.json', async (route) => {
+      await dataGate
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(chatwizardData),
+      })
+    })
+
     await stubRegistry(page, singleRegistry)
     await page.goto('/#/overview')
 
@@ -81,19 +99,19 @@ test.describe('Sidebar registry states', () => {
     const link = sidebar.getByRole('link', { name: singleRegistry[0].displayName })
     await expect(link).toHaveAttribute('href', `#/extension/${singleRegistry[0].id}/overview`)
 
+    const overviewUrl = new RegExp(
+      `#/extension/${singleRegistry[0].id.replace('.', '\\.')}/overview`
+    )
+
     // Navigating swaps the sidebar from the portfolio layout to the extension
     // layout, so the clicked link is intentionally unmounted mid-click. Dispatch
     // the click and race it against the URL change: a normal `click()` would be
     // retried by Playwright against a link that no longer exists.
-    await Promise.all([
-      page.waitForURL(
-        new RegExp(`#/extension/${singleRegistry[0].id.replace('.', '\\.')}/overview`)
-      ),
-      link.dispatchEvent('click'),
-    ])
-    await expect(page).toHaveURL(
-      new RegExp(`#/extension/${singleRegistry[0].id.replace('.', '\\.')}/overview`)
-    )
+    await Promise.all([page.waitForURL(overviewUrl), link.dispatchEvent('click')])
+    await expect(page).toHaveURL(overviewUrl)
+
+    // Let the workspace load so the extension heading can render.
+    releaseData()
     await expect(
       page.getByRole('heading', { level: 1, name: singleRegistry[0].displayName })
     ).toBeVisible()

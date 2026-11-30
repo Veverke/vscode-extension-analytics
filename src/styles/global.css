@@ -2611,6 +2611,8 @@ ol {
 .projection-summary__na {
   color: var(--color-text-dim);
   font-style: italic;
+}
+
 /* ============================================================
    WORKSPACE LAYOUT TOKENS (Phase 1)
    ============================================================ */
@@ -2816,8 +2818,6 @@ ol {
   background: rgba(0, 0, 0, 0.55);
   border: none;
   cursor: pointer;
-}
-
 }
 
 /* ============================================================

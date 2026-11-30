@@ -26,6 +26,7 @@ import { computeProjection, type ProjectionResult } from '../../metrics/projecti
 import { detectInstallSpikes } from '../../metrics/spikes'
 import { computeVelocity } from '../../metrics/velocity'
 import { exportMonthlyCsv, exportMonthlyJson } from '../../utils/download'
+import { measureTitle } from '../../metrics/measureDocs'
 import { extensionWorkspaceHref } from '../workspaces'
 import { buildGrowthKpis } from './growthKpis'
 
@@ -135,6 +136,7 @@ export default function GrowthWorkspace() {
 
       <SectionCard
         title="Installs"
+        measure="marketplaceInstalls"
         description="Marketplace installs and Open VSX downloads for the selected range, with optional projection lines."
         actions={
           <div className="projection-controls">
@@ -188,6 +190,7 @@ export default function GrowthWorkspace() {
 
       <SectionCard
         title="Cohort heatmap"
+        measure="cohortInstalls"
         description="Which days actually bring installs? Colors are quantile buckets, so one extreme day cannot flatten the rest of the grid."
       >
         <InstallCohortHeatmap
@@ -199,6 +202,7 @@ export default function GrowthWorkspace() {
 
       <SectionCard
         title="Growth funnel"
+        measure="growthFunnel"
         description="How much of the gain came from each channel? Marketplace and Open VSX are additive; stars and releases explain them."
       >
         <GrowthFunnelChart funnel={funnel} />
@@ -207,6 +211,7 @@ export default function GrowthWorkspace() {
       <div className="workspace-grid workspace-grid--2">
         <SectionCard
           title="Milestone velocity"
+          measure="milestoneVelocity"
           description="How long each install target took to reach, interpolated between the samples that bracket it."
         >
           <MilestoneVelocityChart milestones={metrics.milestones} />
@@ -214,6 +219,7 @@ export default function GrowthWorkspace() {
 
         <SectionCard
           title="Install spikes"
+          measure="installSpike"
           description="Days that beat both a z-score of 2 and twice the trailing 30-day average."
         >
           <InstallSpikesCard analysis={spikeAnalysis} insightsHref={insightsHref} />
@@ -222,13 +228,14 @@ export default function GrowthWorkspace() {
 
       <SectionCard
         title="Growth Velocity"
+        measure="velocity"
         description="Install growth velocity over the selected range."
       >
         <VelocityChart data={filteredData} />
       </SectionCard>
 
       <CollapsibleSection title="Monthly detail">
-        <div className="growth-monthly">
+        <div className="growth-monthly" title={measureTitle('monthlyGained')}>
           <div className="growth-monthly__header">
             <p className="section-card__description">
               Monthly rollups always cover the full collected history. The CSV/JSON exports

@@ -1,3 +1,5 @@
+import { measureTitle } from '../../metrics/measureDocs'
+
 interface MomentumBadgeProps {
   /**
    * Normalized momentum on the displayed 0–100 scale.
@@ -43,6 +45,7 @@ export default function MomentumBadge({ score }: MomentumBadgeProps) {
   return (
     <span
       className={className}
+      title={measureTitle('momentum')}
       style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}
       aria-label={`momentum ${rounded}`}
     >

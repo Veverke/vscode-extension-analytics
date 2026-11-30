@@ -157,12 +157,14 @@ export function buildPortfolioSummary(
       label: 'Total installs',
       value: NUMBER_FORMAT.format(totalInstalls),
       tooltip: 'Sum of the latest Marketplace install counts.',
+      measure: 'portfolioInstalls',
     },
     {
       id: 'downloads',
       label: 'Total downloads',
       value: NUMBER_FORMAT.format(totalDownloads),
       tooltip: 'Marketplace installs plus Open VSX downloads, summed across extensions.',
+      measure: 'totalDownloads',
     },
   ];
 
@@ -180,6 +182,7 @@ export function buildPortfolioSummary(
             ? 'neutral'
             : 'positive',
       tooltip: 'Mean momentum across extensions with at least two collected samples.',
+      measure: 'momentum',
     });
   }
 
@@ -188,6 +191,7 @@ export function buildPortfolioSummary(
     label: 'Health distribution',
     value: `${strongCount}/${extensionCount} strong`,
     tooltip: healthDistribution.map((entry) => `${entry.label}: ${entry.count}`).join(' · '),
+    measure: 'portfolioHealth',
   });
 
   if (fastestGrower) {
@@ -198,6 +202,7 @@ export function buildPortfolioSummary(
       delta: formatGrowthPercent(fastestGrower.growth30d),
       deltaTone: 'positive',
       tooltip: 'Highest 30-day Marketplace install growth in this portfolio.',
+      measure: 'fastestGrower',
     });
   }
 

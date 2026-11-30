@@ -49,6 +49,21 @@ vi.mock('../../src/components/cards/StatsCards', () => ({
 vi.mock('../../src/components/cards/ReleaseImpactPanel', () => ({
   default: () => <div>ReleaseImpactPanel</div>,
 }));
+vi.mock('../../src/components/charts/ReleaseRankingChart', () => ({
+  default: () => <div>ReleaseRankingChart</div>,
+}));
+vi.mock('../../src/components/charts/ReleaseTimelineChart', () => ({
+  default: () => <div>ReleaseTimelineChart</div>,
+}));
+vi.mock('../../src/components/charts/ReleaseFrequencyChart', () => ({
+  default: () => <div>ReleaseFrequencyChart</div>,
+}));
+vi.mock('../../src/components/charts/ReleaseAdoptionCurves', () => ({
+  default: () => <div>ReleaseAdoptionCurves</div>,
+}));
+vi.mock('../../src/components/cards/ReleaseDrilldown', () => ({
+  default: () => <div>ReleaseDrilldown</div>,
+}));
 vi.mock('../../src/components/cards/CompetitorList', () => ({
   default: () => <div>CompetitorList</div>,
 }));
@@ -231,9 +246,17 @@ describe('GrowthWorkspace', () => {
 
 
 describe('Releases / GitHub / Benchmarks workspaces', () => {
-  it('renders the release impact panel', () => {
+  it('renders the releases workspace with every analysis and the legacy table', () => {
     renderPage(<ReleasesWorkspace />);
+
+    expect(screen.getByRole('region', { name: 'Release impact ranking' })).toBeInTheDocument();
+    expect(screen.getByText('ReleaseRankingChart')).toBeInTheDocument();
+    expect(screen.getByText('ReleaseTimelineChart')).toBeInTheDocument();
+    expect(screen.getByText('ReleaseFrequencyChart')).toBeInTheDocument();
+    expect(screen.getByText('ReleaseAdoptionCurves')).toBeInTheDocument();
+    expect(screen.getByText('ReleaseDrilldown')).toBeInTheDocument();
     expect(screen.getByText('ReleaseImpactPanel')).toBeInTheDocument();
+    expect(screen.getByText('Methodology')).toBeInTheDocument();
   });
 
   it('renders the GitHub chart', () => {

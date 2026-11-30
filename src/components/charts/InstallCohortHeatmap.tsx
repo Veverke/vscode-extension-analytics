@@ -6,6 +6,7 @@ import {
   type CohortMatrix,
   type CohortMode,
 } from '../../metrics/cohorts'
+import { measureTitle } from '../../metrics/measureDocs'
 
 interface Props {
   /** Precomputed matrices, one per mode (the workspace owns the toggle state). */
@@ -85,7 +86,7 @@ export default function InstallCohortHeatmap({ matrices, mode, onModeChange }: P
           >
             <thead>
               <tr>
-                <th scope="col">{matrix.columnHeading}</th>
+                <th scope="col" title={measureTitle('cohortInstalls')}>{matrix.columnHeading}</th>
                 {matrix.columns.map((column) => (
                   <th key={column} scope="col">
                     {column}

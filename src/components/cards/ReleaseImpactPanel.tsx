@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import type { ReleaseImpact } from '../../metrics/releaseCorrelation';
 import { computeReleaseCadence } from '../../metrics/releaseCadence';
+import {
+  buildGithubCompareUrl,
+  previousVersionMap,
+} from '../../utils/releaseLinks';
 import ReleaseImpactChart from '../charts/ReleaseImpactChart';
+import { measureTitle } from '../../metrics/measureDocs';
 
 export type SortField = keyof Pick<
   ReleaseImpact,
@@ -29,35 +34,6 @@ function formatDays(days: number): string {
   return `${days} ${days === 1 ? 'day' : 'days'}`;
 }
 
-/**
- * Normalize a registry `githubRepo` value (a bare "owner/repo" or a full
- * "https://github.com/owner/repo.git" URL) into a clean base GitHub URL.
- */
-function toBaseRepoUrl(githubRepo: string): string {
-  const trimmed = githubRepo.trim().replace(/\/+$/, '').replace(/\.git$/, '');
-  if (/^https?:\/\//i.test(trimmed)) {
-    return trimmed;
-  }
-  return `https://github.com/${trimmed.replace(/^\/+/, '')}`;
-}
-
-/** GitHub tags use a "v" prefix ("v1.6.0") — ensure exactly one, whatever the data has. */
-function toGithubTag(version: string): string {
-  return `v${version.trim().replace(/^v/i, '')}`;
-}
-
-function buildGithubCompareUrl(
-  githubRepo: string,
-  prevVersion: string | undefined,
-  version: string
-): string {
-  const base = toBaseRepoUrl(githubRepo);
-  if (prevVersion) {
-    return `${base}/compare/${toGithubTag(prevVersion)}...${toGithubTag(version)}`;
-  }
-  return `${base}/releases/tag/${toGithubTag(version)}`;
-}
-
 export default function ReleaseImpactPanel({ impacts, githubRepo }: Props) {
   const [sortField, setSortField] = useState<SortField>('installsGained');
   const [sortAsc, setSortAsc] = useState(false);
@@ -82,14 +58,9 @@ export default function ReleaseImpactPanel({ impacts, githubRepo }: Props) {
     return sortAsc ? diff : -diff;
   });
 
-  // Build a version → previous version map (sorted by publishedAt ascending)
-  const byDate = [...impacts].sort((a, b) =>
-    a.publishedAt.localeCompare(b.publishedAt)
-  );
-  const prevVersionMap = new Map<string, string | undefined>();
-  byDate.forEach((impact, i) => {
-    prevVersionMap.set(impact.version, byDate[i - 1]?.version);
-  });
+  // Version → previous version map (sorted by publish date ascending), shared
+  // with the per-release drill-down so both build identical compare links.
+  const prevVersionMap = previousVersionMap(impacts);
 
   const handleSort = (field: SortField) => {
     if (field === sortField) {
@@ -116,7 +87,7 @@ export default function ReleaseImpactPanel({ impacts, githubRepo }: Props) {
       <ReleaseImpactChart impacts={impacts} />
       <div className="release-cadence" role="group" aria-label="Release cadence">
         <div className="release-cadence__item">
-          <p className="release-cadence__label">Longest Hiatus</p>
+          <p className="release-cadence__label" title={measureTitle('releaseHiatus')}>Longest Hiatus</p>
           <p className="release-cadence__value" data-testid="release-longest-hiatus">
             {longestHiatus ? formatDays(longestHiatus.days) : 'N/A'}
           </p>
@@ -129,7 +100,7 @@ export default function ReleaseImpactPanel({ impacts, githubRepo }: Props) {
           </p>
         </div>
         <div className="release-cadence__item">
-          <p className="release-cadence__label">Avg. Release Interval</p>
+          <p className="release-cadence__label" title={measureTitle('releaseInterval')}>Avg. Release Interval</p>
           <p className="release-cadence__value" data-testid="release-avg-interval">
             {averageDaysBetweenReleases !== null
               ? formatDays(Number(averageDaysBetweenReleases.toFixed(1)))
@@ -150,30 +121,35 @@ export default function ReleaseImpactPanel({ impacts, githubRepo }: Props) {
             <th
               style={{ cursor: 'pointer' }}
               onClick={() => handleSort('installsAtRelease')}
+              title={measureTitle('releaseInstallsAtRelease')}
             >
               Installs at Release{sortIndicator('installsAtRelease')}
             </th>
             <th
               style={{ cursor: 'pointer' }}
               onClick={() => handleSort('installsGained')}
+              title={measureTitle('releaseInstallsGained')}
             >
               Installs Gained{sortIndicator('installsGained')}
             </th>
             <th
               style={{ cursor: 'pointer' }}
               onClick={() => handleSort('daysElapsed')}
+              title={measureTitle('releaseDaysActive')}
             >
               Days Active{sortIndicator('daysElapsed')}
             </th>
             <th
               style={{ cursor: 'pointer' }}
               onClick={() => handleSort('installsPerDay')}
+              title={measureTitle('releaseInstallsPerDay')}
             >
               Installs/Day{sortIndicator('installsPerDay')}
             </th>
             <th
               style={{ cursor: 'pointer' }}
               onClick={() => handleSort('downloadsPerDay')}
+              title={measureTitle('releaseDownloadsPerDay')}
             >
               Downloads/Day{sortIndicator('downloadsPerDay')}
             </th>

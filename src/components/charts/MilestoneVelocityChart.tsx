@@ -1,5 +1,6 @@
 import type { Milestone } from '../../types/analytics'
 import { countReachedMilestones } from '../../metrics/milestones'
+import { measureTitle } from '../../metrics/measureDocs'
 
 interface Props {
   milestones: readonly Milestone[]
@@ -47,7 +48,7 @@ export default function MilestoneVelocityChart({ milestones }: Props) {
 
   return (
     <div className="milestone-velocity">
-      <p className="milestone-velocity__summary">
+      <p className="milestone-velocity__summary" title={measureTitle('milestoneVelocity')}>
         {reached} of {milestones.length} targets reached. Crossings are interpolated between
         the samples that bracket each target.
       </p>

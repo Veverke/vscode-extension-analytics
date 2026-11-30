@@ -15,6 +15,7 @@ export default function BenchmarksWorkspace() {
     <WorkspaceShell>
       <SectionCard
         title="Competitors"
+        measure="competitorComparison"
         description="Compare this extension with extensions you add manually."
       >
         <CompetitorList

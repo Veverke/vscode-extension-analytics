@@ -4,6 +4,8 @@ import {
   HEALTH_GRADE_LABELS,
 } from '../../metrics/healthScore';
 import ScoreRing from '../ui/ScoreRing';
+import { measureTitle } from '../../metrics/measureDocs';
+import MeasureTooltip from '../annotations/MeasureTooltip';
 
 interface Props {
   health: HealthScore;
@@ -12,6 +14,15 @@ interface Props {
   /** Optional tooltip: the formula and its reference time. */
   title?: string;
 }
+
+const COMPONENT_TITLES: Record<string, string> = {
+  velocity: measureTitle('velocity'),
+  acceleration: measureTitle('acceleration'),
+  rating: measureTitle('averageRating'),
+  releases: measureTitle('releaseInterval'),
+  community: measureTitle('githubStars'),
+  freshness: measureTitle('dataFreshness'),
+};
 
 function formatAsOf(asOf: string | undefined): string | null {
   if (!asOf) return null;
@@ -37,7 +48,10 @@ export default function HealthScoreCard({ health, asOf, title }: Props) {
       title={title ?? health.explanation}
     >
       <header className="health-card__header">
-        <h3 className="health-card__title">Health score</h3>
+        <div className="health-card__title-row">
+          <h3 className="health-card__title">Health score</h3>
+          <MeasureTooltip measure="healthScore" />
+        </div>
         <span
           className={`health-card__confidence health-card__confidence--${health.confidence}`}
           data-confidence={health.confidence}
@@ -78,7 +92,7 @@ export default function HealthScoreCard({ health, asOf, title }: Props) {
               className="health-card__component"
               data-component={component.key}
             >
-              <span className="health-card__component-label">{component.label}</span>
+              <span className="health-card__component-label" title={COMPONENT_TITLES[component.key]}>{component.label}</span>
               <span
                 className="health-card__component-bar"
                 role="progressbar"

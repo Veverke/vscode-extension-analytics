@@ -81,7 +81,16 @@ test.describe('Sidebar registry states', () => {
     const link = sidebar.getByRole('link', { name: singleRegistry[0].displayName })
     await expect(link).toHaveAttribute('href', `#/extension/${singleRegistry[0].id}/overview`)
 
-    await link.click()
+    // Navigating swaps the sidebar from the portfolio layout to the extension
+    // layout, so the clicked link is intentionally unmounted mid-click. Dispatch
+    // the click and race it against the URL change: a normal `click()` would be
+    // retried by Playwright against a link that no longer exists.
+    await Promise.all([
+      page.waitForURL(
+        new RegExp(`#/extension/${singleRegistry[0].id.replace('.', '\\.')}/overview`)
+      ),
+      link.dispatchEvent('click'),
+    ])
     await expect(page).toHaveURL(
       new RegExp(`#/extension/${singleRegistry[0].id.replace('.', '\\.')}/overview`)
     )
@@ -123,7 +132,10 @@ test.describe('Mobile drawer', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
   test.beforeEach(async ({ page }) => {
-    await stubRegistry(page, singleRegistry)
+    // Use several tracked extensions: with exactly one, the portfolio overview
+    // shortcuts straight to `/extension/:id` as soon as data loads, which
+    // navigates (and therefore closes the drawer) behind the test's back.
+    await stubRegistry(page, multiRegistry)
     await stubCompanionData(page)
   })
 
@@ -135,7 +147,18 @@ test.describe('Mobile drawer', () => {
     await page.getByRole('button', { name: 'Open navigation' }).click()
     await expect(sidebar).toHaveClass(/sidebar--open/)
 
-    await page.mouse.click(370, 300)
+    // The backdrop must be visible and the drawer must leave part of the
+    // viewport uncovered, otherwise there would be nothing to tap outside of it.
+    const backdrop = page.getByRole('button', { name: 'Close navigation overlay' })
+    await expect(backdrop).toBeVisible()
+
+    const drawerBox = await sidebar.boundingBox()
+    expect(drawerBox).not.toBeNull()
+    expect(drawerBox!.width).toBeLessThan(390)
+
+    // Dispatch the click: the overlay is unmounted as soon as the drawer
+    // closes, so a regular click() would be retried against a dead element.
+    await backdrop.dispatchEvent('click')
     await expect(sidebar).not.toHaveClass(/sidebar--open/)
   })
 

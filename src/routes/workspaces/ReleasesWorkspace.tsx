@@ -1,6 +1,5 @@
 import { useExtensionWorkspace } from '../../contexts/ExtensionWorkspaceContext';
 import ReleaseImpactPanel from '../../components/cards/ReleaseImpactPanel';
-import SectionCard from '../../components/ui/SectionCard';
 import WorkspaceShell from '../../components/ui/WorkspaceShell';
 import { computeReleaseImpact } from '../../metrics/releaseCorrelation';
 
@@ -27,16 +26,13 @@ export default function ReleasesWorkspace() {
 
   return (
     <WorkspaceShell>
-      <SectionCard
-        title="Release impact"
-        description="Installs gained during each release window, measured up to the latest collected point."
-      >
-        {releasesLoading ? (
-          <p role="status">Loading release data…</p>
-        ) : (
-          <ReleaseImpactPanel impacts={impacts} githubRepo={extension.githubRepo} />
-        )}
-      </SectionCard>
+      {releasesLoading ? (
+        <p role="status">Loading release data…</p>
+      ) : (
+        /* The panel renders its own labelled `<section>`; wrapping it would
+           duplicate the "Release Impact" region name. */
+        <ReleaseImpactPanel impacts={impacts} githubRepo={extension.githubRepo} />
+      )}
     </WorkspaceShell>
   );
 }

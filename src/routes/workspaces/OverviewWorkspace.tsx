@@ -22,15 +22,13 @@ export default function OverviewWorkspace() {
     <WorkspaceShell>
       <KpiStrip kpis={kpis} />
 
-      <SectionCard
-        title="Metrics"
-        description="Velocity, acceleration, momentum, and the current projection."
-      >
-        <MetricsPanel data={data} />
-      </SectionCard>
+      {/* MetricsPanel renders its own labelled region; wrapping it in a
+          SectionCard would create a second "Metrics" region and make
+          name-based queries ambiguous. */}
+      <MetricsPanel data={data} />
 
       <SectionCard
-        title="All metrics"
+        title="All statistics"
         description="Every metric from the original dashboard, preserved."
       >
         <StatsCards

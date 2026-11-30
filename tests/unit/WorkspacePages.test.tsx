@@ -155,7 +155,6 @@ describe('GrowthWorkspace', () => {
 describe('Releases / GitHub / Benchmarks workspaces', () => {
   it('renders the release impact panel', () => {
     renderPage(<ReleasesWorkspace />);
-    expect(screen.getByRole('region', { name: 'Release impact' })).toBeInTheDocument();
     expect(screen.getByText('ReleaseImpactPanel')).toBeInTheDocument();
   });
 

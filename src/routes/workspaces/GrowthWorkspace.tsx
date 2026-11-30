@@ -80,7 +80,7 @@ export default function GrowthWorkspace() {
   return (
     <WorkspaceShell>
       <SectionCard
-        title="Install history"
+        title="Installs"
         description="Marketplace installs and Open VSX downloads for the selected range, with optional projection lines."
         actions={
           <div className="projection-controls">

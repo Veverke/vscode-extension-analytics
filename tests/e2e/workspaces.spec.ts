@@ -3,10 +3,6 @@ import { createRequire } from 'module'
 
 const require = createRequire(import.meta.url)
 
-const multiRegistry = require('../../fixtures/data/extensions-multi.json') as {
-  id: string
-  displayName: string
-}[]
 const singleRegistry = require('../../fixtures/data/extensions-single.json') as object[]
 const chatwizardData = require('../../fixtures/data/Veverke.chatwizard.json') as object[]
 const fastGrowerData = require('../../fixtures/data/Veverke.fast-grower.json') as object[]

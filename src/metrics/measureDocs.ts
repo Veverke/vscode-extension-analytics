@@ -1,0 +1,505 @@
+/**
+ * Single source of truth for "what does this measure mean and how is it
+ * computed?".
+ *
+ * Every KPI card, chart header, table column and badge renders its explanation
+ * from here (via `MeasureTooltip` / `measureTitle`) instead of hard-coding copy.
+ * Keeping the wording in one module means the Overview strip, the Growth strip
+ * and the legacy metrics panel can never describe the same number two
+ * different ways.
+ *
+ * The formulas mirror the implementations under `src/metrics/*` exactly — if a
+ * metric's algorithm changes, its entry here must change with it.
+ */
+
+export interface MeasureDoc {
+  /** Short heading of the tooltip, usually the metric's display name. */
+  label: string;
+  /** How the number is computed, in one compact expression. */
+  formula?: string;
+  /** What the number measures, in plain language. */
+  description: string;
+}
+
+export const MEASURE_DOCS = {
+  // ---------------------------------------------------------------------------
+  // Raw collected counters
+  // ---------------------------------------------------------------------------
+  marketplaceInstalls: {
+    label: 'Marketplace installs',
+    formula: 'value = installs at the latest collected sample',
+    description:
+      'Cumulative install count reported by the Visual Studio Marketplace, read from the ' +
+      'latest collected sample. It is a running total, not a per-period gain.',
+  },
+  openVsxDownloads: {
+    label: 'Open VSX downloads',
+    formula: 'value = downloads at the latest collected sample',
+    description:
+      'Cumulative download count reported by the Open VSX registry. Reported on its own ' +
+      'axis because Open VSX counts downloads while the Marketplace counts installs.',
+  },
+  totalDownloads: {
+    label: 'Total downloads',
+    formula: 'total = Marketplace installs + Open VSX downloads',
+    description:
+      'Installs and downloads added together. The two registries are independent channels, ' +
+      'so summing them is the only place the numbers are combined.',
+  },
+  averageRating: {
+    label: 'Average rating',
+    formula: 'rating = Σ stars / rating count (Marketplace-reported)',
+    description:
+      'The Marketplace star average of the latest collected sample, on a 0–5 scale. It is an ' +
+      'all-time average, so a single review barely moves it once counts are large.',
+  },
+  ratingCount: {
+    label: 'Rating count',
+    formula: 'value = number of ratings submitted on the Marketplace',
+    description:
+      'How many ratings back the average rating. A high average on very few ratings is weak ' +
+      'evidence, which is why both numbers are shown together.',
+  },
+  githubStars: {
+    label: 'GitHub stars',
+    formula: 'value = github.stars at the latest collected sample',
+    description:
+      'Stars on the linked GitHub repository. A community-interest signal that moves ' +
+      'independently of installs.',
+  },
+  githubForks: {
+    label: 'GitHub forks',
+    formula: 'value = github.forks at the latest collected sample',
+    description:
+      'Forks of the linked GitHub repository, i.e. copies someone made to work on or extend ' +
+      'the code.',
+  },
+  githubContributions: {
+    label: 'GitHub contributions (non-owner)',
+    formula: 'commits + issues + pull requests + reviews, by people other than the repo owner',
+    description:
+      'Total interactions by outside contributors. Owner activity is excluded on purpose: the ' +
+      'number should measure community engagement, not your own commits.',
+  },
+  githubLastUpdated: {
+    label: 'Last updated',
+    formula: 'value = most recent push to the repository',
+    description:
+      'When the repository last received a push. A quiet repo is not necessarily abandoned — ' +
+      'compare it with the release history.',
+  },
+  trackingStarted: {
+    label: 'Tracking started',
+    description:
+      'Date of the first sample this project ever collected for the extension. Every "since ' +
+      'tracking started" delta is measured against it.',
+  },
+  // ---------------------------------------------------------------------------
+  // Growth measures
+  // ---------------------------------------------------------------------------
+  growth30d: {
+    label: '30-day growth',
+    formula: 'growth = (installs_now − installs_30d_ago) / installs_30d_ago',
+    description:
+      'Relative install growth over the last 30 days. The earlier value is the last snapshot ' +
+      'collected at or before "30 days before the latest sample", so the window never shifts ' +
+      'when the collector pauses.',
+  },
+  installsPerDay: {
+    label: 'Installs / day',
+    formula: 'installs/day = (installs_now − installs_30d_ago) / 30',
+    description:
+      'Mean daily Marketplace install growth over the last 30 days. Pauses in collection are ' +
+      'part of the 30 days, so a partial window reads lower rather than inflated.',
+  },
+  acceleration: {
+    label: 'Acceleration',
+    formula: 'acceleration = installs/day(last 30 days) − installs/day(the 30 days before)',
+    description:
+      'Change in the daily install rate between two adjacent 30-day windows. Positive means ' +
+      'growth is speeding up, negative means it is slowing down. Units are installs/day.',
+  },
+  momentum: {
+    label: 'Momentum',
+    formula: 'score = 0.5 × normalized velocity + 0.3 × normalized acceleration + 0.2 × recency',
+    description:
+      'A composite growth score. Velocity and acceleration are averaged over the last 7 ' +
+      'intervals and normalized to the series\' own maximum; recency decays linearly and ' +
+      'reaches zero once the latest sample is 30 days old. The signed result is mapped onto ' +
+      '0–100 (50 = flat) for display.',
+  },
+  dataFreshness: {
+    label: 'Data freshness',
+    formula: 'component = max(0, 1 - hours since the latest collected sample / 48)',
+    description:
+      'How recently the collector ran. It reaches 0 once the newest sample is 48 hours old, so a ' +
+      'stale feed drags the health score down instead of silently freezing it.',
+  },
+  momentumScore: {
+    label: 'Momentum score',
+    formula: 'display = (signed momentum + 1) × 50, clamped to 0–100',
+    description:
+      'The same momentum signal on the displayed 0–100 scale, where 50 is flat, 60+ is growing ' +
+      'and 80+ is explosive growth. Color bands: 0–33 red, 34–66 yellow, 67–100 green.',
+  },
+  healthScore: {
+    label: 'Health score',
+    formula:
+      'score = 100 × Σ (weight × component); weights = velocity 0.30, acceleration 0.20, ' +
+      'rating 0.15, release cadence 0.15, community 0.10, data freshness 0.10',
+    description:
+      'A 0–100 composite of growth, quality, community and data freshness. Velocity and ' +
+      'community are measured against the extension\'s own 75th percentile, so the score never ' +
+      'depends on which other extensions are tracked. Bands: ≥80 Excellent, ≥65 Healthy, ≥45 ' +
+      'Stable, ≥25 At risk, else Declining.',
+  },
+
+  // ---------------------------------------------------------------------------
+  // Velocity / acceleration shown on charts and badges
+  // ---------------------------------------------------------------------------
+  velocity: {
+    label: 'Velocity',
+    formula: 'velocityₜ = installsₜ − installsₜ₋₁',
+    description:
+      'Installs gained between two consecutive collected samples — one bar per interval. ' +
+      'Green bars gained installs, red bars lost them. The x-axis uses the real time between ' +
+      'samples, and the sign flips when a registry corrects a count downward.',
+  },
+  velocityPerHour: {
+    label: 'Current velocity',
+    formula:
+      'velocity = (installsₜ − installsₜ₋₁) / Δhours, divided by the largest |velocity| in the series',
+    description:
+      'Installs gained per hour during the most recent collection interval, expressed relative ' +
+      'to the extension\'s fastest interval (1.0 = the fastest observed rate). Read it as a ' +
+      'relative speed rather than an absolute install count; acceleration, momentum and the ' +
+      'projection carry the absolute magnitudes.',
+  },
+  accelerationPerInterval: {
+    label: 'Acceleration',
+    formula: 'accelerationₜ = velocityₜ − velocityₜ₋₁',
+    description:
+      'Change in velocity between consecutive intervals: positive means installs are arriving ' +
+      'faster than in the previous interval, negative means the pace is dropping.',
+  },
+
+  // ---------------------------------------------------------------------------
+  // Projections
+  // ---------------------------------------------------------------------------
+  projection: {
+    label: 'Projection',
+    formula: 'linear: y = m·x + b, fitted to the selected range and extrapolated',
+    description:
+      'Where the install count lands at the end of the chosen horizon if the current trend ' +
+      'continues unchanged. A projection is a straight-line continuation of collected data, ' +
+      'not a forecast of future releases or marketing.',
+  },
+  projectionExponential: {
+    label: 'Exponential projection',
+    formula: 'exponential: y = a·e^(b·x), fitted to the selected range and extrapolated',
+    description:
+      'A compounding continuation of the same data. Compare it with the linear model: when ' +
+      'the two diverge strongly, recent growth is not steady and neither line is reliable for ' +
+      'long horizons.',
+  },
+  projectionConfidence: {
+    label: 'R² (confidence)',
+    formula: 'R² = 1 − SS_residual / SS_total',
+    description:
+      'How much of the observed install variation the fitted model explains, from 0 to 1. 1.0 ' +
+      'means the samples sit exactly on the line; below ~0.5 the history is too noisy for the ' +
+      'projection to be trusted.',
+  },
+
+  // ---------------------------------------------------------------------------
+  // Milestones
+  // ---------------------------------------------------------------------------
+  milestoneProgress: {
+    label: 'Milestone progress',
+    formula: 'progress = latest installs / next target × 100',
+    description:
+      'How far the current install count is toward the next fixed target (100, 500, 1 000, ' +
+      '5 000, 10 000, 25 000, 50 000). Targets are never skipped: the card always names the ' +
+      'lowest unreached one.',
+  },
+  milestoneVelocity: {
+    label: 'Time to reach a target',
+    formula: 'days = interpolated crossing time − first collected sample',
+    description:
+      'How long each install target took to reach. The crossing time is interpolated between ' +
+      'the two samples that bracket the target, so a 6-hour collection cadence does not make a ' +
+      'milestone look hours late.',
+  },
+
+  // ---------------------------------------------------------------------------
+  // Distribution / detection measures
+  // ---------------------------------------------------------------------------
+  sparkline: {
+    label: 'Trend',
+    formula: 'the last 14 Marketplace install values, min→max scaled',
+    description:
+      'Minimum-to-maximum scaled shape of the most recent install history. It shows the ' +
+      'direction of the last two weeks only — read the value column for the magnitude.',
+  },
+  cohortInstalls: {
+    label: 'Install cohort intensity',
+    formula: 'quantile buckets of daily installs: 0 = no data, 1 ≤ p25, 2 ≤ p50, 3 ≤ p75, 4 > p75',
+    description:
+      'Installs gained per UTC day, colored by which quartile of the positive days they fall ' +
+      'into. Quantiles (not value ÷ max) keep one extreme day from washing out the rest of the ' +
+      'grid. Empty cells are days with no collected sample, never days with zero growth.',
+  },
+  installSpike: {
+    label: 'Install spike',
+    formula:
+      'z = (day − trailing 30-day mean) / standard deviation, and day ≥ max(10, 2 × trailing mean)',
+    description:
+      'A day counts as a spike only when it clears both gates: a z-score of at least 2 and at ' +
+      'least twice the trailing 30-day average (with an absolute floor of 10 installs). ' +
+      'Requiring both keeps normal days on fast-growing extensions out of the list.',
+  },
+  growthFunnel: {
+    label: 'Growth funnel',
+    formula: 'bucket total = Marketplace installs gained + Open VSX downloads gained',
+    description:
+      'Additive channels stacked per week or month. GitHub stars and releases are drawn as ' +
+      'separate signals and are never added to the stack, because installs caused by a release ' +
+      'are already counted in the Marketplace numbers.',
+  },
+
+  // ---------------------------------------------------------------------------
+  // Release measures
+  // ---------------------------------------------------------------------------
+  releaseCount: {
+    label: 'Releases',
+    formula: 'count = versions present in the collected release history',
+    description:
+      'How many published versions the collector has recorded. It covers the whole tracked ' +
+      'history, not only the selected range.',
+  },
+  releasesInRange: {
+    label: 'Releases in range',
+    formula: 'count = versions published inside the selected range',
+    description:
+      'Releases published within the selected range, measured back from the latest collected ' +
+      'sample rather than from wall-clock time.',
+  },
+  releaseInterval: {
+    label: 'Average release interval',
+    formula: 'interval = (newest publish date − oldest publish date) / (releases − 1)',
+    description:
+      'Mean days between consecutive releases. Only completed intervals count: the open time ' +
+      'since the newest release is never treated as an interval, so the number does not creep ' +
+      'up while you simply have not shipped yet.',
+  },
+  releaseHiatus: {
+    label: 'Longest hiatus',
+    formula: 'hiatus = max(next publish date − previous publish date)',
+    description:
+      'The largest gap between two consecutive releases, with the versions and dates it spans. ' +
+      'It marks the longest shipping silence in the recorded history.',
+  },
+  releaseInstallsAtRelease: {
+    label: 'Installs at release',
+    formula: "installsAtRelease = install snapshot at the version's publish date",
+    description:
+      'The install count recorded when the version shipped, used as the starting point for ' +
+      'everything that version gained.',
+  },
+  releaseInstallsGained: {
+    label: 'Installs gained',
+    formula: 'installsGained = installs at window end − installs at release',
+    description:
+      'Installs gained while the version was the newest published release — from its publish ' +
+      'date until the next release shipped (or until the latest collected sample for the ' +
+      'current release). A superseded release keeps its frozen total.',
+  },
+  releaseDaysActive: {
+    label: 'Days active',
+    formula: 'daysElapsed = window end − publish date',
+    description:
+      'How many days the version was the newest release. For the current release the window ' +
+      'stays open until the latest collected sample, never wall-clock time.',
+  },
+  releaseInstallsPerDay: {
+    label: 'Installs / day (release)',
+    formula: 'installsPerDay = installsGained / daysElapsed',
+    description:
+      "Average daily installs inside that release's own window. Because both terms use the " +
+      'same window, a superseded release does not appear to slow down as time passes.',
+  },
+  releaseDownloadsPerDay: {
+    label: 'Downloads / day (release)',
+    formula: 'downloadsPerDay = (downloads at window end − downloads at release) / daysElapsed',
+    description:
+      'The same measurement for Open VSX downloads. Shown as N/A when the registry has no ' +
+      'download snapshot for the window.',
+  },
+  bestRelease: {
+    label: 'Best release',
+    formula: 'argmax over releases of installsGained',
+    description:
+      'The version that gained the most installs while it was the newest release. Ties resolve ' +
+      'to the earlier release.',
+  },
+  newestRelease: {
+    label: 'Newest release',
+    formula: 'installsPerDay of the most recently published version',
+    description:
+      'Daily install rate of the version that is newest right now, measured to the latest ' +
+      'collected sample so it stays comparable with older releases.',
+  },
+  releaseFrequency: {
+    label: 'Releases per month',
+    formula: 'per month: count of versions published; line = mean interval ending that month',
+    description:
+      'Shipping cadence for the selected range. Months without a release stay visible as zero ' +
+      'bars so real gaps are not compressed away; the line only averages completed intervals.',
+  },
+  releaseTimeline: {
+    label: 'Release timeline',
+    formula: 'window = [publish date, next publish date) — latest sample for the newest release',
+    description:
+      'One bar per version showing the span in which it was the active release, so any date ' +
+      'can be mapped to the version that was live on it.',
+  },
+  releaseAdoption: {
+    label: 'Release adoption',
+    formula: 'gain(day d) = installs at (publish date + d) − installs at publish date',
+    description:
+      'Cumulative installs each release gained over the first days after shipping, cut off at ' +
+      'the next release or at 90 days. Releases with fewer than three days of follow-up data ' +
+      'are listed instead of drawn.',
+  },
+  releaseDrilldownHorizon: {
+    label: 'Installs in the first N days',
+    formula: 'gain = installs at (publish date + N) − installs at publish date',
+    description:
+      'Short-horizon impact of one release. Horizons the collected data does not cover are ' +
+      'reported as "not enough follow-up data" instead of being extrapolated.',
+  },
+  releaseBaseline: {
+    label: 'Baseline installs',
+    formula:
+      'recorded installs at the publish date (interpolated when the release fell between two runs)',
+    description:
+      "The install count the release's gains are measured from. It is never treated as zero: " +
+      'an extension that already had installs keeps them.',
+  },
+
+  // ---------------------------------------------------------------------------
+  // Monthly rollups
+  // ---------------------------------------------------------------------------
+  monthlyInstallsEndOfMonth: {
+    label: 'Installs (end of month)',
+    formula: 'value = last collected Marketplace install count in the month',
+    description:
+      'The install total as it stood at the end of the month. Compare consecutive rows to see ' +
+      'growth; a single row on its own is just a snapshot.',
+  },
+  monthlyGained: {
+    label: 'Gained',
+    formula: 'gained = installs at month end − installs at the previous month end',
+    description:
+      'Installs gained during the month. The first tracked month shows +0 because there is no ' +
+      'earlier month to subtract.',
+  },
+  monthlyTopDays: {
+    label: 'Top install days',
+    formula: 'the three UTC days with the highest daily install gain in the month',
+    description:
+      'The best days of the month. Daily gains are derived from the collected snapshots, and ' +
+      'growth spanning a collector gap is spread evenly across the missing days.',
+  },
+  weekdayDistribution: {
+    label: 'Weekday distribution',
+    formula: 'share = weekday installs / month installs; bar = mean installs per occurrence',
+    description:
+      "Which days of the week bring installs. Bars compare the average per occurrence of each " +
+      "weekday, the percentage is that weekday's share of the month's installs.",
+  },
+  dataPoints: {
+    label: 'Data points',
+    formula: 'count = collected samples whose timestamp falls in the month',
+    description:
+      "How many snapshots back this month's numbers. More samples mean a more reliable daily " +
+      'breakdown; a low count means the month is sparsely covered.',
+  },
+  monthlyAvgRating: {
+    label: 'Average rating (month)',
+    formula: 'avg = mean of the collected Marketplace average ratings in the month',
+    description:
+      "The rating average across the month's snapshots. Zero means no rating data was " +
+      'collected, not that the extension is rated zero.',
+  },
+
+  // ---------------------------------------------------------------------------
+  // Benchmarks / comparisons
+  // ---------------------------------------------------------------------------
+  competitorComparison: {
+    label: 'Competitor comparison',
+    formula: 'diff = competitor value − your value (percent relative to your value)',
+    description:
+      'Your tracked numbers side by side with extensions you add by ID. A positive difference ' +
+      'means the competitor is ahead; a negative one means you are ahead. Competitor values ' +
+      'are read live from the Marketplace.',
+  },
+  averageMonthlyInstalls: {
+    label: 'Avg / month',
+    formula: 'avg/month = installs / months since the first tracked release or sample',
+    description:
+      'Roughly how many installs arrive per month across the whole tracked lifetime. It is a ' +
+      'lifetime average, so a recent surge or slump moves it slowly.',
+  },
+
+  // ---------------------------------------------------------------------------
+  // Portfolio
+  // ---------------------------------------------------------------------------
+  portfolioInstalls: {
+    label: 'Total installs (portfolio)',
+    formula: 'total = Σ latest Marketplace installs across displayed extensions',
+    description:
+      'The install base of every extension currently shown. Only displayed extensions are ' +
+      'counted, so filtering the table changes this number.',
+  },
+  portfolioHealth: {
+    label: 'Health distribution',
+    formula: 'strong = extensions graded Excellent or Healthy, out of all displayed extensions',
+    description:
+      'How the displayed extensions spread across the five health bands. The value names the ' +
+      'strong share; the tooltip lists the count in each band.',
+  },
+  fastestGrower: {
+    label: 'Fastest grower',
+    formula: 'argmax over displayed extensions of 30-day growth',
+    description:
+      'The extension with the highest 30-day relative install growth in the current selection.',
+  },
+  topMovers: {
+    label: 'Top movers',
+    formula:
+      'rising: largest positive 30-day install gain · needs attention: negative growth or momentum',
+    description:
+      'The strongest and weakest extensions in the current selection. Growth is relative, so a ' +
+      'large extension can gain more installs and still grow more slowly than a small one.',
+  },
+} as const satisfies Record<string, MeasureDoc>;
+
+/** Every measure that has a documented explanation. */
+export type MeasureKey = keyof typeof MEASURE_DOCS;
+
+/** Returns the documentation entry for one measure. */
+export function measureDoc(key: MeasureKey): MeasureDoc {
+  return MEASURE_DOCS[key];
+}
+
+/**
+ * Flattens a measure into a single line for native `title` attributes, where a
+ * rich popover is not practical (table headers, dense cells).
+ */
+export function measureTitle(key: MeasureKey): string {
+  const doc: MeasureDoc = MEASURE_DOCS[key];
+  return doc.formula
+    ? `${doc.label} — ${doc.description} Formula: ${doc.formula}`
+    : `${doc.label} — ${doc.description}`;
+}

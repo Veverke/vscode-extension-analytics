@@ -1,4 +1,5 @@
 import type { Kpi } from '../../types/analytics';
+import MeasureTooltip from '../annotations/MeasureTooltip';
 import EmptyState from './EmptyState';
 
 interface Props {
@@ -29,7 +30,13 @@ export default function KpiStrip({ kpis, ariaLabel = 'Key metrics' }: Props) {
           data-kpi-id={kpi.id}
           title={kpi.tooltip}
         >
-          <span className="kpi-card__label">{kpi.label}</span>
+          <span className="kpi-card__label">
+            {kpi.measure ? (
+              <MeasureTooltip measure={kpi.measure}>{kpi.label}</MeasureTooltip>
+            ) : (
+              kpi.label
+            )}
+          </span>
           <span className="kpi-card__value">{kpi.value}</span>
           {kpi.delta && (
             <span

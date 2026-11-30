@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { PortfolioMover, PortfolioSummary } from '../../hooks/usePortfolioSummary';
 import { formatGrowthPercent } from '../../hooks/usePortfolioSummary';
+import { measureTitle } from '../../metrics/measureDocs';
 
 interface Props {
   summary: PortfolioSummary;
@@ -49,7 +50,7 @@ export default function TopMovers({ summary }: Props) {
   if (summary.extensionCount === 0) return null;
 
   return (
-    <section className="top-movers" aria-label="Top movers">
+    <section className="top-movers" aria-label="Top movers" title={measureTitle('topMovers')}>
       <h2 className="top-movers__title">Top movers</h2>
       <div className="top-movers__grid">
         <MoverList

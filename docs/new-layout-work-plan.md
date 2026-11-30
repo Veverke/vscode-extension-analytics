@@ -4,7 +4,7 @@
 >
 > **Goal:** evolve the app from a single-page metrics dashboard into a workspace-oriented VS Code Extension Intelligence platform.
 >
-> **Status:** P0 ✅ Completed 2026-11-30 — P1 ready to start  
+> **Status:** P0–P4 ✅ Completed 2026-11-30 — P5 ready to start  
 > **Target branch:** `new-layout-ver-2.0.0`  
 > **Last updated:** 2026-11-30
 
@@ -52,7 +52,7 @@ P4, P5, P6 branch off P1 and may be ordered in any order after P1. P7’s collec
 | P1    | ✅ Completed   | 8–11 d   | P0            | Sidebar + workspace routes + existing content relocated | §10 / Phase 1 |
 | P2    | ✅ Completed   | 7–9 d    | P1            | Overview + health score + insight foundation            | §10 / Phase 2 |
 | P3    | ✅ Completed   | 7–9 d    | P1, P2        | Growth workspace                                        | §10 / Phase 3 |
-| P4    | ⬜ Not started | 5–6 d    | P1            | Releases workspace                                      | §10 / Phase 4 |
+| P4    | ✅ Completed   | 5–6 d    | P1            | Releases workspace                                      | §10 / Phase 4 |
 | P5    | ⬜ Not started | 6–8 d    | P1            | Forecasting workspace                                   | §10 / Phase 5 |
 | P6    | ⬜ Not started | 5–7 d    | P1            | GitHub workspace                                        | §10 / Phase 6 |
 | P7    | ⬜ Not started | 11–14 d  | P0, P1        | Benchmarks collector + UI                               | §10 / Phase 7 |
@@ -2346,7 +2346,23 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 ### Phase 4 — Releases workspace (5–6 days)
 
-**Status:** ⬜ Not started · **Estimate:** 5–6 d · **Prerequisites:** P1
+**Status:** ✅ Completed 2026-11-30 · **Estimate:** 5–6 d · **Prerequisites:** P1
+
+**Completion notes**
+
+- Shipped: `releaseTimeline`, `releaseFrequency`, `releaseAdoption`, `releaseDrilldown` metric modules;
+  `ReleaseRankingChart`, `ReleaseTimelineChart`, `ReleaseFrequencyChart`, `ReleaseAdoptionCurves`,
+  `ReleaseDrilldown`; the `releaseKpis` builder; the full Releases workspace (L1 KPIs + ranking,
+  L2 timeline/frequency/adoption, L3 version table + drill-down + methodology).
+- The GitHub URL helpers moved to `src/utils/releaseLinks.ts` (used by both `ReleaseImpactPanel`
+  and the drill-down) — behavior is unchanged, the panel's existing tests still pass untouched.
+- Timeline frequencies and adoption curves reuse `computeReleaseImpact`, so a release's gain is
+  identical in the ranking, the timeline, the table, and the drill-down.
+- Intentional test update: `tests/e2e/annotations.spec.ts` now uses
+  `getByRole('region', { name: 'Release Impact', exact: true })` and scoped column-header
+  assertions, because the workspace adds a second region whose name contains "Release Impact"
+  (the ranking). Nothing was removed from the legacy checks.
+
 
 **Tasks**
 
@@ -2395,6 +2411,75 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 **Demo / exit gate**
 
 - Answer “which releases created growth?” without opening raw JSON.
+
+#### Phase 4 completion report (2026-11-30)
+
+**Files added**
+
+- Metrics: `src/metrics/releaseTimeline.ts`, `src/metrics/releaseFrequency.ts`,
+  `src/metrics/releaseAdoption.ts`, `src/metrics/releaseDrilldown.ts`.
+- Utils: `src/utils/releaseLinks.ts` (shared GitHub compare/tag + previous-version map).
+- Components: `src/components/charts/ReleaseRankingChart.tsx`,
+  `src/components/charts/ReleaseTimelineChart.tsx`,
+  `src/components/charts/ReleaseFrequencyChart.tsx`,
+  `src/components/charts/ReleaseAdoptionCurves.tsx`,
+  `src/components/cards/ReleaseDrilldown.tsx`.
+- KPI builder: `src/routes/workspaces/releaseKpis.ts`.
+- Tests: `releaseTimeline.test.ts`, `releaseFrequency.test.ts`, `releaseAdoption.test.ts`,
+  `releaseDrilldown.test.ts`, `releaseKpis.test.ts`, `releaseLinks.test.ts`,
+  `ReleaseRankingChart.test.tsx`, `ReleaseTimelineChart.test.tsx`,
+  `ReleaseFrequencyChart.test.tsx`, `ReleaseAdoptionCurves.test.tsx`,
+  `ReleaseDrilldown.test.tsx`, `ReleasesWorkspace.test.tsx`, `tests/e2e/releases.spec.ts`.
+
+**Files changed**
+
+- `src/routes/workspaces/ReleasesWorkspace.tsx` — full L1/L2/L3 workspace; the panel is rendered
+  unwrapped so its "Release Impact" region name stays unique.
+- `src/components/cards/ReleaseImpactPanel.tsx` — uses the extracted link helpers and the shared
+  previous-version map; markup, sorting, and cadence cards are unchanged.
+- `src/styles/global.css` — ranking podium, timeline tracks, frequency/adoption notes, drill-down,
+  methodology copy, responsive (≤768px) and reduced-motion rules.
+- `tests/unit/WorkspacePages.test.tsx` — mocks the new charts and asserts the new regions.
+- `tests/e2e/annotations.spec.ts` — exact region name and scoped column-header assertions (see
+  completion notes).
+
+**Automated verification**
+
+| Command | Result |
+| ------- | ------ |
+| `npx tsc --noEmit` | clean |
+| `npm run lint` | clean |
+| `npm run test -- release` | 164 tests pass (18 files, includes the legacy panel tests) |
+| `npm run test` | 1303 passed / 5 skipped |
+| `npm run test -- --coverage` | 98.27 % statements · 92.31 % branches · 97.82 % functions · 99.13 % lines (thresholds met) |
+| `npm run build` | success |
+| `npm run test:e2e` | 80 passed (includes new `tests/e2e/releases.spec.ts`) |
+
+**Manual checklist evidence**
+
+- Impact ranking and top 3: `ReleaseRankingChart` tests (order, ties, podium, top-3 colouring).
+- Timeline active version per date: `releaseTimeline.test.ts` (contiguous windows, newest window
+  ends at `asOf`) + `ReleaseTimelineChart` tests + E2E "still active until the latest collected point".
+- Frequency with fewer than two releases: `releaseFrequency.test.ts` + chart note test.
+- Adoption curves omit <3-day follow-up with an explanation: `releaseAdoption.test.ts` +
+  `ReleaseAdoptionCurves` omission tests + E2E omission list.
+- Newest release measured to the latest data point: unit tests injecting a fixed `asOfMs`, plus the
+  workspace passing `lastDataPointMs` (never `Date.now()`).
+- Diff links and cadence cards still work: unchanged `ReleaseImpactPanel` tests (23) and E2E diff-link
+  assertions.
+
+**Dev-rules notes**
+
+- Pure metrics only; components receive computed data via props/context and never fetch or derive
+  hidden state. Thresholds live in `RELEASE_ADOPTION` / `RELEASE_DRILLDOWN`, not in components.
+- No duplicated window maths: ranking, timeline, table, and drill-down all read
+  `computeReleaseImpact`; adoption reuses `installSeries`/`interpolateInstalls`; drill-down reuses
+  `resolveReleaseBaseline` and the shared GitHub link helpers.
+- No new dependencies; no hardcoded extension data; missing channels/releases degrade to explicit
+  empty states with reasons rather than fabricated zeros.
+- Accepted technical debt: `releaseFrequency` counts releases per calendar month inside the range
+  window (month granularity), which matches the documented formula and is explained by the chart copy.
+
 
 ### Phase 5 — Forecasting workspace (6–8 days)
 

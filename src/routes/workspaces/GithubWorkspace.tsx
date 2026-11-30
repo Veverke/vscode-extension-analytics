@@ -14,6 +14,7 @@ export default function GithubWorkspace() {
     <WorkspaceShell>
       <SectionCard
         title="Stars, forks, and contributions"
+        measure="githubStars"
         description="Community signals collected alongside installs."
       >
         <GitHubChart data={data} />

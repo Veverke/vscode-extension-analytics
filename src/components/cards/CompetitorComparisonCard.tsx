@@ -1,3 +1,5 @@
+import { measureTitle } from '../../metrics/measureDocs'
+
 interface Competitor {
   id: string
   displayName: string
@@ -38,10 +40,10 @@ function formatShortDate(isoDate?: string): string {
   return new Date(isoDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })
 }
 
-function MetricItem({ label, value, diff }: { label: string; value: string; diff?: { label: string; className: string } }) {
+function MetricItem({ label, value, diff, title }: { label: string; value: string; diff?: { label: string; className: string }; title?: string }) {
   return (
     <div className="competitor-metric">
-      <span className="competitor-metric__label">{label}</span>
+      <span className="competitor-metric__label" title={title}>{label}</span>
       <span className="competitor-metric__value">{value}</span>
       {diff && (
         <span className={`competitor-metric__diff ${diff.className}`}>{diff.label}</span>
@@ -84,13 +86,13 @@ export default function CompetitorComparisonCard({
       </div>
       {visible && (
         <div className="competitor-metrics-row">
-          <MetricItem label="Installs" value={formatNum(competitor.installs)} diff={diffs.installs} />
-          <MetricItem label="Avg/Mo" value={avgMonthly} diff={diffs.avgMonthly} />
-          <MetricItem label="Rating" value={ratingTheirs > 0 ? `⭐ ${ratingTheirs.toFixed(1)}` : 'N/A'} diff={diffs.rating} />
-          <MetricItem label="Reviews" value={formatNum(competitor.ratingCount)} diff={diffs.ratingCount} />
-          <MetricItem label="GitHub" value={competitor.githubStars != null ? formatNum(competitor.githubStars) : 'N/A'} diff={diffs.githubStars} />
+          <MetricItem title={measureTitle('marketplaceInstalls')} label="Installs" value={formatNum(competitor.installs)} diff={diffs.installs} />
+          <MetricItem title={measureTitle('averageMonthlyInstalls')} label="Avg/Mo" value={avgMonthly} diff={diffs.avgMonthly} />
+          <MetricItem title={measureTitle('averageRating')} label="Rating" value={ratingTheirs > 0 ? `⭐ ${ratingTheirs.toFixed(1)}` : 'N/A'} diff={diffs.rating} />
+          <MetricItem title={measureTitle('ratingCount')} label="Reviews" value={formatNum(competitor.ratingCount)} diff={diffs.ratingCount} />
+          <MetricItem title={measureTitle('githubStars')} label="GitHub" value={competitor.githubStars != null ? formatNum(competitor.githubStars) : 'N/A'} diff={diffs.githubStars} />
           <MetricItem label="Released" value={formatShortDate(competitor.sinceDate)} />
-          <MetricItem label="Last Updated" value={formatShortDate(competitor.lastCommit ?? undefined)} />
+          <MetricItem title={measureTitle('githubLastUpdated')} label="Last Updated" value={formatShortDate(competitor.lastCommit ?? undefined)} />
         </div>
       )}
     </div>

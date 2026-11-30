@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react'
 import { useCompetitor } from '../../hooks/useCompetitor'
 import CompetitorComparisonCard from './CompetitorComparisonCard'
+import { measureTitle } from '../../metrics/measureDocs'
 
 interface Props {
   extensionId: string
@@ -181,23 +182,23 @@ export default function CompetitorList({ extensionId, yourInstalls, yourRating, 
         <div className="competitor-your-ext__title">Your Extension</div>
         <div className="competitor-metrics-row">
           <div className="competitor-metric">
-            <span className="competitor-metric__label">Installs</span>
+            <span className="competitor-metric__label" title={measureTitle('marketplaceInstalls')}>Installs</span>
             <span className="competitor-metric__value">{formatNum(yourInstalls)}</span>
           </div>
           <div className="competitor-metric">
-            <span className="competitor-metric__label">Avg/Mo</span>
+            <span className="competitor-metric__label" title={measureTitle('averageMonthlyInstalls')}>Avg/Mo</span>
             <span className="competitor-metric__value">{yourAvgMonthly > 0 ? formatNum(yourAvgMonthly) : 'N/A'}</span>
           </div>
           <div className="competitor-metric">
-            <span className="competitor-metric__label">Rating</span>
+            <span className="competitor-metric__label" title={measureTitle('averageRating')}>Rating</span>
             <span className="competitor-metric__value">{yourRating != null && yourRating > 0 ? `⭐ ${yourRating.toFixed(1)}` : 'N/A'}</span>
           </div>
           <div className="competitor-metric">
-            <span className="competitor-metric__label">Reviews</span>
+            <span className="competitor-metric__label" title={measureTitle('ratingCount')}>Reviews</span>
             <span className="competitor-metric__value">{formatNum(yourRatingCount)}</span>
           </div>
           <div className="competitor-metric">
-            <span className="competitor-metric__label">GitHub</span>
+            <span className="competitor-metric__label" title={measureTitle('githubStars')}>GitHub</span>
             <span className="competitor-metric__value">{yourGithubStars != null ? formatNum(yourGithubStars) : 'N/A'}</span>
           </div>
           <div className="competitor-metric">

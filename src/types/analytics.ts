@@ -1,3 +1,5 @@
+import type { MeasureKey } from '../metrics/measureDocs';
+
 /**
  * Shared analytics view models.
  *
@@ -82,6 +84,12 @@ export interface Kpi {
   delta?: string;
   deltaTone?: KpiDeltaTone;
   tooltip?: string;
+  /**
+   * Documented measure behind the card (see `src/metrics/measureDocs.ts`).
+   * When set, `KpiStrip` renders the explanation — what the number measures and
+   * how it is computed — next to the label.
+   */
+  measure?: MeasureKey;
 }
 
 /** Milestone crossing for a fixed install target. */

@@ -53,6 +53,7 @@ export default function OverviewWorkspace() {
 
       <SectionCard
         title="Health and momentum"
+        measure="healthScore"
         description="A single 0–100 read on growth, quality, community, and data freshness."
       >
         <div className="workspace-grid workspace-grid--2">
@@ -69,10 +70,12 @@ export default function OverviewWorkspace() {
 
       <SectionCard
         title="Install trend"
+        measure="marketplaceInstalls"
         description="Marketplace installs (and Open VSX downloads when published) for the selected range."
       >
         <ChartFrame
           title="Installs over time"
+          measure="marketplaceInstalls"
           description="Release and event markers show what shipped when."
         >
           <InstallsChart data={rangeData} annotations={annotations} />
@@ -80,7 +83,11 @@ export default function OverviewWorkspace() {
       </SectionCard>
 
       <div className="workspace-grid workspace-grid--2">
-        <SectionCard title="Rating trend" description="Average rating and rating count over time.">
+        <SectionCard
+          title="Rating trend"
+          description="Average rating and rating count over time."
+          measure="averageRating"
+        >
           <RatingChart data={rangeData} />
         </SectionCard>
 

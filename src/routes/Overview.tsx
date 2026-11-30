@@ -10,6 +10,7 @@ import {
   formatGrowthPercent,
 } from '../hooks/usePortfolioSummary'
 import { toMomentumScore } from '../metrics/momentumGauge'
+import { measureTitle } from '../metrics/measureDocs'
 import { useUser } from '../contexts/UserContext'
 import { useExtensions } from '../hooks/useExtensions'
 import Sparkline from '../components/charts/Sparkline'
@@ -295,37 +296,43 @@ export default function Overview() {
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('currentInstalls')}
+                  title={measureTitle('marketplaceInstalls')}
                 >
                   Installs{sortIndicator('currentInstalls')}
                 </th>
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('currentDownloads')}
+                  title={measureTitle('openVsxDownloads')}
                 >
                   Downloads{sortIndicator('currentDownloads')}
                 </th>
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('health')}
+                  title={measureTitle('healthScore')}
                 >
                   Health{sortIndicator('health')}
                 </th>
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('growth30d')}
+                  title={measureTitle('growth30d')}
                 >
                   30d growth{sortIndicator('growth30d')}
                 </th>
-                <th>Trend</th>
+                <th title={measureTitle('sparkline')}>Trend</th>
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('velocity')}
+                  title={measureTitle('velocity')}
                 >
                   Velocity{sortIndicator('velocity')}
                 </th>
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('momentum')}
+                  title={measureTitle('momentumScore')}
                 >
                   Momentum{sortIndicator('momentum')}
                 </th>

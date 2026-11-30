@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import MeasureTooltip from '../annotations/MeasureTooltip';
+import type { MeasureKey } from '../../metrics/measureDocs';
 
 interface Props {
   title: string;
@@ -7,6 +9,11 @@ interface Props {
   children: ReactNode;
   /** Overrides the accessible name when the visible title is not unique. */
   ariaLabel?: string;
+  /**
+   * Documented measure this chart shows. Renders an info icon next to the title
+   * that explains what the measure is and how it is computed.
+   */
+  measure?: MeasureKey;
 }
 
 /**
@@ -19,12 +26,16 @@ export default function ChartFrame({
   actions,
   children,
   ariaLabel,
+  measure,
 }: Props) {
   return (
     <section className="chart-frame" aria-label={ariaLabel ?? title}>
       <header className="chart-frame__header">
         <div>
-          <h3 className="chart-frame__title">{title}</h3>
+          <div className="chart-frame__title-row">
+            <h3 className="chart-frame__title">{title}</h3>
+            {measure && <MeasureTooltip measure={measure} />}
+          </div>
           {description && <p className="chart-frame__description">{description}</p>}
         </div>
         {actions && <div className="chart-frame__actions">{actions}</div>}

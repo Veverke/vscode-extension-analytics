@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { DataPoint, MonthlyRollup, ReleaseEntry } from '../../types/schema'
 import FormulaTooltip from '../annotations/FormulaTooltip'
+import { measureTitle } from '../../metrics/measureDocs'
 import {
   computeDailyInstalls,
   computeMonthlyDayStats,
@@ -256,10 +257,10 @@ export default function MonthlyTableCard({ rollups, data, releases }: Props) {
             <th onClick={() => toggleSort('yearMonth')} style={{ cursor: 'pointer' }}>
               Month <SortIcon column="yearMonth" />
             </th>
-            <th onClick={() => toggleSort('installsEndOfMonth')} style={{ cursor: 'pointer' }}>
+            <th onClick={() => toggleSort('installsEndOfMonth')} style={{ cursor: 'pointer' }} title={measureTitle('monthlyInstallsEndOfMonth')}>
               Installs (EOM) <SortIcon column="installsEndOfMonth" />
             </th>
-            <th onClick={() => toggleSort('installsGained')} style={{ cursor: 'pointer' }}>
+            <th onClick={() => toggleSort('installsGained')} style={{ cursor: 'pointer' }} title={measureTitle('monthlyGained')}>
               Gained <SortIcon column="installsGained" />
             </th>
             <th
@@ -281,19 +282,19 @@ export default function MonthlyTableCard({ rollups, data, releases }: Props) {
             >
               Weekday Distribution
             </th>
-            <th onClick={() => toggleSort('avgRating')} style={{ cursor: 'pointer' }}>
+            <th onClick={() => toggleSort('avgRating')} style={{ cursor: 'pointer' }} title={measureTitle('monthlyAvgRating')}>
               Avg Rating <SortIcon column="avgRating" />
             </th>
-            <th onClick={() => toggleSort('dataPointsInMonth')} style={{ cursor: 'pointer' }}>
+            <th onClick={() => toggleSort('dataPointsInMonth')} style={{ cursor: 'pointer' }} title={measureTitle('dataPoints')}>
               Data Points <SortIcon column="dataPointsInMonth" />
             </th>
-            <th onClick={() => toggleSort('starsEndOfMonth')} style={{ cursor: 'pointer' }}>
+            <th onClick={() => toggleSort('starsEndOfMonth')} style={{ cursor: 'pointer' }} title={measureTitle('githubStars')}>
               Stars <SortIcon column="starsEndOfMonth" />
             </th>
-            <th onClick={() => toggleSort('forksEndOfMonth')} style={{ cursor: 'pointer' }}>
+            <th onClick={() => toggleSort('forksEndOfMonth')} style={{ cursor: 'pointer' }} title={measureTitle('githubForks')}>
               Forks <SortIcon column="forksEndOfMonth" />
             </th>
-            <th onClick={() => toggleSort('contributionsEndOfMonth')} style={{ cursor: 'pointer' }}>
+            <th onClick={() => toggleSort('contributionsEndOfMonth')} style={{ cursor: 'pointer' }} title={measureTitle('githubContributions')}>
               Contributions <SortIcon column="contributionsEndOfMonth" />
             </th>
           </tr>

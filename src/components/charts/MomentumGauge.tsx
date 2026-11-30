@@ -3,6 +3,7 @@ import {
   MOMENTUM_BAND_ORDER,
   type MomentumGaugeValue,
 } from '../../metrics/momentumGauge';
+import MeasureTooltip from '../annotations/MeasureTooltip';
 
 interface Props {
   momentum: MomentumGaugeValue;
@@ -31,7 +32,10 @@ export default function MomentumGauge({ momentum, title }: Props) {
       title={title ?? FORMULA_HINT}
     >
       <div className="momentum-gauge__header">
-        <span className="momentum-gauge__label">Momentum</span>
+        <div className="momentum-gauge__title-row">
+          <span className="momentum-gauge__label">Momentum</span>
+          <MeasureTooltip measure="momentumScore" />
+        </div>
         <span className="momentum-gauge__score">{score}</span>
       </div>
       <div className="momentum-gauge__track" aria-hidden="true">

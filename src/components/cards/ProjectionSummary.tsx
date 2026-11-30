@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { DataPoint } from '../../types/schema';
 import { computeProjection } from '../../metrics/projections';
+import { measureTitle } from '../../metrics/measureDocs';
 
 interface Props {
   data: DataPoint[];
@@ -16,7 +17,7 @@ function formatProjection(
   if (lastValue === undefined) return null;
   const gained = Math.round(lastValue - currentInstalls);
   return (
-    <span>
+    <span title={measureTitle('projectionConfidence')}>
       <strong>{Math.round(lastValue).toLocaleString()}</strong> installs (+
       {gained.toLocaleString()} from today) · R²={projection.r2.toFixed(2)}
     </span>
@@ -45,7 +46,7 @@ export default function ProjectionSummary({
   return (
     <div className="projection-summary">
       <div className="projection-summary__item">
-        <span className="projection-summary__model">Linear:</span>{' '}
+        <span className="projection-summary__model" title={measureTitle('projection')}>Linear:</span>{' '}
         {linearProjection ? (
           formatProjection(linearProjection, currentInstalls)
         ) : (
@@ -53,7 +54,7 @@ export default function ProjectionSummary({
         )}
       </div>
       <div className="projection-summary__item">
-        <span className="projection-summary__model">Exponential:</span>{' '}
+        <span className="projection-summary__model" title={measureTitle('projectionExponential')}>Exponential:</span>{' '}
         {exponentialProjection ? (
           formatProjection(exponentialProjection, currentInstalls)
         ) : (

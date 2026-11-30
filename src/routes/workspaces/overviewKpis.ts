@@ -22,6 +22,7 @@ export function growthKpi(growth30d: number): Kpi {
     deltaTone: tone,
     tooltip:
       'Growth = (latest installs − installs 30 days before the latest point) / installs 30 days before.',
+    measure: 'growth30d',
   };
 }
 
@@ -34,6 +35,7 @@ export function milestoneKpi(installs: number, next: Milestone): Kpi {
     delta: `${Math.round(Math.max(0, Math.min(100, next.progressPct)))}% of the way`,
     deltaTone: 'neutral',
     tooltip: `Next install target: ${NUMBER_FORMAT.format(next.target)}.`,
+    measure: 'milestoneProgress',
   };
 }
 
@@ -56,6 +58,7 @@ export function buildOverviewKpis(
       label: 'Marketplace installs',
       value: NUMBER_FORMAT.format(latest.marketplace.installs),
       tooltip: 'Latest collected Marketplace install count.',
+      measure: 'marketplaceInstalls',
     },
   ];
 
@@ -66,6 +69,7 @@ export function buildOverviewKpis(
       label: 'Total downloads',
       value: NUMBER_FORMAT.format(latest.marketplace.installs + downloads),
       tooltip: `Marketplace installs + ${NUMBER_FORMAT.format(downloads)} Open VSX downloads.`,
+      measure: 'totalDownloads',
     });
   }
 
@@ -76,6 +80,7 @@ export function buildOverviewKpis(
       label: 'Average rating',
       value: rating.toFixed(1),
       tooltip: `${NUMBER_FORMAT.format(latest.marketplace.ratingCount)} ratings`,
+      measure: 'averageRating',
     });
   }
 
@@ -86,6 +91,7 @@ export function buildOverviewKpis(
       label: 'GitHub stars',
       value: NUMBER_FORMAT.format(stars),
       tooltip: 'Latest collected GitHub star count.',
+      measure: 'githubStars',
     });
   }
 

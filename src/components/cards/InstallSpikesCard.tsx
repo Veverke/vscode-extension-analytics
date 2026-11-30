@@ -6,6 +6,7 @@ import {
   type InstallSpike,
   type InstallSpikeAnalysis,
 } from '../../metrics/spikes'
+import { measureTitle } from '../../metrics/measureDocs'
 
 interface Props {
   analysis: InstallSpikeAnalysis
@@ -100,7 +101,7 @@ export default function InstallSpikesCard({ analysis, limit = 5, insightsHref }:
                 +{formatInstalls(spike.installs)} installs
               </span>
             </div>
-            <p className="install-spikes__meta">
+            <p className="install-spikes__meta" title={measureTitle('installSpike')}>
               z-score {spike.zScore.toFixed(1)} · baseline {formatInstalls(spike.baseline)}
               /day
               {spike.starDelta !== null &&

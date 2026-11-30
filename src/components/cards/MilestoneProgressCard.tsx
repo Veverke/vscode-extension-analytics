@@ -1,4 +1,5 @@
 import type { Milestone } from '../../types/analytics';
+import MeasureTooltip from '../annotations/MeasureTooltip';
 
 interface Props {
   milestones: readonly Milestone[];
@@ -33,7 +34,10 @@ export default function MilestoneProgressCard({ milestones, currentInstalls, cla
       aria-label="Milestone progress"
     >
       <header className="milestone-progress__header">
-        <h3 className="milestone-progress__title">Milestone progress</h3>
+        <div className="milestone-progress__title-row">
+          <h3 className="milestone-progress__title">Milestone progress</h3>
+          <MeasureTooltip measure="milestoneProgress" />
+        </div>
         <span className="milestone-progress__count">
           {reachedCount} of {milestones.length} reached
         </span>

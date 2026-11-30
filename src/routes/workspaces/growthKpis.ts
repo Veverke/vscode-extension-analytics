@@ -39,6 +39,7 @@ function installsPerDayKpi(installsPerDay: number): Kpi {
     deltaTone: 'neutral',
     tooltip:
       'Mean daily Marketplace install growth over the last 30 days: (latest installs − installs 30 days ago) / 30.',
+    measure: 'installsPerDay',
   }
 }
 
@@ -52,6 +53,7 @@ function accelerationKpi(acceleration: number): Kpi {
     deltaTone: tone,
     tooltip:
       'Acceleration = installs/day over the last 30 days minus installs/day over the 30 days before. Positive means growth is speeding up.',
+    measure: 'acceleration',
   }
 }
 
@@ -64,6 +66,7 @@ function momentumKpi(momentum: MomentumGaugeValue): Kpi {
     deltaTone: momentumTone(momentum),
     tooltip:
       'Momentum blends recent install velocity, acceleration, and data recency onto a 0–100 scale.',
+    measure: 'momentum',
   }
 }
 

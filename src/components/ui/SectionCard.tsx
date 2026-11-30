@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import MeasureTooltip from '../annotations/MeasureTooltip';
+import type { MeasureKey } from '../../metrics/measureDocs';
 
 interface Props {
   title: string;
@@ -7,6 +9,11 @@ interface Props {
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
+  /**
+   * Documented measure this section is about. Renders an info icon next to the
+   * title that explains what the measure is and how it is computed.
+   */
+  measure?: MeasureKey;
 }
 
 /**
@@ -19,6 +26,7 @@ export default function SectionCard({
   actions,
   children,
   className,
+  measure,
 }: Props) {
   return (
     <section
@@ -27,7 +35,10 @@ export default function SectionCard({
     >
       <header className="section-card__header">
         <div className="section-card__heading">
-          <h2 className="section-card__title">{title}</h2>
+          <div className="section-card__title-row">
+            <h2 className="section-card__title">{title}</h2>
+            {measure && <MeasureTooltip measure={measure} />}
+          </div>
           {description && <p className="section-card__description">{description}</p>}
         </div>
         {actions && <div className="section-card__actions">{actions}</div>}

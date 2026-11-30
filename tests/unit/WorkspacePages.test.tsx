@@ -101,14 +101,30 @@ function renderPage(page: ReactNode) {
 
 
 describe('OverviewWorkspace', () => {
-  it('renders the KPI strip and every legacy section', () => {
+  it('answers "how is my extension doing today?" from Overview alone', () => {
     renderPage(<OverviewWorkspace />);
     expect(screen.getByRole('list', { name: 'Key metrics' })).toBeInTheDocument();
     expect(screen.getByText('Marketplace installs')).toBeInTheDocument();
+
+    // L1: health score with components and confidence, momentum gauge, milestone.
+    expect(screen.getByRole('region', { name: 'Health score' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Health score components' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Momentum \d+ out of 100/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Milestone progress' })).toBeInTheDocument();
+
+    // L2: trend, rating context, and ranked insights.
+    expect(screen.getByText('InstallsChart')).toBeInTheDocument();
+    expect(screen.getByText('RatingChart')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Insights' })).toBeInTheDocument();
+
+    // L3: every legacy metric is still present.
     expect(screen.getByText('MetricsPanel')).toBeInTheDocument();
     expect(screen.getByText('StatsCards')).toBeInTheDocument();
-    expect(screen.getByText('RatingChart')).toBeInTheDocument();
-    expect(screen.getByText('Health score arrives in Phase 2')).toBeInTheDocument();
+  });
+
+  it('states explicitly that a short history is preliminary', () => {
+    renderPage(<OverviewWorkspace />);
+    expect(screen.getByRole('status')).toHaveTextContent('Preliminary — more history needed');
   });
 });
 

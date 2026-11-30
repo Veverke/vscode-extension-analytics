@@ -49,8 +49,8 @@ P4, P5, P6 branch off P1 and may be ordered in any order after P1. P7’s collec
 | Phase | Status         | Estimate | Prerequisites | Primary outcome                                         | Spec          |
 | ----- | -------------- | -------- | ------------- | ------------------------------------------------------- | ------------- |
 | P0    | ✅ Completed   | 1–2 d    | —             | Verified data/API decisions                             | §10 / Phase 0 |
-| P1    | ⬜ Not started | 8–11 d   | P0            | Sidebar + workspace routes + existing content relocated | §10 / Phase 1 |
-| P2    | ⬜ Not started | 7–9 d    | P1            | Overview + health score + insight foundation            | §10 / Phase 2 |
+| P1    | ✅ Completed   | 8–11 d   | P0            | Sidebar + workspace routes + existing content relocated | §10 / Phase 1 |
+| P2    | ✅ Completed   | 7–9 d    | P1            | Overview + health score + insight foundation            | §10 / Phase 2 |
 | P3    | ⬜ Not started | 7–9 d    | P1, P2        | Growth workspace                                        | §10 / Phase 3 |
 | P4    | ⬜ Not started | 5–6 d    | P1            | Releases workspace                                      | §10 / Phase 4 |
 | P5    | ⬜ Not started | 6–8 d    | P1            | Forecasting workspace                                   | §10 / Phase 5 |
@@ -2096,7 +2096,7 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 ### Phase 1 — App shell and navigation (8–11 days)
 
-**Status:** ⬜ Not started · **Estimate:** 8–11 d · **Prerequisites:** P0
+**Status:** ✅ Completed (recorded 2026-11-30; P1 landed on its own branch) · **Estimate:** 8–11 d · **Prerequisites:** P0
 
 **Tasks**
 
@@ -2165,7 +2165,15 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 ### Phase 2 — Overview workspace and insight foundation (7–9 days)
 
-**Status:** ⬜ Not started · **Estimate:** 7–9 d · **Prerequisites:** P1
+**Status:** ✅ Completed 2026-11-30 · **Estimate:** 7–9 d · **Prerequisites:** P1
+
+**Completion notes**
+
+- Shipped: `stats`, `healthScore`, `momentumGauge`, `milestones`, `insights` (rule-based v1) metric modules; `useWorkspaceMetrics`, `useInsights`, `usePortfolioSummary` hooks with pure builders; `ScoreRing`, `HealthScoreCard`, `MomentumGauge`, `MilestoneProgressCard`, `InsightList`, `HealthBadge`, `PortfolioKpiStrip`, `TopMovers`; the full Overview workspace (L1 hero/KPIs, L2 trend/rating/insights, L3 collapsible "All metrics"); portfolio health + 30-day-growth columns, KPI strip, and Top Movers.
+- Momentum display is normalized once (`toMomentumScore`), so `MomentumBadge`, `MetricsPanel`, the gauge, and the portfolio table can never disagree; the signed value stays the ranking key.
+- Verified: `npm run test` (1137 passed, 0 failed) and `npm run test -- --coverage` green — 98.01 % statements / 91.96 % branches / 96.75 % functions / 98.78 % lines; `npm run lint`, `npm run build`, and `npm run test:e2e` (68 tests) green.
+- Intentional UI change: the legacy `MetricsPanel`/`StatsCards` moved into the collapsible "All metrics" section, so the two legacy E2E specs that assert them now expand that section first. Nothing was removed.
+- Known limitation (documented, no follow-up needed for P2): the portfolio computes health without release data to avoid per-row fetches; the Overview workspace recomputes it with releases loaded and is the authoritative value there.
 
 **Tasks**
 

@@ -1,14 +1,40 @@
-import type { Kpi } from '../../types/analytics';
+import type { Kpi, Milestone } from '../../types/analytics';
 import type { DataPoint } from '../../types/schema';
 
 const NUMBER_FORMAT = new Intl.NumberFormat('en-US');
 
+/** Extra context the Overview L1 strip needs beyond the raw series. */
+export interface OverviewKpiOptions {
+  /** 30-day install growth (`0.12` = +12 %); omit when unknown. */
+  growth30d?: number | null;
+  /** Next unreached install target; omit when every target is reached. */
+  nextMilestone?: Milestone | null;
+}
+
+function growthKpi(growth30d: number): Kpi {
+  const tone = growth30d > 0 ? 'positive' : growth30d < 0 ? 'negative' : 'neutral';
+  return {
+    id: 'growth',
+    label: '30-day growth',
+    value: `${growth30d >= 0 ? '+' : ''}${(growth30d * 100).toFixed(1)}%`,
+    delta: 'vs Marketplace installs 30 days ago',
+    deltaTone: tone,
+    tooltip:
+      'Growth = (latest installs − installs 30 days before the latest point) / installs 30 days before.',
+  };
+}
+
 /**
- * Pure builder for the Overview KPI strip. Only metrics that actually exist in
- * the latest sample are emitted — a missing Open VSX channel or rating is
- * expressed by an absent card, never by a fabricated zero (P0 §4 rules).
+ * Pure builder for the Overview KPI strip.
+ *
+ * Only metrics that actually exist are emitted — a missing Open VSX channel, a
+ * missing rating, or absent GitHub data is expressed by an absent card, never by
+ * a fabricated zero (P0 §4 rules). The strip stays within 4–6 cards.
  */
-export function buildOverviewKpis(data: readonly DataPoint[]): Kpi[] {
+export function buildOverviewKpis(
+  data: readonly DataPoint[],
+  options: OverviewKpiOptions = {}
+): Kpi[] {
   if (data.length === 0) return [];
   const latest = data[data.length - 1];
   const kpis: Kpi[] = [
@@ -23,10 +49,10 @@ export function buildOverviewKpis(data: readonly DataPoint[]): Kpi[] {
   const downloads = latest.openVsx?.downloads;
   if (typeof downloads === 'number') {
     kpis.push({
-      id: 'downloads',
-      label: 'Open VSX downloads',
-      value: NUMBER_FORMAT.format(downloads),
-      tooltip: 'Latest collected Open VSX download count.',
+      id: 'totalDownloads',
+      label: 'Total downloads',
+      value: NUMBER_FORMAT.format(latest.marketplace.installs + downloads),
+      tooltip: `Marketplace installs + ${NUMBER_FORMAT.format(downloads)} Open VSX downloads.`,
     });
   }
 
@@ -40,5 +66,32 @@ export function buildOverviewKpis(data: readonly DataPoint[]): Kpi[] {
     });
   }
 
-  return kpis;
+  const stars = latest.github?.stars;
+  if (typeof stars === 'number') {
+    kpis.push({
+      id: 'stars',
+      label: 'GitHub stars',
+      value: NUMBER_FORMAT.format(stars),
+      tooltip: 'Latest collected GitHub star count.',
+    });
+  }
+
+  if (typeof options.growth30d === 'number') {
+    kpis.push(growthKpi(options.growth30d));
+  }
+
+  const next = options.nextMilestone;
+  if (next) {
+    kpis.push({
+      id: 'milestone',
+      label: 'Next milestone',
+      value: `${NUMBER_FORMAT.format(latest.marketplace.installs)} / ${NUMBER_FORMAT.format(next.target)}`,
+      delta: `${Math.round(Math.max(0, Math.min(100, next.progressPct)))}% of the way`,
+      deltaTone: 'neutral',
+      tooltip: `Next install target: ${NUMBER_FORMAT.format(next.target)}.`,
+    });
+  }
+
+  return kpis.slice(0, 6);
 }
+

@@ -49,6 +49,8 @@ describe('sortSummaries — momentum sort (default case)', () => {
     velocity,
     momentum,
     sparklinePoints: [],
+    health: null,
+    growth30d: null,
   })
 
   it('sorts descending by momentum when asc is false', () => {

@@ -1,4 +1,9 @@
 interface MomentumBadgeProps {
+  /**
+   * Normalized momentum on the displayed 0–100 scale.
+   * Convert the signed `computeMomentum` value with `toMomentumScore` first —
+   * the signed `[-1, 1]` score is a ranking key, not a display value.
+   */
   score: number;
 }
 

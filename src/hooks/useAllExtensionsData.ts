@@ -1,8 +1,16 @@
 import { useState, useEffect } from 'react';
 import type { ExtensionEntry, DataPoint } from '../types/schema';
+import type { HealthScore } from '../types/analytics';
 import { loadData, extensionDataPath } from '../utils/dataLoader';
 import { computeVelocity } from '../metrics/velocity';
 import { computeMomentum } from '../metrics/momentum';
+import { computeHealthScore } from '../metrics/healthScore';
+import {
+  installSeries,
+  MS_PER_DAY,
+  relativeGrowth,
+  valueAtOrBefore,
+} from '../metrics/stats';
 
 export interface ExtensionSummary {
   extension: ExtensionEntry;
@@ -10,8 +18,22 @@ export interface ExtensionSummary {
   currentInstalls: number;
   currentDownloads: number; // most recent open vsx download count
   velocity: number; // most recent velocity value
-  momentum: number; // computeMomentum result
+  momentum: number; // computeMomentum result (signed, [-1, 1])
   sparklinePoints: number[]; // last 14 combined marketplace installs + Open VSX downloads for sparkline
+  /**
+   * Health score for this extension, or `null` when it has no collected data.
+   *
+   * Computed without release data (the portfolio loads no extra files — P2-07),
+   * so the release-cadence component uses its documented neutral fallback and
+   * the confidence is downgraded accordingly. The Overview workspace recomputes
+   * the score with releases loaded, which is the authoritative value there.
+   */
+  health: HealthScore | null;
+  /**
+   * Marketplace install growth over the last 30 days (`0.12` = +12 %).
+   * `null` when there is no complete 30-day window or the baseline is zero.
+   */
+  growth30d: number | null;
 }
 
 export interface UseAllExtensionsDataResult {
@@ -72,6 +94,15 @@ export function useAllExtensionsData(
           .slice(-14)
           .map((p) => p.marketplace.installs + (p.openVsx?.downloads ?? 0));
 
+        // Health and 30-day growth are derived in the same pass: no extra fetches.
+        const health = data.length > 0 ? computeHealthScore(data) : null;
+        const series = installSeries(data);
+        const asOfMs = series.length > 0 ? series[series.length - 1].ms : 0;
+        const baseline = valueAtOrBefore(series, asOfMs - 30 * MS_PER_DAY);
+        const latest = valueAtOrBefore(series, asOfMs);
+        const growth30d =
+          baseline !== null && latest !== null ? relativeGrowth(baseline, latest) : null;
+
         return {
           extension: ext,
           data,
@@ -80,6 +111,8 @@ export function useAllExtensionsData(
           velocity: currentVelocity,
           momentum,
           sparklinePoints,
+          health,
+          growth30d,
         };
       })
     ).then((settled) => {

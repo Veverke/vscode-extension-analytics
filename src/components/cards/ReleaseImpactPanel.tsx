@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ReleaseImpact } from '../../metrics/releaseCorrelation';
 import { computeReleaseCadence } from '../../metrics/releaseCadence';
+import ReleaseImpactChart from '../charts/ReleaseImpactChart';
 
 export type SortField = keyof Pick<
   ReleaseImpact,
@@ -112,6 +113,7 @@ export default function ReleaseImpactPanel({ impacts, githubRepo }: Props) {
   return (
     <section className="release-section" aria-label="Release Impact">
       <h2>Release Impact</h2>
+      <ReleaseImpactChart impacts={impacts} />
       <div className="release-cadence" role="group" aria-label="Release cadence">
         <div className="release-cadence__item">
           <p className="release-cadence__label">Longest Hiatus</p>

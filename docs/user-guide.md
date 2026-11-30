@@ -186,6 +186,9 @@ Click any extension in the overview table to open its detail page. This page con
 │  └──────────────────────────────────────┘   │
 ├─────────────────────────────────────────────┤
 │  Release Impact Panel                        │
+│  ┌──────────────────────────────────────┐   │
+│  │  📊 Installs gained  📈 Avg / day    │   │
+│  └──────────────────────────────────────┘   │
 │  ┌──────────┬──────────┬──────────┐         │
 │  │ Version  │ Gained   │ /day     │         │
 │  ├──────────┼──────────┼──────────┤         │
@@ -403,6 +406,10 @@ Where:
 ### 6.7 Release Impact
 
 **What it shows:** How many installs and Open VSX downloads each version contributed, sorted by impact.
+
+**Visual:** the panel opens with a chart that plots every release in publication order — one **bar** for the installs gained while that version was the newest release, plus a single **line** for the daily install average (`InstallsGained / DaysActive`). The bars read off the left axis (installs) and the line off the right axis (installs/day), so releases with very different window lengths stay comparable instead of one long window flattening the chart. Hovering a release shows its publish date, installs gained, daily average, and how many days it was the newest release. When a window lost installs (a marketplace correction), the installs-gained axis grows below zero and a dashed zero baseline appears so the negative bar is not mistaken for a rendering glitch.
+
+The chart is deliberately chronological — unlike the table below it, which is sorted by impact, because "which release did best" and "how did installs trend across releases" are different questions.
 
 **Formula:**
 

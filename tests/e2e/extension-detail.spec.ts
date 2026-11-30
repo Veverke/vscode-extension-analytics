@@ -66,8 +66,10 @@ test.describe('Extension detail page', () => {
       page.getByRole('status', { name: 'Loading extension data' }),
     ).toBeVisible({ timeout: 5000 })
 
-    // After delay, charts should appear
-    await expect(page.locator('svg').first()).toBeVisible({ timeout: 5000 })
+    // After delay, charts should appear. Same 10s budget as the "shows charts"
+    // test above: a cold dev server can spend seconds transforming modules, so
+    // the tight 5s window was borderline even before extra charts were added.
+    await expect(page.locator('svg').first()).toBeVisible({ timeout: 10000 })
   })
 
   test('error state is shown when fetch returns 500', async ({ page }) => {

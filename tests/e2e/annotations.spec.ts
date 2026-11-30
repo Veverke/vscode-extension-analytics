@@ -128,6 +128,37 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
     await expect(page.getByText(/Downloads\/Day/)).toBeVisible()
   })
 
+  test('release impact chart plots installs gained bars and a daily-average line', async ({
+    page,
+  }) => {
+    await page.goto('/#/extension/Veverke.chatwizard')
+
+    const releaseSection = page.getByRole('region', { name: 'Release Impact' })
+    await expect(releaseSection).toBeVisible({ timeout: 10000 })
+
+    const chart = releaseSection.locator('figure.release-chart')
+    await expect(chart).toBeVisible()
+
+    // One bar per release, plus a single daily-average line across them.
+    await expect(chart.locator('.recharts-bar-rectangle')).toHaveCount(
+      releasesFixture.length
+    )
+    await expect(chart.locator('path.recharts-line-curve')).toHaveCount(1)
+
+    // Both series are labelled, and every release gets an x-axis tick.
+    const legendLabels = chart.locator('.recharts-legend-item-text')
+    await expect(legendLabels).toHaveCount(2)
+    await expect(
+      legendLabels.filter({ hasText: 'Installs gained' })
+    ).toHaveCount(1)
+    await expect(
+      legendLabels.filter({ hasText: 'Daily Install Avg' })
+    ).toHaveCount(1)
+    for (const release of releasesFixture) {
+      await expect(chart.getByText(release.version, { exact: true })).toBeVisible()
+    }
+  })
+
   test('release impact panel shows empty state when releases file is 404', async ({ page }) => {
     // Override the releases route to return 404
     await page.route('**/data/Veverke/chatwizard/releases.json', (route) =>
@@ -141,6 +172,8 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
     })
 
     await expect(page.getByText('No release data available yet.')).toBeVisible()
+    // With no releases there is nothing to plot, so the chart is not rendered.
+    await expect(page.locator('figure.release-chart')).toHaveCount(0)
   })
 test('View diff links are absolute github.com URLs (no app-relative 404 redirects)', async ({ page }) => {
     await page.goto('/#/extension/Veverke.chatwizard')

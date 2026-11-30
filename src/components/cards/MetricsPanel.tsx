@@ -3,6 +3,7 @@ import { computeVelocityNormalized } from '../../metrics/velocity'
 import { computeAcceleration } from '../../metrics/acceleration'
 import { computeProjection } from '../../metrics/projections'
 import { computeMomentum } from '../../metrics/momentum'
+import { toMomentumScore } from '../../metrics/momentumGauge'
 import FormulaTooltip from '../annotations/FormulaTooltip'
 
 interface Props {
@@ -37,7 +38,10 @@ export default function MetricsPanel({ data, projectionMonths = 1 }: Props) {
   const lastAcceleration = acceleration[acceleration.length - 1]
   const accelerationLabel = getAccelerationLabel(lastAcceleration)
 
-  const momentumScore = computeMomentum(data)
+  const momentumSigned = computeMomentum(data)
+  // `computeMomentum` is signed in [-1, 1]; every displayed value uses the
+  // normalized 0–100 score so the badge, gauge, and portfolio agree.
+  const momentumScore = toMomentumScore(momentumSigned)
   const momentumColor = getMomentumColor(momentumScore)
 
   const daysAhead = projectionMonths * 30

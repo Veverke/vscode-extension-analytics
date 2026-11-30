@@ -63,6 +63,13 @@ export interface HealthScore {
   confidence: HealthConfidence;
   /** One-line, human-readable reason for the score (also lists fallbacks used). */
   explanation: string;
+  /**
+   * True when there are fewer than 14 samples or no complete 30-day window.
+   * Appended by Phase 2 (P2-01) so the UI can show "Preliminary — more history
+   * needed" without re-deriving the rule; `confidence` is `preliminary` exactly
+   * when this is true.
+   */
+  insufficientData: boolean;
 }
 
 export type KpiDeltaTone = 'positive' | 'negative' | 'neutral';

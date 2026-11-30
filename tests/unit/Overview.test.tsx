@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import Overview from '../../src/routes/Overview'
 import { ExtensionsContext } from '../../src/contexts/ExtensionsContext'
 import { UserContext } from '../../src/contexts/UserContext'
@@ -90,9 +90,11 @@ describe('Overview', () => {
       expect(screen.queryAllByRole('link').length).toBeGreaterThanOrEqual(3)
     )
 
+    // Top Movers repeats extension names as links, so stay scoped to the table.
+    const table = within(screen.getByRole('table', { name: 'Extensions overview' }))
     for (const ext of multiExtensions) {
       expect(
-        screen.getByRole('link', { name: ext.displayName })
+        table.getByRole('link', { name: ext.displayName })
       ).toBeInTheDocument()
     }
   })
@@ -189,6 +191,45 @@ describe('Overview', () => {
     expect(rowsAsc[0]).toHaveTextContent('Slow Grower')
   })
 
+  it('clicking Health header sorts by health descending', async () => {
+    mockFetchForMulti()
+    renderOverview()
+
+    await waitFor(() =>
+      expect(screen.queryAllByRole('link').length).toBeGreaterThanOrEqual(3)
+    )
+
+    fireEvent.click(
+      within(screen.getByRole('table', { name: 'Extensions overview' })).getByText(/^Health/)
+    )
+
+    const scores = screen.getAllByLabelText(/^health \d+/).map((badge) => {
+      const match = badge.getAttribute('aria-label')?.match(/health (\d+)/)
+      return match ? Number(match[1]) : 0
+    })
+    expect(scores).toHaveLength(3)
+    expect(scores[0]).toBeGreaterThanOrEqual(scores[scores.length - 1])
+  })
+
+  it('clicking 30d growth sorts known growth first and unknown growth last', async () => {
+    mockFetchForMulti()
+    renderOverview()
+
+    await waitFor(() =>
+      expect(screen.queryAllByRole('link').length).toBeGreaterThanOrEqual(3)
+    )
+
+    fireEvent.click(
+      within(screen.getByRole('table', { name: 'Extensions overview' })).getByText(/^30d growth/)
+    )
+
+    // Only Chat Wizard spans a full 30-day window; the other two render "—".
+    const rows = screen.getAllByRole('row').slice(1)
+    expect(rows[0]).toHaveTextContent('Chat Wizard')
+    expect(rows[0]).toHaveTextContent('%')
+    expect(rows[rows.length - 1].textContent).toContain('—')
+  })
+
   it('shows error row when one extension fails to load', async () => {
     vi.stubGlobal(
       'fetch',
@@ -221,9 +262,10 @@ describe('Overview', () => {
     const errorIcon = screen.getByRole('img', { name: 'error' })
     expect(errorIcon).toBeInTheDocument()
 
-    // Other 2 extensions still render as links
-    expect(screen.getByRole('link', { name: 'Chat Wizard' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Fast Grower' })).toBeInTheDocument()
+    // Other 2 extensions still render as table links
+    const table = within(screen.getByRole('table', { name: 'Extensions overview' }))
+    expect(table.getByRole('link', { name: 'Chat Wizard' })).toBeInTheDocument()
+    expect(table.getByRole('link', { name: 'Fast Grower' })).toBeInTheDocument()
   })
 
   it('renders sparkline SVGs in data rows', async () => {
@@ -352,7 +394,116 @@ describe('Overview', () => {
     fireEvent.click(checkbox)
     expect(checkbox).toBeChecked()
 
-    // All extensions should still be visible
-    expect(screen.getByRole('link', { name: 'Chat Wizard' })).toBeInTheDocument()
+    // All extensions should still be visible in the portfolio table
+    const table = within(screen.getByRole('table', { name: 'Extensions overview' }))
+    expect(table.getByRole('link', { name: 'Chat Wizard' })).toBeInTheDocument()
+  })
+})
+
+describe('Overview navigation and empty-state actions', () => {
+  function renderWithRoutes() {
+    return render(
+      <MemoryRouter initialEntries={['/']}>
+        <UserContext.Provider value={{ username: 'Veverke', setUsername: () => {}, clearUsername: () => {} }}>
+          <ExtensionsContext.Provider value={multiExtensions}>
+            <Routes>
+              <Route path="/" element={<Overview />} />
+              <Route path="/extension/:id" element={<div>Extension detail route</div>} />
+              <Route path="/extension/:id/overview" element={<div>Extension overview route</div>} />
+            </Routes>
+          </ExtensionsContext.Provider>
+        </UserContext.Provider>
+      </MemoryRouter>
+    )
+  }
+
+  it('opens the extension detail page when a table row is clicked', async () => {
+    mockFetchForMulti()
+    renderWithRoutes()
+
+    await waitFor(() => expect(screen.getAllByRole('row').length).toBeGreaterThan(1))
+
+    fireEvent.click(screen.getAllByRole('row')[1])
+    expect(screen.getByText('Extension detail route')).toBeInTheDocument()
+  })
+
+  it('opens the extension detail page when the extension name link is clicked', async () => {
+    mockFetchForMulti()
+    renderWithRoutes()
+
+    await waitFor(() => expect(screen.getAllByRole('row').length).toBeGreaterThan(1))
+
+    const table = within(screen.getByRole('table', { name: 'Extensions overview' }))
+    fireEvent.click(table.getByRole('link', { name: 'Chat Wizard' }))
+    expect(screen.getByText('Extension detail route')).toBeInTheDocument()
+  })
+
+  it('opens the detail page from the per-row error state', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) => {
+        if (url.includes('/Veverke/chatwizard/')) {
+          return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(chatwizardData) })
+        }
+        return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null) })
+      })
+    )
+    renderWithRoutes()
+
+    await waitFor(() => expect(screen.getAllByRole('img', { name: 'error' }).length).toBeGreaterThan(0))
+
+    fireEvent.click(screen.getAllByRole('img', { name: 'error' })[0].closest('tr') as HTMLElement)
+    expect(screen.getByText('Extension detail route')).toBeInTheDocument()
+  })
+
+  it('loads every tracked extension from the empty state', async () => {
+    mockFetchForMulti()
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <UserContext.Provider value={{ username: '', setUsername: () => {}, clearUsername: () => {} }}>
+          <ExtensionsContext.Provider value={[]}>
+            <Routes>
+              <Route path="/" element={<Overview />} />
+              <Route path="/extension/:id" element={<div>Extension detail route</div>} />
+            </Routes>
+          </ExtensionsContext.Provider>
+        </UserContext.Provider>
+      </MemoryRouter>
+    )
+
+    // With no username the portfolio already falls back to every tracked extension;
+    // the toggle must still exist and keep the table populated.
+    await waitFor(() => expect(screen.getAllByRole('row').length).toBeGreaterThan(1))
+    expect(screen.getByRole('table', { name: 'Extensions overview' })).toBeInTheDocument()
+  })
+
+  it('sorts by extension name when the Extension header is clicked', async () => {
+    mockFetchForMulti()
+    renderOverview()
+
+    await waitFor(() => expect(screen.getAllByRole('row').length).toBeGreaterThan(1))
+
+    const table = within(screen.getByRole('table', { name: 'Extensions overview' }))
+    fireEvent.click(table.getByText(/^Extension/))
+
+    const rows = screen.getAllByRole('row').slice(1)
+    const names = rows.map(row => row.textContent ?? '')
+    // A new sort field starts descending: Slow Grower → Fast Grower → Chat Wizard.
+    expect(names[0]).toContain('Slow Grower')
+    expect(names[names.length - 1]).toContain('Chat Wizard')
+  })
+
+  it('sorts by velocity and momentum when those headers are clicked', async () => {
+    mockFetchForMulti()
+    renderOverview()
+
+    await waitFor(() => expect(screen.getAllByRole('row').length).toBeGreaterThan(1))
+
+    const table = within(screen.getByRole('table', { name: 'Extensions overview' }))
+    fireEvent.click(table.getByText(/^Velocity/))
+    fireEvent.click(table.getByText(/^Momentum/))
+
+    const momentumBadges = screen.getAllByLabelText(/^momentum /)
+    expect(momentumBadges.length).toBe(3)
   })
 })

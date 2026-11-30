@@ -17,6 +17,8 @@ function makeSummary(overrides: Partial<ExtensionSummary> & { id: string }): Ext
     velocity: overrides.velocity ?? 0,
     momentum: overrides.momentum ?? 0,
     sparklinePoints: overrides.sparklinePoints ?? [],
+    health: overrides.health ?? null,
+    growth30d: overrides.growth30d ?? null,
   }
 }
 
@@ -98,5 +100,69 @@ describe('sortSummaries', () => {
     const original = [...summaries]
     sortSummaries(summaries, 'currentInstalls', true)
     expect(summaries).toEqual(original)
+  })
+
+  it('sorts by health descending and ascending, with unknown health last both ways', () => {
+    const health = (score: number) => ({
+      score,
+      grade: 'stable' as const,
+      components: [],
+      confidence: 'high' as const,
+      explanation: '',
+      insufficientData: false,
+    })
+    const withHealth = [
+      makeSummary({ id: 'low', health: health(20) }),
+      makeSummary({ id: 'unknown', health: null }),
+      makeSummary({ id: 'high', health: health(90) }),
+      makeSummary({ id: 'mid', health: health(50) }),
+    ]
+
+    expect(sortSummaries(withHealth, 'health', false).map(s => s.extension.id)).toEqual([
+      'high',
+      'mid',
+      'low',
+      'unknown',
+    ])
+    expect(sortSummaries(withHealth, 'health', true).map(s => s.extension.id)).toEqual([
+      'low',
+      'mid',
+      'high',
+      'unknown',
+    ])
+  })
+
+  it('sorts by 30-day growth with unknown growth last both ways', () => {
+    const withGrowth = [
+      makeSummary({ id: 'shrink', growth30d: -0.2 }),
+      makeSummary({ id: 'none', growth30d: null }),
+      makeSummary({ id: 'grow', growth30d: 0.4 }),
+      makeSummary({ id: 'flat', growth30d: 0 }),
+    ]
+
+    expect(sortSummaries(withGrowth, 'growth30d', false).map(s => s.extension.id)).toEqual([
+      'grow',
+      'flat',
+      'shrink',
+      'none',
+    ])
+    expect(sortSummaries(withGrowth, 'growth30d', true).map(s => s.extension.id)).toEqual([
+      'shrink',
+      'flat',
+      'grow',
+      'none',
+    ])
+  })
+
+  it('keeps two unknown health values in their original order', () => {
+    const bothUnknown = [
+      makeSummary({ id: 'first', health: null }),
+      makeSummary({ id: 'second', health: null }),
+    ]
+
+    expect(sortSummaries(bothUnknown, 'health', false).map(s => s.extension.id)).toEqual([
+      'first',
+      'second',
+    ])
   })
 })

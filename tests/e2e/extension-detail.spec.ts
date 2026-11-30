@@ -45,6 +45,11 @@ test.describe('Extension detail page', () => {
   test('stats cards section is visible and shows numbers', async ({ page }) => {
     await page.goto('/#/extension/Veverke.chatwizard/overview')
 
+    // Phase 2 keeps the stats cards inside the collapsible "All metrics" section
+    // so the Overview can answer "how is it doing today?" without drowning in
+    // numbers — but nothing was removed, so expanding it must still show them.
+    await page.getByText('All metrics', { exact: true }).click()
+
     const stats = page.getByRole('region', { name: 'Stats' })
     await expect(stats).toBeVisible({ timeout: 10000 })
 

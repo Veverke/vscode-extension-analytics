@@ -1,54 +1,109 @@
 import { useMemo } from 'react';
 import { useExtensionWorkspace } from '../../contexts/ExtensionWorkspaceContext';
+import { useFilteredData } from '../../hooks/useFilteredData';
+import { useWorkspaceMetrics } from '../../hooks/useWorkspaceMetrics';
+import { useInsights } from '../../hooks/useInsights';
 import { buildOverviewKpis } from './overviewKpis';
+import HealthScoreCard from '../../components/cards/HealthScoreCard';
+import MilestoneProgressCard from '../../components/cards/MilestoneProgressCard';
+import MomentumGauge from '../../components/charts/MomentumGauge';
 import StatsCards from '../../components/cards/StatsCards';
 import MetricsPanel from '../../components/cards/MetricsPanel';
+import InstallsChart from '../../components/charts/InstallsChart';
 import RatingChart from '../../components/charts/RatingChart';
 import KpiStrip from '../../components/ui/KpiStrip';
 import SectionCard from '../../components/ui/SectionCard';
-import EmptyState from '../../components/ui/EmptyState';
+import ChartFrame from '../../components/ui/ChartFrame';
+import CollapsibleSection from '../../components/ui/CollapsibleSection';
+import InsightList from '../../components/ui/InsightList';
 import WorkspaceShell from '../../components/ui/WorkspaceShell';
 
+/** Number of insights shown at L1 (the full feed lives in the Insights workspace). */
+const TOP_INSIGHT_COUNT = 3;
+
 /**
- * Overview workspace (P1 placeholder that preserves every legacy section).
- * Phase 2 replaces the placeholder section with the health score, insights,
- * momentum gauge, and milestone progress.
+ * Overview workspace — "How is my extension doing today?" (P0 §5.2).
+ *
+ * L1: health score, momentum gauge, milestone progress, KPI strip.
+ * L2: install trend, rating trend, top insights.
+ * L3: every legacy metric (StatsCards + MetricsPanel), preserved verbatim.
  */
 export default function OverviewWorkspace() {
-  const { extension, data } = useExtensionWorkspace();
-  const kpis = useMemo(() => buildOverviewKpis(data), [data]);
+  const { extension, data, releases, clock, range, annotations } = useExtensionWorkspace();
+  const rangeData = useFilteredData(data, range);
+
+  const metrics = useWorkspaceMetrics({ data, releases, clock });
+  const insights = useInsights(
+    { data, releases, clock, extensionId: extension.id },
+    TOP_INSIGHT_COUNT
+  );
+
+  const kpis = useMemo(
+    () =>
+      buildOverviewKpis(data, {
+        growth30d: metrics.growth30d,
+        nextMilestone: metrics.nextMilestone,
+      }),
+    [data, metrics.growth30d, metrics.nextMilestone]
+  );
 
   return (
     <WorkspaceShell>
       <KpiStrip kpis={kpis} />
 
-      {/* MetricsPanel renders its own labelled region; wrapping it in a
-          SectionCard would create a second "Metrics" region and make
-          name-based queries ambiguous. */}
-      <MetricsPanel data={data} />
+      <SectionCard
+        title="Health and momentum"
+        description="A single 0–100 read on growth, quality, community, and data freshness."
+      >
+        <div className="workspace-grid workspace-grid--2">
+          <HealthScoreCard health={metrics.health} asOf={clock.asOf} />
+          <div className="overview-hero__side">
+            <MomentumGauge momentum={metrics.momentum} />
+            <MilestoneProgressCard
+              milestones={metrics.milestones}
+              currentInstalls={data[data.length - 1].marketplace.installs}
+            />
+          </div>
+        </div>
+      </SectionCard>
 
       <SectionCard
-        title="All statistics"
-        description="Every metric from the original dashboard, preserved."
+        title="Install trend"
+        description="Marketplace installs (and Open VSX downloads when published) for the selected range."
       >
+        <ChartFrame
+          title="Installs over time"
+          description="Release and event markers show what shipped when."
+        >
+          <InstallsChart data={rangeData} annotations={annotations} />
+        </ChartFrame>
+      </SectionCard>
+
+      <div className="workspace-grid workspace-grid--2">
+        <SectionCard title="Rating trend" description="Average rating and rating count over time.">
+          <RatingChart data={rangeData} />
+        </SectionCard>
+
+        <SectionCard
+          title="Top insights"
+          description="Ranked findings that explain the numbers above."
+          actions={<span className="section-card__hint">Top {TOP_INSIGHT_COUNT}</span>}
+        >
+          <InsightList insights={insights} />
+        </SectionCard>
+      </div>
+
+      <CollapsibleSection title="All metrics">
+        {/* MetricsPanel and StatsCards render their own labelled regions, so they
+            stay unwrapped here to keep their accessible names unambiguous. */}
+        <MetricsPanel data={data} />
         <StatsCards
           data={data}
           trackedSince={extension.trackedSince}
           githubRepo={extension.githubRepo}
         />
-      </SectionCard>
-
-      <SectionCard title="Rating trend">
-        <RatingChart data={data} />
-      </SectionCard>
-
-      <SectionCard title="Health score and insights">
-        <EmptyState
-          icon="🏠"
-          title="Health score arrives in Phase 2"
-          description="The composite health score, momentum gauge, and top insights are built on the metrics above."
-        />
-      </SectionCard>
+      </CollapsibleSection>
     </WorkspaceShell>
   );
 }
+

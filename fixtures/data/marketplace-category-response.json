@@ -1,0 +1,2295 @@
+{
+  "results": [
+    {
+      "extensions": [
+        {
+          "publisher": {
+            "publisherId": "7c1c19cd-78eb-4dfb-8999-99caf7679002",
+            "publisherName": "GitHub",
+            "displayName": "GitHub",
+            "flags": "verified",
+            "domain": "https://github.com",
+            "isDomainVerified": true
+          },
+          "extensionId": "7ec7d6e6-b89e-4cc5-a59b-d6c4d238246f",
+          "extensionName": "copilot-chat",
+          "displayName": "GitHub Copilot Chat",
+          "flags": "validated, public, trial",
+          "lastUpdated": "2026-05-15T22:33:59.767Z",
+          "publishedDate": "2023-04-27T07:13:54.017Z",
+          "releaseDate": "2023-04-27T07:13:54.017Z",
+          "shortDescription": "AI chat features powered by Copilot",
+          "versions": [
+            {
+              "version": "0.48.1",
+              "flags": "validated",
+              "lastUpdated": "2026-05-15T22:33:59.763Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot-chat/0.48.1/1778884121163/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Changelog",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot-chat/0.48.1/1778884121163/Microsoft.VisualStudio.Services.Content.Changelog"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot-chat/0.48.1/1778884121163/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot-chat/0.48.1/1778884121163/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot-chat/0.48.1/1778884121163/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot-chat/0.48.1/1778884121163/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot-chat/0.48.1/1778884121163/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot-chat/0.48.1/1778884121163/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot-chat/0.48.1/1778884121163/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Getstarted",
+                  "value": "https://github.com/microsoft/vscode-copilot-chat.git"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/microsoft/vscode/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Learn",
+                  "value": "https://github.com/features/copilot?editor=vscode"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Source",
+                  "value": "https://github.com/microsoft/vscode-copilot-chat.git"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.GitHub",
+                  "value": "https://github.com/microsoft/vscode-copilot-chat.git"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.120.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.CustomerQnALink",
+                  "value": "https://github.com/github-community/community/discussions/categories/copilot"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Trial"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "agentSessionsWorkspace,agentsWindowConfiguration,chatDebug,chatHooks,extensionsAny,newSymbolNamesProvider,interactive,codeActionAI,activeComment,commentReveal,contribCommentThreadAdditionalMenu,contribCommentsViewThreadMenus,contribChatEditorInlineGutterMenu,documentFiltersExclusive,embeddings,findTextInFiles,findTextInFiles2,languageModelToolSupportsModel,findFiles2,textSearchProvider,terminalDataWriteEvent,terminalExecuteCommandEvent,terminalSelection,terminalQuickFixProvider,mappedEditsProvider,aiRelatedInformation,aiSettingsSearch,chatParticipantAdditions,defaultChatParticipant,contribSourceControlInputBoxMenu,authLearnMore,testObserver,aiTextSearchProvider,chatParticipantPrivate,chatProvider,contribDebugCreateConfiguration,chatReferenceDiagnostic,textSearchProvider2,chatReferenceBinaryData,languageModelSystem,languageModelCapabilities,languageModelPricing,inlineCompletionsAdditions,chatStatusItem,chatInputNotification,taskProblemMatcherStatus,contribLanguageModelToolSets,textDocumentChangeReason,resolvers,taskExecutionTerminal,dataChannels,languageModelThinkingPart,chatSessionsProvider,devDeviceId,contribEditorContentMenu,chatPromptFiles,mcpServerDefinitions,tabInputMultiDiff,workspaceTrust,environmentPower,terminalTitle,toolInvocationApproveCombination,chatSessionCustomizationProvider"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "7852df60c171be0b59b66c0bb317e778c8c3e233a0f3f524d04bbfebe03aa1d6"
+                }
+              ],
+              "assetUri": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot-chat/0.48.1/1778884121163",
+              "fallbackAssetUri": "https://GitHub.gallery.vsassets.io/_apis/public/gallery/publisher/GitHub/extension/copilot-chat/0.48.1/assetbyname"
+            }
+          ],
+          "categories": [
+            "Programming Languages",
+            "Machine Learning",
+            "AI",
+            "Chat"
+          ],
+          "tags": [
+            "__ext_copilotmd",
+            "ai",
+            "autocomplete",
+            "c#",
+            "c++",
+            "chat-participant",
+            "codex",
+            "co-pilot",
+            "documentation",
+            "go",
+            "golang",
+            "ignore",
+            "intellisense",
+            "java",
+            "javascript",
+            "json",
+            "keybindings",
+            "kotlin",
+            "language-models",
+            "language-model-tools",
+            "markdown",
+            "openai",
+            "php",
+            "pilot",
+            "python",
+            "refactor",
+            "ruby",
+            "snippets",
+            "tools",
+            "typescript"
+          ],
+          "statistics": [
+            {
+              "statisticName": "install",
+              "value": 79502908
+            },
+            {
+              "statisticName": "averagerating",
+              "value": 2.7435293197631836
+            },
+            {
+              "statisticName": "ratingcount",
+              "value": 425
+            },
+            {
+              "statisticName": "trendingdaily",
+              "value": 0.0006453229883068481
+            },
+            {
+              "statisticName": "trendingmonthly",
+              "value": 0.5243909698256028
+            },
+            {
+              "statisticName": "trendingweekly",
+              "value": 0.09739596830631411
+            },
+            {
+              "statisticName": "onpremDownloads",
+              "value": 3
+            },
+            {
+              "statisticName": "updateCount",
+              "value": 656252135
+            },
+            {
+              "statisticName": "weightedRating",
+              "value": 2.7826301191461487
+            },
+            {
+              "statisticName": "downloadCount",
+              "value": 530351
+            }
+          ],
+          "deploymentType": 0
+        },
+        {
+          "publisher": {
+            "publisherId": "7c1c19cd-78eb-4dfb-8999-99caf7679002",
+            "publisherName": "GitHub",
+            "displayName": "GitHub",
+            "flags": "verified",
+            "domain": "https://github.com",
+            "isDomainVerified": true
+          },
+          "extensionId": "23c4aeee-f844-43cd-b53e-1113e483f1a6",
+          "extensionName": "copilot",
+          "displayName": "GitHub Copilot",
+          "flags": "validated, public, trial",
+          "lastUpdated": "2025-10-24T17:25:13.55Z",
+          "publishedDate": "2021-06-29T14:26:17.88Z",
+          "releaseDate": "2021-06-29T14:26:17.88Z",
+          "shortDescription": "Your AI pair programmer",
+          "versions": [
+            {
+              "version": "1.388.0",
+              "flags": "validated",
+              "lastUpdated": "2025-10-24T17:25:13.55Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/microsoft/vscode/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Learn",
+                  "value": "https://github.com/features/copilot?editor=vscode"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.103.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.CustomerQnALink",
+                  "value": "https://github.com/github-community/community/discussions/categories/copilot"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": "GitHub.copilot-chat,GitHub.copilot"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace,web"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Trial"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "inlineCompletionsAdditions,devDeviceId"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "ed18caf3e3cd23eac8b9141f0b0a6fb30022cfdf7575a7113b6a9885cbf5be19"
+                }
+              ],
+              "assetUri": "https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179",
+              "fallbackAssetUri": "https://GitHub.gallery.vsassets.io/_apis/public/gallery/publisher/GitHub/extension/copilot/1.388.0/assetbyname"
+            }
+          ],
+          "categories": [
+            "Programming Languages",
+            "Machine Learning",
+            "AI",
+            "Chat"
+          ],
+          "tags": [
+            "__web_extension",
+            "ai",
+            "autocomplete",
+            "c#",
+            "c++",
+            "code-referencing",
+            "codex",
+            "co-pilot",
+            "documentation",
+            "go",
+            "golang",
+            "intellisense",
+            "java",
+            "javascript",
+            "keybindings",
+            "kotlin",
+            "openai",
+            "php",
+            "pilot",
+            "python",
+            "refactor",
+            "ruby",
+            "snippets",
+            "typescript"
+          ],
+          "statistics": [
+            {
+              "statisticName": "install",
+              "value": 74979505
+            },
+            {
+              "statisticName": "averagerating",
+              "value": 4.076415061950684
+            },
+            {
+              "statisticName": "ratingcount",
+              "value": 1060
+            },
+            {
+              "statisticName": "trendingdaily",
+              "value": 0.00018672468576102632
+            },
+            {
+              "statisticName": "trendingmonthly",
+              "value": 0.1810762591865542
+            },
+            {
+              "statisticName": "trendingweekly",
+              "value": 0.03470544941843131
+            },
+            {
+              "statisticName": "updateCount",
+              "value": 580000696
+            },
+            {
+              "statisticName": "weightedRating",
+              "value": 4.079854305230791
+            },
+            {
+              "statisticName": "downloadCount",
+              "value": 697566
+            }
+          ],
+          "deploymentType": 0
+        },
+        {
+          "publisher": {
+            "publisherId": "7c1c19cd-78eb-4dfb-8999-99caf7679002",
+            "publisherName": "GitHub",
+            "displayName": "GitHub",
+            "flags": "verified",
+            "domain": "https://github.com",
+            "isDomainVerified": true
+          },
+          "extensionId": "69ddd764-339a-4ecc-97c1-9c4ece58e36d",
+          "extensionName": "vscode-pull-request-github",
+          "displayName": "GitHub Pull Requests",
+          "flags": "validated, public",
+          "lastUpdated": "2026-11-30T04:25:30.733Z",
+          "publishedDate": "2018-09-07T23:09:31.973Z",
+          "releaseDate": "2018-09-07T23:09:31.973Z",
+          "shortDescription": "Pull Request and Issue Provider for GitHub",
+          "versions": [
+            {
+              "version": "0.183.2026113004",
+              "flags": "validated",
+              "lastUpdated": "2026-11-30T04:25:30.733Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/vscode-pull-request-github/0.183.2026113004/1796012315084/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Changelog",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/vscode-pull-request-github/0.183.2026113004/1796012315084/Microsoft.VisualStudio.Services.Content.Changelog"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/vscode-pull-request-github/0.183.2026113004/1796012315084/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/vscode-pull-request-github/0.183.2026113004/1796012315084/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/vscode-pull-request-github/0.183.2026113004/1796012315084/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/vscode-pull-request-github/0.183.2026113004/1796012315084/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/vscode-pull-request-github/0.183.2026113004/1796012315084/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/vscode-pull-request-github/0.183.2026113004/1796012315084/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://GitHub.gallerycdn.vsassets.io/extensions/github/vscode-pull-request-github/0.183.2026113004/1796012315084/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Getstarted",
+                  "value": "https://github.com/Microsoft/vscode-pull-request-github.git"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/Microsoft/vscode-pull-request-github/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Learn",
+                  "value": "https://github.com/Microsoft/vscode-pull-request-github#readme"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Source",
+                  "value": "https://github.com/Microsoft/vscode-pull-request-github.git"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.GitHub",
+                  "value": "https://github.com/Microsoft/vscode-pull-request-github.git"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.148.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": "vscode.github-authentication"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace,web"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.PreRelease",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "activeComment,agentSessionsWorkspace,authIssuers,chatContextProvider,chatParticipantAdditions,chatParticipantPrivate,chatSessionsProvider,codiconDecoration,codeActionRanges,commentingRangeHint,commentReactor,commentReveal,commentsDraftState,commentThreadApplicability,contribAccessibilityHelpContent,contribCommentEditorActionsMenu,contribCommentPeekContext,contribCommentThreadAdditionalMenu,contribCommentsViewThreadMenus,contribEditorContentMenu,contribShareMenu,diffCommand,externalUriOpener,languageModelToolResultAudience,markdownAlertSyntax,quickDiffProvider,remoteCodingAgents,shareProvider,tabInputMultiDiff,tokenInformation,treeItemMarkdownLabel,treeViewMarkdownMessage"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "e03c345049a8b961bb0ff3883f493fb2d2162642857bcb001e2e9a672c6cbe5e"
+                }
+              ],
+              "assetUri": "https://GitHub.gallerycdn.vsassets.io/extensions/github/vscode-pull-request-github/0.183.2026113004/1796012315084",
+              "fallbackAssetUri": "https://GitHub.gallery.vsassets.io/_apis/public/gallery/publisher/GitHub/extension/vscode-pull-request-github/0.183.2026113004/assetbyname"
+            }
+          ],
+          "categories": [
+            "AI",
+            "Chat"
+          ],
+          "tags": [
+            "__web_extension",
+            "keybindings",
+            "language-model-tools",
+            "tools"
+          ],
+          "statistics": [
+            {
+              "statisticName": "install",
+              "value": 37697251
+            },
+            {
+              "statisticName": "averagerating",
+              "value": 3.9395973682403564
+            },
+            {
+              "statisticName": "ratingcount",
+              "value": 149
+            },
+            {
+              "statisticName": "trendingdaily",
+              "value": 0.0013398397365954674
+            },
+            {
+              "statisticName": "trendingmonthly",
+              "value": 1.1158715363851237
+            },
+            {
+              "statisticName": "trendingweekly",
+              "value": 0.21601132151161498
+            },
+            {
+              "statisticName": "updateCount",
+              "value": 154610678
+            },
+            {
+              "statisticName": "weightedRating",
+              "value": 3.9713468477800924
+            },
+            {
+              "statisticName": "downloadCount",
+              "value": 116061
+            }
+          ],
+          "deploymentType": 0
+        },
+        {
+          "publisher": {
+            "publisherId": "89769da0-cc4b-40b0-8216-93ffb5a96b56",
+            "publisherName": "anthropic",
+            "displayName": "Anthropic",
+            "flags": "verified",
+            "domain": "https://anthropic.com",
+            "isDomainVerified": true
+          },
+          "extensionId": "3c13ae49-babe-45fe-8c48-5e45077a62bf",
+          "extensionName": "claude-code",
+          "displayName": "Claude Code for VS Code",
+          "flags": "validated, public",
+          "lastUpdated": "2026-11-25T01:52:16.703Z",
+          "publishedDate": "2025-06-18T16:32:16.06Z",
+          "releaseDate": "2025-06-18T16:32:16.06Z",
+          "shortDescription": "Claude Code for VS Code: Harness the power of Claude Code without leaving your IDE",
+          "versions": [
+            {
+              "version": "2.1.332",
+              "targetPlatform": "win32-x64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-25T01:52:16.703Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570450188/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570450188/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570450188/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570450188/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570450188/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570450188/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570450188/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/anthropics/claude-code/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.94.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "9be0f41520019070abce65dec956716b4ed8e6b2f86cfc07b60734a48c45a2a3"
+                }
+              ],
+              "assetUri": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570450188",
+              "fallbackAssetUri": "https://anthropic.gallery.vsassets.io/_apis/public/gallery/publisher/anthropic/extension/claude-code/2.1.332/assetbyname"
+            },
+            {
+              "version": "2.1.332",
+              "targetPlatform": "darwin-arm64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-25T01:50:41.01Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570291095/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570291095/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570291095/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570291095/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570291095/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570291095/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570291095/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/anthropics/claude-code/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.94.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "645e165b192893f507215cb9a5bfbd628162f28bbdfcc94e483f2a0c5535e9a5"
+                }
+              ],
+              "assetUri": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570291095",
+              "fallbackAssetUri": "https://anthropic.gallery.vsassets.io/_apis/public/gallery/publisher/anthropic/extension/claude-code/2.1.332/assetbyname"
+            },
+            {
+              "version": "2.1.332",
+              "targetPlatform": "win32-arm64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-25T01:48:32.22Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570417840/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570417840/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570417840/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570417840/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570417840/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570417840/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570417840/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/anthropics/claude-code/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.94.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "6924db8051eafc24c03790b0bf69882cb3a8a8c28f67f6f4f4a415efe0600c8a"
+                }
+              ],
+              "assetUri": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570417840",
+              "fallbackAssetUri": "https://anthropic.gallery.vsassets.io/_apis/public/gallery/publisher/anthropic/extension/claude-code/2.1.332/assetbyname"
+            },
+            {
+              "version": "2.1.332",
+              "targetPlatform": "alpine-x64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-25T01:47:59.387Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570260422/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570260422/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570260422/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570260422/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570260422/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570260422/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570260422/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/anthropics/claude-code/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.94.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "f30d27d30a8317f3ae5bc2360ca85609a29615f00777755d80896e8fcaf43674"
+                }
+              ],
+              "assetUri": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570260422",
+              "fallbackAssetUri": "https://anthropic.gallery.vsassets.io/_apis/public/gallery/publisher/anthropic/extension/claude-code/2.1.332/assetbyname"
+            },
+            {
+              "version": "2.1.332",
+              "targetPlatform": "darwin-x64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-25T01:46:28.867Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570324281/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570324281/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570324281/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570324281/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570324281/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570324281/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570324281/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/anthropics/claude-code/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.94.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "202befb1740e24d4bdcac05ee840053ac088e0c4a6dac77a333e61b6e4e9fa24"
+                }
+              ],
+              "assetUri": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570324281",
+              "fallbackAssetUri": "https://anthropic.gallery.vsassets.io/_apis/public/gallery/publisher/anthropic/extension/claude-code/2.1.332/assetbyname"
+            },
+            {
+              "version": "2.1.332",
+              "targetPlatform": "linux-x64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-25T01:46:01.607Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570386987/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570386987/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570386987/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570386987/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570386987/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570386987/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570386987/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/anthropics/claude-code/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.94.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "6ce5403fb2d4e38f0a2d0ce683e1585f701dd84d8dd050de56311d9bec5ada61"
+                }
+              ],
+              "assetUri": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570386987",
+              "fallbackAssetUri": "https://anthropic.gallery.vsassets.io/_apis/public/gallery/publisher/anthropic/extension/claude-code/2.1.332/assetbyname"
+            },
+            {
+              "version": "2.1.332",
+              "targetPlatform": "linux-arm64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-25T01:45:07.433Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570355800/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570355800/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570355800/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570355800/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570355800/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570355800/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570355800/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/anthropics/claude-code/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.94.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "545dbfdf44d899d13767f561ad6a17d778fc22c6b8abb6e434639b7d6e2ef977"
+                }
+              ],
+              "assetUri": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570355800",
+              "fallbackAssetUri": "https://anthropic.gallery.vsassets.io/_apis/public/gallery/publisher/anthropic/extension/claude-code/2.1.332/assetbyname"
+            },
+            {
+              "version": "2.1.332",
+              "targetPlatform": "alpine-arm64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-25T01:44:32.343Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570226934/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570226934/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570226934/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570226934/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570226934/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570226934/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570226934/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/anthropics/claude-code/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.94.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "13ee92e60f8b0ae03a9223ee5a965ff7d3823fc5fe39d09bb0c3c97ca85c61b4"
+                }
+              ],
+              "assetUri": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.332/1795570226934",
+              "fallbackAssetUri": "https://anthropic.gallery.vsassets.io/_apis/public/gallery/publisher/anthropic/extension/claude-code/2.1.332/assetbyname"
+            },
+            {
+              "version": "2.1.89",
+              "flags": "validated",
+              "lastUpdated": "2026-04-01T01:16:24.86Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.89/1775005871647/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.89/1775005871647/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.89/1775005871647/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.89/1775005871647/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.89/1775005871647/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.89/1775005871647/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.89/1775005871647/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Services.Links.Support",
+                  "value": "https://github.com/anthropics/claude-code/issues"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.94.0"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "f46012808ee27e1c408f82fa5dfd4c1b21ac885702e4d65bd880828cb51fe50c"
+                }
+              ],
+              "assetUri": "https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.89/1775005871647",
+              "fallbackAssetUri": "https://anthropic.gallery.vsassets.io/_apis/public/gallery/publisher/anthropic/extension/claude-code/2.1.89/assetbyname"
+            }
+          ],
+          "categories": [
+            "AI",
+            "Chat"
+          ],
+          "tags": [
+            "agent",
+            "ai",
+            "claude",
+            "claude-wrapped-text",
+            "json",
+            "keybindings",
+            "mcp",
+            "Plain Text (wrapped)",
+            "sonnet"
+          ],
+          "statistics": [
+            {
+              "statisticName": "install",
+              "value": 31315557
+            },
+            {
+              "statisticName": "averagerating",
+              "value": 3.7073733806610107
+            },
+            {
+              "statisticName": "ratingcount",
+              "value": 868
+            },
+            {
+              "statisticName": "trendingdaily",
+              "value": 0.004548966749994062
+            },
+            {
+              "statisticName": "trendingmonthly",
+              "value": 6.632665473066917
+            },
+            {
+              "statisticName": "trendingweekly",
+              "value": 1.2442453854714228
+            },
+            {
+              "statisticName": "updateCount",
+              "value": 759127916
+            },
+            {
+              "statisticName": "weightedRating",
+              "value": 3.715767921802937
+            },
+            {
+              "statisticName": "downloadCount",
+              "value": 363164
+            }
+          ],
+          "deploymentType": 0
+        },
+        {
+          "publisher": {
+            "publisherId": "c0a8460b-1d33-4e44-9cf5-9874a65dd334",
+            "publisherName": "openai",
+            "displayName": "OpenAI",
+            "flags": "verified",
+            "domain": "https://openai.com",
+            "isDomainVerified": true
+          },
+          "extensionId": "90b52117-6fd1-4f1c-9e14-256bd6e21d79",
+          "extensionName": "chatgpt",
+          "displayName": "Codex – OpenAI’s coding agent",
+          "flags": "validated, public",
+          "lastUpdated": "2026-11-24T22:00:12.51Z",
+          "publishedDate": "2025-03-06T04:32:12.137Z",
+          "releaseDate": "2025-03-06T04:32:12.137Z",
+          "shortDescription": "Codex is a coding agent that works with you everywhere you code — included in ChatGPT Plus, Pro, Business, Edu, and Enterprise plans.",
+          "versions": [
+            {
+              "version": "26.51120.50957",
+              "targetPlatform": "darwin-x64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-24T21:50:55.363Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554019796/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554019796/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554019796/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554019796/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554019796/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554019796/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554019796/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554019796/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.96.2"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": "openai.codex-audio"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.PreRelease",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "chatSessionsProvider,languageModelProxy"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "e8f0752db08fd68b061d1994c6a2d2178b00d9d481ed350e18e8486a4f6f4d6e"
+                }
+              ],
+              "assetUri": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554019796",
+              "fallbackAssetUri": "https://openai.gallery.vsassets.io/_apis/public/gallery/publisher/openai/extension/chatgpt/26.51120.50957/assetbyname"
+            },
+            {
+              "version": "26.51120.50957",
+              "targetPlatform": "win32-arm64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-24T21:40:44.657Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554523915/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554523915/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554523915/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554523915/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554523915/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554523915/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554523915/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554523915/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.96.2"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": "openai.codex-audio"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.PreRelease",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "chatSessionsProvider,languageModelProxy"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "04586f24c030786f7abc8e5375a873785a2d1cc1d4f7a96d97f334e7608028c3"
+                }
+              ],
+              "assetUri": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554523915",
+              "fallbackAssetUri": "https://openai.gallery.vsassets.io/_apis/public/gallery/publisher/openai/extension/chatgpt/26.51120.50957/assetbyname"
+            },
+            {
+              "version": "26.51120.50957",
+              "targetPlatform": "linux-arm64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-24T21:40:34.913Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554350050/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554350050/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554350050/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554350050/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554350050/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554350050/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554350050/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554350050/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.96.2"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": "openai.codex-audio"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.PreRelease",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "chatSessionsProvider,languageModelProxy"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "dd499565b41eb2b9afb7be911c8966a899eb44ab3b31f09491cad6bb41bad5cf"
+                }
+              ],
+              "assetUri": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554350050",
+              "fallbackAssetUri": "https://openai.gallery.vsassets.io/_apis/public/gallery/publisher/openai/extension/chatgpt/26.51120.50957/assetbyname"
+            },
+            {
+              "version": "26.51120.50957",
+              "targetPlatform": "win32-x64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-24T21:39:20.137Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554438159/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554438159/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554438159/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554438159/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554438159/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554438159/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554438159/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554438159/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.96.2"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": "openai.codex-audio"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.PreRelease",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "chatSessionsProvider,languageModelProxy"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "0db55dc03979c76aa1cafd3cf0f5d4fb857315e31e68b7350e24b290ec790721"
+                }
+              ],
+              "assetUri": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554438159",
+              "fallbackAssetUri": "https://openai.gallery.vsassets.io/_apis/public/gallery/publisher/openai/extension/chatgpt/26.51120.50957/assetbyname"
+            },
+            {
+              "version": "26.51120.50957",
+              "targetPlatform": "alpine-arm64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-24T21:34:44.243Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554266355/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554266355/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554266355/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554266355/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554266355/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554266355/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554266355/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554266355/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.96.2"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": "openai.codex-audio"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.PreRelease",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "chatSessionsProvider,languageModelProxy"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "6ba7397ab0562e856d5e6b68da589afc7bf512575f8ca8ec1d907f761e8ea182"
+                }
+              ],
+              "assetUri": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554266355",
+              "fallbackAssetUri": "https://openai.gallery.vsassets.io/_apis/public/gallery/publisher/openai/extension/chatgpt/26.51120.50957/assetbyname"
+            },
+            {
+              "version": "26.51120.50957",
+              "targetPlatform": "linux-x64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-24T21:33:56.983Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554181710/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554181710/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554181710/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554181710/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554181710/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554181710/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554181710/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554181710/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.96.2"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": "openai.codex-audio"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.PreRelease",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "chatSessionsProvider,languageModelProxy"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "3a725100b9358b9d3e7abdf47b280935113282a95ca331caf1d4318ded21d862"
+                }
+              ],
+              "assetUri": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554181710",
+              "fallbackAssetUri": "https://openai.gallery.vsassets.io/_apis/public/gallery/publisher/openai/extension/chatgpt/26.51120.50957/assetbyname"
+            },
+            {
+              "version": "26.51120.50957",
+              "targetPlatform": "darwin-arm64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-24T21:31:29.283Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795553944658/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795553944658/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795553944658/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795553944658/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795553944658/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795553944658/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795553944658/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795553944658/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.96.2"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": "openai.codex-audio"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.PreRelease",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "chatSessionsProvider,languageModelProxy"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "784eb3762a0485faee4a170bee78dab9cbc34c60b51d9e7240631bc5516d897d"
+                }
+              ],
+              "assetUri": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795553944658",
+              "fallbackAssetUri": "https://openai.gallery.vsassets.io/_apis/public/gallery/publisher/openai/extension/chatgpt/26.51120.50957/assetbyname"
+            },
+            {
+              "version": "26.51120.50957",
+              "targetPlatform": "alpine-x64",
+              "flags": "validated",
+              "lastUpdated": "2026-11-24T21:30:10.183Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554102813/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554102813/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554102813/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554102813/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554102813/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554102813/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554102813/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554102813/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.96.2"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": "openai.codex-audio"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.PreRelease",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "chatSessionsProvider,languageModelProxy"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "0f4d95dca55413e38d1a5a30ea19b096479db3cd25c575f25ae4e5f306c844d1"
+                }
+              ],
+              "assetUri": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.51120.50957/1795554102813",
+              "fallbackAssetUri": "https://openai.gallery.vsassets.io/_apis/public/gallery/publisher/openai/extension/chatgpt/26.51120.50957/assetbyname"
+            },
+            {
+              "version": "26.5609.30741",
+              "flags": "validated",
+              "lastUpdated": "2026-06-11T22:38:13.357Z",
+              "files": [
+                {
+                  "assetType": "Microsoft.VisualStudio.Code.Manifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.5609.30741/1781214953099/Microsoft.VisualStudio.Code.Manifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.Details",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.5609.30741/1781214953099/Microsoft.VisualStudio.Services.Content.Details"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Content.License",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.5609.30741/1781214953099/Microsoft.VisualStudio.Services.Content.License"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.5609.30741/1781214953099/Microsoft.VisualStudio.Services.Icons.Default"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.5609.30741/1781214953099/Microsoft.VisualStudio.Services.Icons.Small"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixManifest",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.5609.30741/1781214953099/Microsoft.VisualStudio.Services.VsixManifest"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VSIXPackage",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.5609.30741/1781214953099/Microsoft.VisualStudio.Services.VSIXPackage"
+                },
+                {
+                  "assetType": "Microsoft.VisualStudio.Services.VsixSignature",
+                  "source": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.5609.30741/1781214953099/Microsoft.VisualStudio.Services.VsixSignature"
+                }
+              ],
+              "properties": [
+                {
+                  "key": "Microsoft.VisualStudio.Code.Engine",
+                  "value": "^1.96.2"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionPack",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.LocalizedLanguages",
+                  "value": ""
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExtensionKind",
+                  "value": "workspace"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.PreRelease",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.Content.Pricing",
+                  "value": "Free"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.EnabledApiProposals",
+                  "value": "chatSessionsProvider,languageModelProxy"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Code.ExecutesCode",
+                  "value": "true"
+                },
+                {
+                  "key": "Microsoft.VisualStudio.Services.VsixSha256",
+                  "value": "b55f82cde6d6872f550a9315e498ab2a3df29c027c04ec985ad6f58a101707e7"
+                }
+              ],
+              "assetUri": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.5609.30741/1781214953099",
+              "fallbackAssetUri": "https://openai.gallery.vsassets.io/_apis/public/gallery/publisher/openai/extension/chatgpt/26.5609.30741/assetbyname"
+            }
+          ],
+          "categories": [
+            "AI",
+            "Chat"
+          ],
+          "tags": [
+            "__ext_rules",
+            "agent",
+            "ai",
+            "chat",
+            "chatgpt",
+            "code",
+            "codex",
+            "CodexRules",
+            "codex-rules",
+            "coding",
+            "keybindings",
+            "openai"
+          ],
+          "statistics": [
+            {
+              "statisticName": "install",
+              "value": 17302252
+            },
+            {
+              "statisticName": "averagerating",
+              "value": 2.6410789489746094
+            },
+            {
+              "statisticName": "ratingcount",
+              "value": 964
+            },
+            {
+              "statisticName": "trendingdaily",
+              "value": 0.003870652625011231
+            },
+            {
+              "statisticName": "trendingmonthly",
+              "value": 6.015056082211018
+            },
+            {
+              "statisticName": "trendingweekly",
+              "value": 1.1286217420788915
+            },
+            {
+              "statisticName": "updateCount",
+              "value": 288087619
+            },
+            {
+              "statisticName": "weightedRating",
+              "value": 2.6595936835120586
+            },
+            {
+              "statisticName": "downloadCount",
+              "value": 343595
+            }
+          ],
+          "deploymentType": 0
+        }
+      ],
+      "pagingToken": null,
+      "resultMetadata": [
+        {
+          "metadataType": "ResultCount",
+          "metadataItems": [
+            {
+              "name": "TotalCount",
+              "count": 5942
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

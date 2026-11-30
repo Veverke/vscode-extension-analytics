@@ -9,6 +9,8 @@ Analytics dashboard for tracking VS Code extension metrics over time.
 ## Documentation
 
 - **User Guide** — a comprehensive guide covering the dashboard, charts, metrics, and troubleshooting: [docs/user-guide.md](docs/user-guide.md)
+- **Workspace layout v2 plan** — phased plan for the sidebar + analytics-workspaces redesign: [docs/new-layout-work-plan.md](docs/new-layout-work-plan.md)
+- **Phase 0 decision record** — verified Marketplace contract, benchmark category decision, frozen routes/view models/formulas, fixture plan: [docs/decisions/p0-discovery-and-decisions.md](docs/decisions/p0-discovery-and-decisions.md)
 
 ---
 

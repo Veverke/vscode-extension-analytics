@@ -19,6 +19,18 @@ vi.mock('../../src/components/charts/VelocityChart', () => ({
 vi.mock('../../src/components/charts/MonthlyInstallsChart', () => ({
   default: () => <div>MonthlyInstallsChart</div>,
 }));
+vi.mock('../../src/components/charts/InstallCohortHeatmap', () => ({
+  default: () => <div>InstallCohortHeatmap</div>,
+}));
+vi.mock('../../src/components/charts/GrowthFunnelChart', () => ({
+  default: () => <div>GrowthFunnelChart</div>,
+}));
+vi.mock('../../src/components/charts/MilestoneVelocityChart', () => ({
+  default: () => <div>MilestoneVelocityChart</div>,
+}));
+vi.mock('../../src/components/cards/InstallSpikesCard', () => ({
+  default: () => <div>InstallSpikesCard</div>,
+}));
 vi.mock('../../src/components/charts/RatingChart', () => ({
   default: () => <div>RatingChart</div>,
 }));
@@ -98,6 +110,25 @@ function renderPage(page: ReactNode) {
     </MemoryRouter>
   );
 }
+/** Renders a page with a custom workspace value (e.g. a longer series). */
+function renderPageWith(page: ReactNode, workspaceValue: typeof value) {
+  return render(
+    <MemoryRouter>
+      <ExtensionWorkspaceContext.Provider value={workspaceValue}>
+        {page}
+      </ExtensionWorkspaceContext.Provider>
+    </MemoryRouter>
+  );
+}
+
+/** Ten daily samples with both channels: enough for projections to run. */
+function longSeries(): DataPoint[] {
+  const startMs = Date.parse('2026-06-01T00:00:00.000Z');
+  return Array.from({ length: 10 }, (_unused, index) =>
+    point(new Date(startMs + index * 24 * 60 * 60 * 1000).toISOString(), 100 + index * 10)
+  );
+}
+
 
 
 describe('OverviewWorkspace', () => {
@@ -134,10 +165,24 @@ describe('GrowthWorkspace', () => {
     vi.mocked(download.exportMonthlyJson).mockClear();
   });
 
-  it('renders the install, velocity, and monthly sections with exports', () => {
+  it('renders the L1/L2 analyses and the monthly detail with exports', () => {
     renderPage(<GrowthWorkspace />);
+
+    // L1: growth KPIs, primary install chart, momentum, milestone progress.
+    expect(screen.getByRole('list', { name: 'Growth key metrics' })).toBeInTheDocument();
     expect(screen.getByText('InstallsChart')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Momentum \d+ out of 100/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Milestone progress' })).toBeInTheDocument();
+
+    // L2: cohort heatmap, funnel, milestone velocity, spikes, velocity.
+    expect(screen.getByText('InstallCohortHeatmap')).toBeInTheDocument();
+    expect(screen.getByText('GrowthFunnelChart')).toBeInTheDocument();
+    expect(screen.getByText('MilestoneVelocityChart')).toBeInTheDocument();
+    expect(screen.getByText('InstallSpikesCard')).toBeInTheDocument();
     expect(screen.getByText('VelocityChart')).toBeInTheDocument();
+
+    // L3: monthly statistics stay available with their exports.
+    expect(screen.getByText('Monthly detail')).toBeInTheDocument();
     expect(screen.getByText('MonthlyInstallsChart')).toBeInTheDocument();
     expect(screen.getByText('MonthlyTableCard')).toBeInTheDocument();
     expect(screen.getByLabelText('Projection horizon (months):')).toHaveValue(1);
@@ -166,6 +211,23 @@ describe('GrowthWorkspace', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     expect(input).toHaveValue(1);
   });
+  it('computes Marketplace and Open VSX projections for a long series', () => {
+    const workspaceValue = buildExtensionWorkspaceValue({
+      extension,
+      data: longSeries(),
+      releases: [],
+      events: [],
+      rollups: [],
+      releasesLoading: false,
+      rollupsLoading: false,
+      range: 'all',
+    })!;
+
+    renderPageWith(<GrowthWorkspace />, workspaceValue);
+    expect(screen.getByText('InstallsChart')).toBeInTheDocument();
+    expect(screen.getByText('InstallCohortHeatmap')).toBeInTheDocument();
+  });
+
 
 
 describe('Releases / GitHub / Benchmarks workspaces', () => {

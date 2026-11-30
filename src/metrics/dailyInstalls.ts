@@ -65,41 +65,77 @@ function dayStartMs(ms: number): number {
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
 }
 
+/** One day of a derived delta series (see `computeDailyDeltas`). */
+export interface DailyDelta {
+  /** UTC calendar day, `YYYY-MM-DD`. */
+  date: string
+  /** UTC day of week, 0 = Sunday … 6 = Saturday. */
+  dayOfWeek: number
+  /** Value gained during that day (fractional when a sample gap spans days). */
+  value: number
+}
+
 /**
- * Derives installs **per UTC calendar day** from the cumulative install counts
- * stored in the collected snapshots.
+ * Reads the cumulative value a delta series is derived from.
+ *
+ * Returning `null`/`undefined` (or a non-finite number) marks the sample as
+ * unavailable for that channel, so it neither produces a delta nor a fake zero.
+ */
+export type DeltaAccessor = (point: DataPoint) => number | null | undefined
+
+/** Marketplace installs — the primary additive channel. */
+export const marketplaceInstallAccessor: DeltaAccessor = (point) =>
+  point.marketplace?.installs
+
+/** Open VSX downloads — the second additive channel (optional). */
+export const openVsxDownloadAccessor: DeltaAccessor = (point) =>
+  point.openVsx?.downloads
+
+/** GitHub stars — a signal channel, never added to install growth. */
+export const githubStarAccessor: DeltaAccessor = (point) => point.github?.stars
+
+/**
+ * Derives **per UTC calendar day** deltas from any cumulative counter.
  *
  * Each pair of consecutive snapshots is diffed and the growth is attributed to
  * the days spanned by the pair, proportionally to the time spent in each day.
  * Spreading rather than crediting the whole delta to the observation day keeps
  * a collector outage (a sample gap of several days) from showing up as one
- * huge "peak day" — important because the Monthly Statistics table highlights
- * the top days.
+ * huge "peak day" — important because the Monthly Statistics table and the
+ * cohort heatmap highlight single days.
  *
- * Days with no growth are included with `installs: 0` so weekday averages are
- * not biased. Downward corrections in the cumulative count are clamped to 0,
+ * Days with no growth are included with `value: 0` so weekday averages are not
+ * biased. Downward corrections in the cumulative count are clamped to 0,
  * matching how `computeMonthlyRollup` clamps `installsGained`.
  *
- * @param data - Time-series snapped in collection order (any order accepted).
- * @returns Daily installs sorted by date ascending; empty if fewer than 2 points.
+ * Samples where `getValue` returns a non-finite / missing value are dropped, so
+ * an extension without Open VSX or GitHub data simply yields no deltas for that
+ * channel instead of a run of zeros.
+ *
+ * @param data - Time series; any order accepted (sorted internally).
+ * @param getValue - Accessor for the cumulative counter to diff.
+ * @returns Daily deltas sorted by date ascending; empty if fewer than 2 usable points.
  */
-export function computeDailyInstalls(data: DataPoint[]): DailyInstall[] {
+export function computeDailyDeltas(
+  data: readonly DataPoint[],
+  getValue: DeltaAccessor
+): DailyDelta[] {
   const points = data
     .map((p) => ({
       ms: new Date(p.ts).getTime(),
-      installs: p.marketplace?.installs,
+      value: getValue(p),
     }))
     .filter(
-      (p): p is { ms: number; installs: number } =>
-        Number.isFinite(p.ms) && typeof p.installs === 'number' && Number.isFinite(p.installs)
+      (p): p is { ms: number; value: number } =>
+        Number.isFinite(p.ms) && typeof p.value === 'number' && Number.isFinite(p.value)
     )
     .sort((a, b) => a.ms - b.ms)
 
   if (points.length < 2) return []
 
   const byDay = new Map<string, number>()
-  const add = (key: string, installs: number) => {
-    byDay.set(key, (byDay.get(key) ?? 0) + installs)
+  const add = (key: string, value: number) => {
+    byDay.set(key, (byDay.get(key) ?? 0) + value)
   }
 
   for (let i = 1; i < points.length; i++) {
@@ -109,8 +145,8 @@ export function computeDailyInstalls(data: DataPoint[]): DailyInstall[] {
     if (span <= 0) continue
 
     // Cumulative counts can dip after marketplace corrections; never report
-    // negative installs (and still register the days so averages stay fair).
-    const growth = Math.max(0, cur.installs - prev.installs)
+    // negative growth (and still register the days so averages stay fair).
+    const growth = Math.max(0, cur.value - prev.value)
 
     let cursor = prev.ms
     while (cursor < cur.ms) {
@@ -122,11 +158,27 @@ export function computeDailyInstalls(data: DataPoint[]): DailyInstall[] {
 
   return Array.from(byDay.entries())
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, installs]) => ({
+    .map(([date, value]) => ({
       date,
       dayOfWeek: new Date(`${date}T00:00:00.000Z`).getUTCDay(),
-      installs,
+      value,
     }))
+}
+
+/**
+ * Derives installs **per UTC calendar day** from the cumulative Marketplace
+ * install counts. Thin wrapper over `computeDailyDeltas` — behavior is
+ * unchanged from the original implementation.
+ *
+ * @param data - Time-series snapped in collection order (any order accepted).
+ * @returns Daily installs sorted by date ascending; empty if fewer than 2 points.
+ */
+export function computeDailyInstalls(data: readonly DataPoint[]): DailyInstall[] {
+  return computeDailyDeltas(data, marketplaceInstallAccessor).map((delta) => ({
+    date: delta.date,
+    dayOfWeek: delta.dayOfWeek,
+    installs: delta.value,
+  }))
 }
 
 /**

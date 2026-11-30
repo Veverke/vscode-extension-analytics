@@ -60,7 +60,7 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
   })
 
   test('annotation lines on installs chart — dashed line elements present', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/growth')
 
     // Wait for the installs chart section to render
     await expect(page.getByRole('region', { name: 'Installs' })).toBeVisible({
@@ -77,7 +77,7 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
   })
 
   test('release impact panel visible with heading and table', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
     await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
       timeout: 10000,
@@ -89,7 +89,7 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
   })
 
   test('release impact table has 3 rows matching fixture', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
     await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
       timeout: 10000,
@@ -101,7 +101,7 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
   })
 
   test('best release row is highlighted (top-release class)', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
     await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
       timeout: 10000,
@@ -113,7 +113,7 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
   })
 
   test('release impact table shows all expected columns', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
     await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
       timeout: 10000,
@@ -131,7 +131,7 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
   test('release impact chart plots installs gained bars and a daily-average line', async ({
     page,
   }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
     const releaseSection = page.getByRole('region', { name: 'Release Impact' })
     await expect(releaseSection).toBeVisible({ timeout: 10000 })
@@ -165,7 +165,7 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
       route.fulfill({ status: 404, body: 'Not Found' })
     )
 
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
     await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
       timeout: 10000,
@@ -176,7 +176,7 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
     await expect(page.locator('figure.release-chart')).toHaveCount(0)
   })
 test('View diff links are absolute github.com URLs (no app-relative 404 redirects)', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
     await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
       timeout: 10000,

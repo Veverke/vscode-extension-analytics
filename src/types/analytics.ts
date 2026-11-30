@@ -16,6 +16,19 @@
 /** Time-range keys accepted by `?range=` and rendered by `RangePicker`. */
 export type RangeKey = '7d' | '30d' | '90d' | '180d' | 'all';
 
+/**
+ * One option of `RangePicker`. `days` is `null` for the open-ended "all"
+ * range. Shared by `src/utils/range.ts` and the picker component so the
+ * option list is defined exactly once.
+ */
+export interface RangeOption {
+  key: RangeKey;
+  /** Short button label, e.g. `30D`. */
+  label: string;
+  /** Window length in days; `null` means "all collected history". */
+  days: number | null;
+}
+
 /** Health bands. Thresholds: >= 80 excellent, 65 healthy, 45 stable, 25 at-risk, else declining. */
 export type HealthGrade =
   | 'excellent'

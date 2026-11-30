@@ -1,0 +1,196 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import {
+  ExtensionWorkspaceContext,
+  useExtensionWorkspace,
+} from '../../src/contexts/ExtensionWorkspaceContext';
+import { buildExtensionWorkspaceValue } from '../../src/utils/extensionWorkspaceValue';
+import * as download from '../../src/utils/download';
+import type { DataPoint, ExtensionEntry } from '../../src/types/schema';
+
+vi.mock('../../src/components/charts/InstallsChart', () => ({
+  default: () => <div>InstallsChart</div>,
+}));
+vi.mock('../../src/components/charts/VelocityChart', () => ({
+  default: () => <div>VelocityChart</div>,
+}));
+vi.mock('../../src/components/charts/MonthlyInstallsChart', () => ({
+  default: () => <div>MonthlyInstallsChart</div>,
+}));
+vi.mock('../../src/components/charts/RatingChart', () => ({
+  default: () => <div>RatingChart</div>,
+}));
+vi.mock('../../src/components/charts/GitHubChart', () => ({
+  default: () => <div>GitHubChart</div>,
+}));
+vi.mock('../../src/components/cards/MonthlyTableCard', () => ({
+  default: () => <div>MonthlyTableCard</div>,
+}));
+vi.mock('../../src/components/cards/MetricsPanel', () => ({
+  default: () => <div>MetricsPanel</div>,
+}));
+vi.mock('../../src/components/cards/StatsCards', () => ({
+  default: () => <div>StatsCards</div>,
+}));
+vi.mock('../../src/components/cards/ReleaseImpactPanel', () => ({
+  default: () => <div>ReleaseImpactPanel</div>,
+}));
+vi.mock('../../src/components/cards/CompetitorList', () => ({
+  default: () => <div>CompetitorList</div>,
+}));
+vi.mock('../../src/utils/download', () => ({
+  exportMonthlyCsv: vi.fn(),
+  exportMonthlyJson: vi.fn(),
+}));
+
+import OverviewWorkspace from '../../src/routes/workspaces/OverviewWorkspace';
+import GrowthWorkspace from '../../src/routes/workspaces/GrowthWorkspace';
+import ReleasesWorkspace from '../../src/routes/workspaces/ReleasesWorkspace';
+import GithubWorkspace from '../../src/routes/workspaces/GithubWorkspace';
+import BenchmarksWorkspace from '../../src/routes/workspaces/BenchmarksWorkspace';
+import ForecastingWorkspace from '../../src/routes/workspaces/ForecastingWorkspace';
+import InsightsWorkspace from '../../src/routes/workspaces/InsightsWorkspace';
+
+const extension: ExtensionEntry = {
+  id: 'test.ext',
+  namespace: 'test',
+  name: 'ext',
+  displayName: 'Test Extension',
+  githubRepo: 'test/ext',
+  trackedSince: '2026-05-01T00:00:00.000Z',
+};
+
+function point(ts: string, installs: number): DataPoint {
+  return {
+    ts,
+    marketplace: {
+      installs,
+      updates: 0,
+      averageRating: 4.5,
+      ratingCount: 10,
+      trendingWeekly: 0,
+      trendingMonthly: 0,
+    },
+    openVsx: { downloads: installs / 2, averageRating: null, ratingCount: 0 },
+    github: { stars: 10, forks: 2, contributions: 1 },
+  };
+}
+
+const data = [point('2026-06-01T00:00:00.000Z', 100), point('2026-06-02T00:00:00.000Z', 200)];
+
+const value = buildExtensionWorkspaceValue({
+  extension,
+  data,
+  releases: [],
+  events: [],
+  rollups: [],
+  releasesLoading: false,
+  rollupsLoading: false,
+  range: 'all',
+})!;
+
+function renderPage(page: ReactNode) {
+  return render(
+    <MemoryRouter>
+      <ExtensionWorkspaceContext.Provider value={value}>{page}</ExtensionWorkspaceContext.Provider>
+    </MemoryRouter>
+  );
+}
+
+
+describe('OverviewWorkspace', () => {
+  it('renders the KPI strip and every legacy section', () => {
+    renderPage(<OverviewWorkspace />);
+    expect(screen.getByRole('list', { name: 'Key metrics' })).toBeInTheDocument();
+    expect(screen.getByText('Marketplace installs')).toBeInTheDocument();
+    expect(screen.getByText('MetricsPanel')).toBeInTheDocument();
+    expect(screen.getByText('StatsCards')).toBeInTheDocument();
+    expect(screen.getByText('RatingChart')).toBeInTheDocument();
+    expect(screen.getByText('Health score arrives in Phase 2')).toBeInTheDocument();
+  });
+});
+
+describe('GrowthWorkspace', () => {
+  beforeEach(() => {
+    vi.mocked(download.exportMonthlyCsv).mockClear();
+    vi.mocked(download.exportMonthlyJson).mockClear();
+  });
+
+  it('renders the install, velocity, and monthly sections with exports', () => {
+    renderPage(<GrowthWorkspace />);
+    expect(screen.getByText('InstallsChart')).toBeInTheDocument();
+    expect(screen.getByText('VelocityChart')).toBeInTheDocument();
+    expect(screen.getByText('MonthlyInstallsChart')).toBeInTheDocument();
+    expect(screen.getByText('MonthlyTableCard')).toBeInTheDocument();
+    expect(screen.getByLabelText('Projection horizon (months):')).toHaveValue(1);
+
+    screen.getByRole('button', { name: 'Export Report (CSV)' }).click();
+    screen.getByRole('button', { name: 'Export Raw Data (JSON)' }).click();
+    expect(download.exportMonthlyCsv).toHaveBeenCalledTimes(1);
+    expect(download.exportMonthlyJson).toHaveBeenCalledTimes(1);
+  });
+});
+
+  it('clamps and resets the projection horizon', () => {
+    renderPage(<GrowthWorkspace />);
+    const input = screen.getByLabelText('Projection horizon (months):');
+
+    fireEvent.change(input, { target: { value: '3' } });
+    expect(input).toHaveValue(3);
+
+    fireEvent.change(input, { target: { value: '0' } });
+    expect(input).toHaveValue(1);
+
+    fireEvent.change(input, { target: { value: '100' } });
+    expect(input).toHaveValue(24);
+
+    fireEvent.change(input, { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(input).toHaveValue(1);
+  });
+
+
+describe('Releases / GitHub / Benchmarks workspaces', () => {
+  it('renders the release impact panel', () => {
+    renderPage(<ReleasesWorkspace />);
+    expect(screen.getByText('ReleaseImpactPanel')).toBeInTheDocument();
+  });
+
+  it('renders the GitHub chart', () => {
+    renderPage(<GithubWorkspace />);
+    expect(screen.getByText('GitHubChart')).toBeInTheDocument();
+  });
+
+  it('renders the competitor list', () => {
+    renderPage(<BenchmarksWorkspace />);
+    expect(screen.getByText('CompetitorList')).toBeInTheDocument();
+  });
+});
+
+describe('Placeholder workspaces', () => {
+  it('renders the forecasting placeholder', () => {
+    renderPage(<ForecastingWorkspace />);
+    expect(screen.getByText('Forecasting arrives in Phase 5')).toBeInTheDocument();
+  });
+
+  it('renders the insights placeholder', () => {
+    renderPage(<InsightsWorkspace />);
+    expect(screen.getByText('Insights arrive in Phase 8')).toBeInTheDocument();
+  });
+});
+
+describe('useExtensionWorkspace', () => {
+  it('throws outside the workspace layout', () => {
+    function Consumer() {
+      useExtensionWorkspace();
+      return null;
+    }
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => render(<Consumer />)).toThrow(
+      'useExtensionWorkspace must be used inside ExtensionWorkspaceLayout'
+    );
+    consoleError.mockRestore();
+  });
+});

@@ -1,12 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { createHashRouter, RouterProvider } from 'react-router-dom'
-import App from './App'
-import Layout from './components/Layout'
-import Landing from './routes/Landing'
-import DiscoverResults from './routes/DiscoverResults'
-import Overview from './routes/Overview'
-import ExtensionDetail from './routes/ExtensionDetail'
+import { appRoutes } from './routes/appRoutes'
 import './styles/global.css'
 
 /**
@@ -21,23 +16,7 @@ if (typeof acquireVsCodeApi === 'function') {
   window.vscode = acquireVsCodeApi();
 }
 
-export const router = createHashRouter([
-  {
-    path: '/',
-    element: <App />,
-    children: [
-      { index: true, element: <Landing /> },
-      { path: 'discover/:username', element: <DiscoverResults /> },
-      {
-        element: <Layout />,
-        children: [
-          { path: 'overview', element: <Overview /> },
-          { path: 'extension/:extensionId', element: <ExtensionDetail /> },
-        ],
-      },
-    ],
-  },
-])
+export const router = createHashRouter(appRoutes)
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

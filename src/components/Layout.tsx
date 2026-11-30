@@ -1,25 +1,47 @@
-import { NavLink, Link, Outlet } from 'react-router-dom'
-import { useExtensionsContext } from '../contexts/ExtensionsContext'
-import { useUser } from '../contexts/UserContext'
+import { useEffect, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { useExtensionsContext } from '../contexts/ExtensionsContext';
+import { useUser } from '../contexts/UserContext';
 import {
   useCollectSchedule,
   formatCollectTime,
   COLLECT_SCHEDULE_LABEL,
-} from '../hooks/useCollectSchedule'
-import { getExtensionIconUrl } from '../utils/icons'
+} from '../hooks/useCollectSchedule';
+import AppSidebar from './layout/AppSidebar';
+import MobileNavToggle from './layout/MobileNavToggle';
+
+const SIDEBAR_ID = 'app-sidebar';
 
 export default function Layout() {
-  const extensions = useExtensionsContext()
-  const { username, clearUsername } = useUser()
-  const { lastRun, nextRun } = useCollectSchedule(extensions)
+  const extensions = useExtensionsContext();
+  const { username, clearUsername } = useUser();
+  const { lastRun, nextRun } = useCollectSchedule(extensions);
+  const location = useLocation();
+  const [navOpen, setNavOpen] = useState(false);
 
-  const sortedExtensions = [...extensions].sort((a, b) =>
-    a.displayName.localeCompare(b.displayName, undefined, { sensitivity: 'base' })
-  )
+  // Close the mobile drawer whenever the route changes.
+  useEffect(() => {
+    setNavOpen(false);
+  }, [location.pathname, location.search]);
+
+  // Escape closes the drawer.
+  useEffect(() => {
+    if (!navOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setNavOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [navOpen]);
 
   return (
     <div className="app">
       <header className="app__header">
+        <MobileNavToggle
+          open={navOpen}
+          onToggle={() => setNavOpen((previous) => !previous)}
+          controlsId={SIDEBAR_ID}
+        />
         <h1 className="app__title">
           <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
             VS Code Extension Analytics
@@ -42,53 +64,34 @@ export default function Layout() {
             <Link to="/" className="app__user-switch" onClick={clearUsername}>
               Switch user
             </Link>
-            <Link to={`/discover/${encodeURIComponent(username)}`} className="app__user-discover">
+            <Link
+              to={`/discover/${encodeURIComponent(username)}`}
+              className="app__user-discover"
+            >
               Discover
             </Link>
           </div>
         )}
       </header>
       <div className="app__body">
-        {extensions.length > 0 && (
-          <nav className="app__sidebar" aria-label="Extension navigation">
-            <div className="sidebar__overview-link">
-              <NavLink to="/overview" className="sidebar__link">
-                📊 Overview
-              </NavLink>
-            </div>
-            <ul className="sidebar__list">
-              {sortedExtensions.map(ext => (
-                <li key={ext.id} className="sidebar__item">
-                  <NavLink
-                    to={`/extension/${ext.id}`}
-                    className={({ isActive }) =>
-                      ['sidebar__link', isActive ? 'sidebar__link--active' : '']
-                        .filter(Boolean)
-                        .join(' ')
-                    }
-                  >
-                    <span className="sidebar__link-icon">
-                      <img
-                        src={getExtensionIconUrl(ext.namespace, ext.name)}
-                        alt=""
-                        loading="lazy"
-                        onError={(e) => {
-                          const target = e.currentTarget
-                          target.style.display = 'none'
-                        }}
-                      />
-                    </span>
-                    {ext.displayName}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        {navOpen && (
+          <button
+            type="button"
+            className="sidebar-backdrop"
+            aria-label="Close navigation overlay"
+            onClick={() => setNavOpen(false)}
+          />
         )}
+        <AppSidebar
+          trackedExtensions={extensions}
+          username={username}
+          open={navOpen}
+          onNavigate={() => setNavOpen(false)}
+        />
         <main className="app__main">
           <Outlet />
         </main>
       </div>
     </div>
-  )
+  );
 }

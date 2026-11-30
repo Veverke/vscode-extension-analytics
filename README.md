@@ -9,6 +9,8 @@ Analytics dashboard for tracking VS Code extension metrics over time.
 ## Documentation
 
 - **User Guide** — a comprehensive guide covering the dashboard, charts, metrics, and troubleshooting: [docs/user-guide.md](docs/user-guide.md)
+- **Workspace layout v2 plan** — phased plan for the sidebar + analytics-workspaces redesign: [docs/new-layout-work-plan.md](docs/new-layout-work-plan.md)
+- **Phase 0 decision record** — verified Marketplace contract, benchmark category decision, frozen routes/view models/formulas, fixture plan: [docs/decisions/p0-discovery-and-decisions.md](docs/decisions/p0-discovery-and-decisions.md)
 
 ---
 
@@ -23,7 +25,7 @@ Analytics dashboard for tracking VS Code extension metrics over time.
 | **Acceleration** | Change in velocity — detect speeding up vs slowing down |
 | **30-day projections** | Linear and exponential regression with R² confidence |
 | **Peak detection** | Automatic identification of install spike events |
-| **Release impact** | Installs gained per version with correlation timeline |
+| **Release impact** | Installs-gained bars per release with a daily-install-average line |
 | **Event annotations** | Developer-defined events (blog posts, launches) overlaid on charts |
 | **Momentum score** | Weighted composite ranking (velocity + acceleration + recency) |
 | **Monthly statistics** | Per-month rollups with install gains, average rating, and export to CSV/JSON |
@@ -227,6 +229,7 @@ Click any extension to see:
 - **GitHub chart** — stars, forks, and contributions over time.
 - **30-day projections** with confidence indicators (R²) and adjustable horizon.
 - **Peak markers** — vertical reference lines at detected spike events.
+- **Release impact chart** — installs gained per release (bars) with the daily install average overlaid as a separate line.
 - **Release impact table** — installs gained per version, sorted by impact, plus release cadence (average days between releases and the longest hiatus).
 - **Event annotations** — dashed lines for developer-defined events.
 - **Metrics panel** — momentum score, velocity, acceleration, projection.

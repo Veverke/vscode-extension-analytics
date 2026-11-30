@@ -51,7 +51,7 @@ P4, P5, P6 branch off P1 and may be ordered in any order after P1. P7’s collec
 | P0    | ✅ Completed   | 1–2 d    | —             | Verified data/API decisions                             | §10 / Phase 0 |
 | P1    | ✅ Completed   | 8–11 d   | P0            | Sidebar + workspace routes + existing content relocated | §10 / Phase 1 |
 | P2    | ✅ Completed   | 7–9 d    | P1            | Overview + health score + insight foundation            | §10 / Phase 2 |
-| P3    | ⬜ Not started | 7–9 d    | P1, P2        | Growth workspace                                        | §10 / Phase 3 |
+| P3    | ✅ Completed   | 7–9 d    | P1, P2        | Growth workspace                                        | §10 / Phase 3 |
 | P4    | ⬜ Not started | 5–6 d    | P1            | Releases workspace                                      | §10 / Phase 4 |
 | P5    | ⬜ Not started | 6–8 d    | P1            | Forecasting workspace                                   | §10 / Phase 5 |
 | P6    | ⬜ Not started | 5–7 d    | P1            | GitHub workspace                                        | §10 / Phase 6 |
@@ -2231,7 +2231,7 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 ### Phase 3 — Growth workspace (7–9 days)
 
-**Status:** ⬜ Not started · **Estimate:** 7–9 d · **Prerequisites:** P1, P2
+**Status:** ✅ Completed 2026-11-30 · **Estimate:** 7–9 d · **Prerequisites:** P1, P2
 
 **Tasks**
 
@@ -2285,6 +2285,64 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 - Answer “how fast am I growing?” from Growth alone.
 - Monthly export is compatible with the old behavior.
+
+#### Phase 3 completion report (2026-11-30)
+
+**Files added**
+
+- Metrics: `src/metrics/cohorts.ts`, `src/metrics/growthFunnel.ts`, `src/metrics/spikes.ts`,
+  `src/utils/dateBuckets.ts`.
+- Components: `src/components/charts/InstallCohortHeatmap.tsx`,
+  `src/components/charts/GrowthFunnelChart.tsx`,
+  `src/components/charts/MilestoneVelocityChart.tsx`,
+  `src/components/cards/InstallSpikesCard.tsx`.
+- KPI builder: `src/routes/workspaces/growthKpis.ts`.
+
+**Files changed**
+
+- `src/metrics/dailyInstalls.ts` — generic `computeDailyDeltas(data, getValue)` plus channel
+  accessors; `computeDailyInstalls` is now a thin wrapper (no behavior change).
+- `src/hooks/useWorkspaceMetrics.ts` — adds `installsPerDay30d`, `priorInstallsPerDay30d`,
+  `acceleration`.
+- `src/routes/workspaces/GrowthWorkspace.tsx` — L1 KPIs + installs/momentum/milestone, L2
+  heatmap/funnel/milestone velocity/spikes/velocity, L3 collapsible monthly detail with the
+  unchanged CSV/JSON exports.
+- `src/routes/workspaces/overviewKpis.ts` — `growthKpi`/`milestoneKpi` exported for reuse.
+- `src/styles/global.css` — Growth workspace styles (heatmap buckets, funnel note, milestone
+  timeline, spikes, monthly detail) with responsive and reduced-motion rules.
+
+**Automated verification**
+
+| Command | Result |
+| ------- | ------ |
+| `npx tsc --noEmit` | clean |
+| `npm run lint` | clean |
+| `npm run test -- milestones cohorts growthFunnel spikes dailyInstalls growthKpis` | 100+ tests pass |
+| `npm run test` | 1211 passed / 5 skipped |
+| `npm run test -- --coverage` | 97.7 % statements · 91.9 % branches · 96.8 % functions · 98.6 % lines (thresholds met) |
+| `npm run test:e2e` | 73 passed (includes new `tests/e2e/growth.spec.ts`) |
+| `npm run build` | success |
+
+**Manual checklist evidence**
+
+- Install history renders Marketplace and Open VSX: `growth.spec.ts` region + real series.
+- Range changes update every Growth analysis: E2E range test + unit tests on the filtered series.
+- Calendar/weekday toggle: component test and E2E toggle test.
+- Heatmap readable with one extreme day: quantile-bucket unit test.
+- Milestone interpolation and progress: `milestones.test.ts` + `MilestoneVelocityChart` tests.
+- Funnel additive vs signal separation: `growthFunnel.test.ts` + chart copy test.
+- Spike card with no spikes / insufficient history / extreme spikes: card + `spikes.test.ts` + E2E.
+- Monthly chart/table/export unchanged: workspace test + E2E CSV download.
+
+**Dev-rules notes**
+
+- Pure metrics only; no component computes hidden state or fetches. Thresholds live in
+  `SPIKE_THRESHOLDS` / `COHORT_QUANTILES` / `GROWTH_FUNNEL_SERIES` rather than in components.
+- `computeCohortMatrices` takes the already-derived daily series so the workspace computes daily
+  deltas once and reuses them for the heatmap.
+- No new dependencies; no hardcoded extension data; missing channels degrade to explicit empty
+  states rather than fabricated zeros.
+
 
 ### Phase 4 — Releases workspace (5–6 days)
 

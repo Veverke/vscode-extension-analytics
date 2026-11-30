@@ -7,7 +7,7 @@ import {
 } from '../../src/hooks/useWorkspaceMetrics';
 import { createMetricClock } from '../../src/utils/metricClock';
 import type { ReleaseEntry } from '../../src/types/schema';
-import { makeSeries } from './helpers/series';
+import { makePoint, makeSeries } from './helpers/series';
 
 const START = '2026-01-01T00:00:00.000Z';
 const HOUR_MS = 60 * 60 * 1000;
@@ -113,3 +113,52 @@ describe('useWorkspaceMetrics', () => {
     expect(result.current.installsGain30d).toBe(600);
   });
 });
+
+describe('buildWorkspaceMetrics — velocity and acceleration', () => {
+  const DAY_MS = 24 * HOUR_MS
+
+  /** 61 daily samples: +10/day for 30 days, then +20/day for 30 days. */
+  function acceleratingSeries() {
+    const startMs = Date.parse(START)
+    const points = []
+    let installs = 1_000
+    for (let index = 0; index <= 60; index++) {
+      points.push(makePoint(new Date(startMs + index * DAY_MS).toISOString(), { installs }))
+      installs += index < 30 ? 10 : 20
+    }
+    return points
+  }
+
+  it('compares the recent 30-day window with the prior one', () => {
+    const data = acceleratingSeries()
+    const metrics = buildWorkspaceMetrics({
+      data,
+      clock: createMetricClock(data, Date.parse(data[data.length - 1].ts)),
+    })
+
+    expect(metrics.installsPerDay30d).toBe(20)
+    expect(metrics.priorInstallsPerDay30d).toBe(10)
+    expect(metrics.acceleration).toBe(10)
+  })
+
+  it('reports no velocity when the history is too short', () => {
+    const data = makeSeries({ count: 5, startIso: START })
+    const metrics = buildWorkspaceMetrics({ data, clock: freshClock(data) })
+
+    expect(metrics.installsPerDay30d).toBeNull()
+    expect(metrics.priorInstallsPerDay30d).toBeNull()
+    expect(metrics.acceleration).toBeNull()
+  })
+
+  it('reports recent velocity but no acceleration without a prior window', () => {
+    // 31 daily samples cover the recent window but start exactly 30 days back,
+    // so there is no value at or before the prior start.
+    const data = makeSeries({ count: 31, startIso: START, installsAt: 100, installsStep: 10 })
+    const metrics = buildWorkspaceMetrics({ data, clock: freshClock(data) })
+
+    expect(metrics.installsPerDay30d).toBe(10)
+    expect(metrics.priorInstallsPerDay30d).toBeNull()
+    expect(metrics.acceleration).toBeNull()
+  })
+})
+

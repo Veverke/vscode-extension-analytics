@@ -11,7 +11,8 @@ export interface OverviewKpiOptions {
   nextMilestone?: Milestone | null;
 }
 
-function growthKpi(growth30d: number): Kpi {
+/** KPI for 30-day install growth. Shared by Overview and Growth. */
+export function growthKpi(growth30d: number): Kpi {
   const tone = growth30d > 0 ? 'positive' : growth30d < 0 ? 'negative' : 'neutral';
   return {
     id: 'growth',
@@ -21,6 +22,18 @@ function growthKpi(growth30d: number): Kpi {
     deltaTone: tone,
     tooltip:
       'Growth = (latest installs − installs 30 days before the latest point) / installs 30 days before.',
+  };
+}
+
+/** KPI for the next install milestone. Shared by Overview and Growth. */
+export function milestoneKpi(installs: number, next: Milestone): Kpi {
+  return {
+    id: 'milestone',
+    label: 'Next milestone',
+    value: `${NUMBER_FORMAT.format(installs)} / ${NUMBER_FORMAT.format(next.target)}`,
+    delta: `${Math.round(Math.max(0, Math.min(100, next.progressPct)))}% of the way`,
+    deltaTone: 'neutral',
+    tooltip: `Next install target: ${NUMBER_FORMAT.format(next.target)}.`,
   };
 }
 
@@ -82,14 +95,7 @@ export function buildOverviewKpis(
 
   const next = options.nextMilestone;
   if (next) {
-    kpis.push({
-      id: 'milestone',
-      label: 'Next milestone',
-      value: `${NUMBER_FORMAT.format(latest.marketplace.installs)} / ${NUMBER_FORMAT.format(next.target)}`,
-      delta: `${Math.round(Math.max(0, Math.min(100, next.progressPct)))}% of the way`,
-      deltaTone: 'neutral',
-      tooltip: `Next install target: ${NUMBER_FORMAT.format(next.target)}.`,
-    });
+    kpis.push(milestoneKpi(latest.marketplace.installs, next));
   }
 
   return kpis.slice(0, 6);

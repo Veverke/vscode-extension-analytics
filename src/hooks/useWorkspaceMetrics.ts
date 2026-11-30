@@ -10,6 +10,7 @@ import {
 } from '../metrics/milestones';
 import {
   changeBetween,
+  changePerDay,
   installSeries,
   MS_PER_DAY,
   MS_PER_HOUR,
@@ -43,6 +44,15 @@ export interface WorkspaceMetrics {
   growth30d: number | null;
   /** Absolute installs gained over the last 30 days; `null` when no 30-day window exists. */
   installsGain30d: number | null;
+  /** Mean installs/day over the last 30 days; `null` when no complete window exists. */
+  installsPerDay30d: number | null;
+  /** Mean installs/day over the 30 days before that; `null` when no complete window exists. */
+  priorInstallsPerDay30d: number | null;
+  /**
+   * Change in installs/day between the recent and prior 30-day windows
+   * (`recent − prior`). Positive means growth is speeding up.
+   */
+  acceleration: number | null;
 }
 
 /** Recovers the wall-clock "now" from the workspace clock (never re-reads the system time). */
@@ -59,8 +69,11 @@ export function buildWorkspaceMetrics(input: WorkspaceMetricsInput): WorkspaceMe
   const series = installSeries(data);
   const asOfMs = clock.asOfMs;
   const baselineMs = asOfMs - 30 * MS_PER_DAY;
+  const priorBaselineMs = asOfMs - 60 * MS_PER_DAY;
   const baseline = valueAtOrBefore(series, baselineMs);
   const latest = valueAtOrBefore(series, asOfMs);
+  const installsPerDay30d = changePerDay(series, baselineMs, asOfMs);
+  const priorInstallsPerDay30d = changePerDay(series, priorBaselineMs, baselineMs);
 
   return {
     health: computeHealthScore(data, { releases, clock }),
@@ -71,6 +84,12 @@ export function buildWorkspaceMetrics(input: WorkspaceMetricsInput): WorkspaceMe
     growth30d:
       baseline !== null && latest !== null ? relativeGrowth(baseline, latest) : null,
     installsGain30d: changeBetween(series, baselineMs, asOfMs),
+    installsPerDay30d,
+    priorInstallsPerDay30d,
+    acceleration:
+      installsPerDay30d !== null && priorInstallsPerDay30d !== null
+        ? installsPerDay30d - priorInstallsPerDay30d
+        : null,
   };
 }
 

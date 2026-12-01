@@ -677,6 +677,63 @@ export const MEASURE_DOCS = {
       'The strongest and weakest extensions in the current selection. Growth is relative, so a ' +
       'large extension can gain more installs and still grow more slowly than a small one.',
   },
+
+  // ---------------------------------------------------------------------------
+  // Insights (Phase 8)
+  // ---------------------------------------------------------------------------
+  lifecycleStage: {
+    label: 'Lifecycle stage',
+    formula:
+      'first matching rule of Discovery → Growth → Expansion → Maturity → Decline, using the 90-day ' +
+      'install slope, acceleration, own P70 installs, daily-install variation and momentum',
+    description:
+      'Where the extension sits in its life, from Discovery to Decline. Rules are evaluated in a ' +
+      'fixed order and the first match wins, so the same data always gives the same stage. Every ' +
+      'stage ships with the evidence bullets behind it, and no stage is named with fewer than 30 ' +
+      'days of history — the classifier says "unknown" instead.',
+  },
+  spikeInvestigation: {
+    label: 'Spike investigation',
+    formula:
+      'releases/events within 7 days before the spike · weekly star-gain z ≥ 1.5 in the same week · ' +
+      'active release window covering the spike day',
+    description:
+      'Each statistically unusual install day is matched against the signals that could explain it. ' +
+      'The result is always worded as a "possible contributor", never as a cause: a release, an ' +
+      'event or a star burst near a spike is a correlation in time, not proof. Every searched ' +
+      'signal is listed, including the ones that found nothing.',
+  },
+  accelerationWaterfall: {
+    label: 'Acceleration waterfall',
+    formula:
+      'delta = installsGained(last 30 days) − installsGained(previous 30 days); ' +
+      'marketplace + openVsx + release + github + residual = delta',
+    description:
+      'Explains why the 30-day install gain changed. Marketplace installs and Open VSX downloads ' +
+      'are measured; the release-window and star-driven bars are attribution estimates and are ' +
+      'labelled as such. The residual is whatever the measured channels and the estimates do not ' +
+      'account for, so the bars always add up to the delta. When the residual exceeds half of the ' +
+      'delta the chart says "unexplained variance" instead of claiming a cause.',
+  },
+  dataQuality: {
+    label: 'Data quality',
+    formula:
+      'score = 100 − 25 × critical checks − 10 × warning checks; checks: freshness, gaps, ' +
+      'history length, Open VSX, GitHub, releases',
+    description:
+      'How much the collected data can support. A stale feed, collector gaps, a short history and ' +
+      'missing channels each lower the score and name their consequence — a missing GitHub channel ' +
+      'removes the community health component and the correlation analyses, not just a chart.',
+  },
+  insightFeed: {
+    label: 'Insight feed',
+    formula: 'all rules evaluated on every render, then sorted critical → high → medium → low',
+    description:
+      'Every deterministic rule that fired for this extension, most urgent first. Rules are pure ' +
+      'functions of the collected data with thresholds in one frozen config object, so the feed can ' +
+      'be reproduced exactly — no AI or network call is involved. When no rule fires, the engine ' +
+      'emits a single "nothing notable" insight instead of an empty list.',
+  },
 } as const satisfies Record<string, MeasureDoc>;
 
 /** Every measure that has a documented explanation. */

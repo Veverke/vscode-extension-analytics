@@ -56,7 +56,7 @@ P4, P5, P6 branch off P1 and may be ordered in any order after P1. P7’s collec
 | P5    | ✅ Completed   | 6–8 d    | P1            | Forecasting workspace                                   | §10 / Phase 5 |
 | P6    | ✅ Completed   | 5–7 d    | P1            | GitHub workspace                                        | §10 / Phase 6 |
 | P7    | ✅ Completed   | 11–14 d  | P0, P1        | Benchmarks collector + UI                               | §10 / Phase 7 |
-| P8    | ⬜ Not started | 7–9 d    | P2–P7         | Insights workspace                                      | §10 / Phase 8 |
+| P8    | ✅ Completed   | 7–9 d    | P2–P7         | Insights workspace                                      | §10 / Phase 8 |
 | P9    | ⬜ Not started | 5–7 d    | All           | Polish, a11y, docs, VSIX                                | §10 / Phase 9 |
 
 Status values: ⬜ Not started · 🟨 In progress · 🟦 Blocked · ✅ Done · ⏸️ Paused.
@@ -2761,7 +2761,7 @@ This phase has both a collector and a frontend stream. They can run in parallel 
 
 ### Phase 8 — Insights workspace (7–9 days)
 
-**Status:** ⬜ Not started · **Estimate:** 7–9 d · **Prerequisites:** P2–P7
+**Status:** ✅ Completed 2026-12-01 · **Estimate:** 7–9 d · **Prerequisites:** P2–P7
 
 **Tasks**
 
@@ -2814,6 +2814,113 @@ This phase has both a collector and a frontend stream. They can run in parallel 
 **Demo / exit gate**
 
 - Explain the data using only deterministic evidence.
+
+#### Phase 8 completion report (2026-12-01)
+
+**Files added**
+
+- Metrics: `src/metrics/lifecycle.ts` (five-stage classifier + evidence),
+  `src/metrics/spikeInvestigation.ts` (possible contributors + every searched signal),
+  `src/metrics/waterfall.ts` (reconciling acceleration waterfall),
+  `src/metrics/dataQuality.ts` (staleness, gaps, history, missing channels/rating).
+- Components: `src/components/charts/LifecycleTimeline.tsx`,
+  `src/components/charts/AccelerationWaterfallChart.tsx`,
+  `src/components/cards/SpikeInvestigationCard.tsx`,
+  `src/components/cards/DataQualityCard.tsx`.
+- Workspace helpers: `src/routes/workspaces/insightsKpis.ts`,
+  `src/routes/workspaces/benchmarkTarget.ts` (shared with Benchmarks).
+- Tests: `lifecycle.test.ts`, `spikeInvestigation.test.ts`, `waterfall.test.ts`,
+  `dataQuality.test.ts`, `insightsKpis.test.ts`, `benchmarkTarget.test.ts`,
+  `LifecycleTimeline.test.tsx`, `AccelerationWaterfallChart.test.tsx`,
+  `SpikeInvestigationCard.test.tsx`, `DataQualityCard.test.tsx`,
+  `InsightsWorkspace.test.tsx`, `tests/e2e/insights.spec.ts`.
+
+**Files changed**
+
+- `src/metrics/insights.ts` — GitHub, benchmark and forecast rules added to
+  `RuleBasedInsightProvider` (`events`, `goal` and `benchmark` are optional inputs, so a
+  workspace that does not load them simply skips those rules); category/priority labels and
+  filter order exported for the feed; every insight — including the data-quality ones — now
+  carries an `actionLabel`/`actionHref`; the new `search` input appends the current `?range=`
+  to every action link. All thresholds stay in the frozen `INSIGHT_THRESHOLDS` object.
+- `src/hooks/useInsights.ts` — memo dependencies now include `search`.
+- `src/components/ui/InsightList.tsx` — opt-in `filterable` category chips; filtering only
+  hides cards, it never re-orders or re-computes them.
+- `src/routes/workspaces/InsightsWorkspace.tsx` — L1 (KPI strip, lifecycle + evidence, top
+  insights, growth-quality verdict), L2 (waterfall, spike investigations, data quality),
+  L3 (full filterable feed + methodology). Every value comes from an existing pure metric;
+  the only optional fetch is the benchmark category file.
+- `src/metrics/measureDocs.ts` — five new documented measures (`lifecycleStage`,
+  `spikeInvestigation`, `accelerationWaterfall`, `dataQuality`, `insightFeed`).
+- `src/styles/global.css` — lifecycle timeline, waterfall, spike card, data-quality and
+  insight-feed styles, including focus-visible and ≤768 px rules.
+- `src/routes/workspaces/BenchmarksWorkspace.tsx` — reuses the extracted
+  `buildBenchmarkTarget` helper (behaviour unchanged).
+- Tests updated: `insights.test.ts` (rules per category, link coverage, range preservation),
+  `InsightList.test.tsx`, `WorkspacePages.test.tsx` (Insights is no longer a placeholder).
+
+**Automated verification**
+
+| Command | Result |
+| ------- | ------ |
+| `npx tsc --noEmit` | clean |
+| `npm run lint` | clean |
+| `npm run test` | 1825 passed / 5 skipped (185 files) |
+| `npm run test -- --coverage` | 97.90 % statements · 91.75 % branches · 97.25 % functions · 98.86 % lines (thresholds met) |
+| `npm run test:e2e` | 101 passed (includes the new `tests/e2e/insights.spec.ts`, 7 tests) |
+
+Per-module coverage of the new code: `dataQuality.ts` 100 %, `lifecycle.ts` 98.85 % lines /
+90.9 % branches, `insights.ts` 100 % lines, `waterfall.ts` 100 % lines / 96 % branches,
+`spikeInvestigation.ts` 97.33 % lines / 91.54 % branches, `LifecycleTimeline.tsx` 100 %,
+`InsightsWorkspace.tsx` 100 % lines, `insightsKpis.ts` 100 %.
+
+**Manual checklist evidence**
+
+- Lifecycle stage has evidence bullets: `LifecycleTimeline` renders `Lifecycle evidence`;
+  `lifecycle.test.ts` asserts the measured bullets (history, slope, velocity, variation, P70)
+  and that the list never repeats a line; E2E asserts the list and "Current stage" render.
+- Spike cards say "possible contributor", never "caused by": `spikeInvestigation.test.ts`
+  asserts the verdict copy for 2, 1 and 0 causes; E2E asserts the tag, the verdict and that
+  the card body never matches `/caused by/i`.
+- Waterfall contributors + residual reconcile to the delta: `waterfall.test.ts` asserts
+  `reconciles` and `contributors + residual = delta` on synthetic shapes; E2E asserts
+  "Contributors + residual reconcile to the change." on the real series.
+- Unexplained variance is shown when the residual dominates: unit tests cover the
+  `residualShareThreshold` boundary; E2E asserts the "Unexplained variance:" note and the
+  "Unexplained share: N%." line on the real series, where the residual dominates.
+- Every insight links to an actionable workspace: `insights.test.ts` iterates the whole feed
+  for a scenario that also fires the data-quality rules; `InsightsWorkspace.test.tsx` asserts
+  a link on every card in both the classifiable and the not-enough-history cases; E2E clicks
+  one and asserts the destination keeps `?range=30d`.
+- Data-quality card shows missing/stale signals: `dataQuality.test.ts` (staleness, gaps,
+  history, missing channels, missing rating, empty series) and `DataQualityCard.test.tsx`
+  (statuses, consequences, links only for non-OK rows); E2E asserts a critical cadence row.
+- No AI/network call is made: the new modules import no `fetch`/HTTP client; the methodology
+  section states it and the E2E test asserts that statement is visible.
+
+**Dev-rules notes**
+
+- Pure metrics only: lifecycle, spike investigation, waterfall and data quality take
+  `DataPoint[]` (plus optional releases/events/clock) and return typed view models; every
+  threshold lives in one frozen config object per module (`LIFECYCLE_THRESHOLDS`,
+  `SPIKE_INVESTIGATION_THRESHOLDS`, `WATERFALL_THRESHOLDS`, `DATA_QUALITY_THRESHOLDS`,
+  `INSIGHT_THRESHOLDS`).
+- No duplicated logic: the classifier, the waterfall and the insight rules reuse
+  `installSeries` / `changePerDay` / `changeBetween` / `percentile`; spike investigations use
+  Growth's own `detectInstallSpikes`, so the two workspaces cannot disagree about which days
+  were unusual; the benchmark target builder is shared with the Benchmarks workspace.
+- Determinism: identical inputs produce identical output (`toEqual` tests per module), the
+  clock is injectable, and no rule reads wall-clock time or a hardcoded extension list.
+- Honest degenerate states: `unknown` lifecycle with "signals disagree", "not enough history"
+  for the waterfall and the spike investigation, "none found" for every searched spike signal,
+  and explicit missing-channel/missing-rating rows — none is hidden or replaced by a zero.
+- Accepted technical debt (with follow-up): the frozen P0 waterfall formula defines
+  `marketplace = currentMarketplaceDelta − previousMarketplaceDelta`, which equals the delta,
+  so the residual is the negative sum of the Open VSX, release and star-driven bars. The
+  waterfall therefore reconciles by construction but reports "unexplained variance" whenever
+  the other channels moved more than Marketplace did (visible on the real series). Changing
+  that decomposition is a P0 formula change, so it is deferred to Phase 9 with a written
+  follow-up instead of being altered silently here.
 
 ### Phase 9 — Polish, performance, accessibility, docs (5–7 days)
 

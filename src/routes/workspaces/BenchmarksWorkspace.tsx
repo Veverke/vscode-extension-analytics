@@ -22,6 +22,7 @@ import {
 import { resolvePrimaryCategory } from '../../utils/category'
 import type { BenchmarkPeer } from '../../types/schema'
 import { buildBenchmarkKpis } from './benchmarkKpis'
+import { buildBenchmarkTarget } from './benchmarkTarget'
 
 /**
  * Benchmarks workspace — "How do I compare to others?" (P7-14/P7-15).
@@ -42,17 +43,8 @@ export default function BenchmarksWorkspace() {
   const { entry, snapshots, loading, error, missing } = useBenchmarks(category)
 
   const targetFallback = useMemo<BenchmarkPeer>(
-    () => ({
-      id: extension.id,
-      displayName: extension.displayName,
-      installs: currentInstalls,
-      averageRating: latest.marketplace.averageRating ?? null,
-      ratingCount: latest.marketplace.ratingCount ?? 0,
-      githubStars: latest.github?.stars ?? null,
-      ...(extension.githubRepo ? { githubRepo: extension.githubRepo } : {}),
-      ...(extension.categories ? { categories: extension.categories } : {}),
-    }),
-    [extension, latest, currentInstalls]
+    () => buildBenchmarkTarget(extension, latest),
+    [extension, latest]
   )
 
   const percentiles = useMemo(

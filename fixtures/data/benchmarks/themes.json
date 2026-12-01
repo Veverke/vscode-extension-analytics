@@ -1,0 +1,29 @@
+[
+  {
+    "capturedAt": "2026-11-30T06:00:00.000Z",
+    "category": "Themes",
+    "population": 120,
+    "peers": [
+      {
+        "id": "theme.one",
+        "displayName": "Theme One",
+        "installs": 12000,
+        "averageRating": 4.2,
+        "ratingCount": 40,
+        "githubStars": 90,
+        "githubRepo": "theme/one",
+        "categories": ["Themes"]
+      },
+      {
+        "id": "theme.two",
+        "displayName": "Theme Two",
+        "installs": 4000,
+        "averageRating": 4.7,
+        "ratingCount": 12,
+        "githubStars": 30,
+        "githubRepo": "theme/two",
+        "categories": ["Themes"]
+      }
+    ]
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-11-30T06:10:00.000Z",
+  "categories": [
+    {
+      "category": "AI",
+      "slug": "ai",
+      "file": "ai.json",
+      "population": 5942,
+      "peerCount": 6,
+      "firstCapturedAt": "2026-11-02T06:00:00.000Z",
+      "lastCapturedAt": "2026-11-30T06:00:00.000Z",
+      "snapshotCount": 2
+    },
+    {
+      "category": "Themes",
+      "slug": "themes",
+      "file": "themes.json",
+      "population": 120,
+      "peerCount": 2,
+      "firstCapturedAt": "2026-11-30T06:00:00.000Z",
+      "lastCapturedAt": "2026-11-30T06:00:00.000Z",
+      "snapshotCount": 1,
+      "lowCoverage": true
+    }
+  ]
+}

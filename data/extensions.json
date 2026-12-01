@@ -6,7 +6,9 @@
     "displayName": "Chat Wizard",
     "githubRepo": "Veverke/chatwizard",
     "requestedBy": "Veverke",
-    "trackedSince": "2026-05-20T12:00:00Z"
+    "trackedSince": "2026-05-20T12:00:00Z",
+    "categories": ["AI", "Chat"],
+    "primaryCategory": "AI"
   },
   {
     "id": "Veverke.copilot-reviewer-assistant",
@@ -15,7 +17,9 @@
     "displayName": "Copilot Reviewer Assistant",
     "githubRepo": "Veverke/CopilotReviewerAssistant",
     "requestedBy": "Veverke",
-    "trackedSince": "2026-05-28T11:05:11.925Z"
+    "trackedSince": "2026-05-28T11:05:11.925Z",
+    "categories": ["SCM Providers", "AI"],
+    "primaryCategory": "SCM Providers"
   },
   {
     "id": "Veverke.vscode-extension-analytics",
@@ -24,6 +28,8 @@
     "displayName": "VS Code Extension Analytics",
     "githubRepo": "Veverke/vscode-extension-analytics",
     "requestedBy": "Veverke",
-    "trackedSince": "2026-08-05T00:29:39.253Z"
+    "trackedSince": "2026-08-05T00:29:39.253Z",
+    "categories": ["Data Science", "Visualization"],
+    "primaryCategory": "Data Science"
   }
 ]

@@ -1,0 +1,19 @@
+[
+  {
+    "capturedAt": "2026-11-30T06:00:00.000Z",
+    "category": "SCM Providers",
+    "peers": [
+      {
+        "id": "Veverke.copilot-reviewer-assistant",
+        "displayName": "Copilot Reviewer Assistant",
+        "installs": 10,
+        "averageRating": null,
+        "ratingCount": 0,
+        "githubStars": 0,
+        "githubRepo": "Veverke/CopilotReviewerAssistant",
+        "categories": ["SCM Providers", "AI"],
+        "lastUpdated": "2026-11-30T12:07:41.548Z"
+      }
+    ]
+  }
+]

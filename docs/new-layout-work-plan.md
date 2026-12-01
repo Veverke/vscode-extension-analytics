@@ -4,7 +4,7 @@
 >
 > **Goal:** evolve the app from a single-page metrics dashboard into a workspace-oriented VS Code Extension Intelligence platform.
 >
-> **Status:** P0–P6 ✅ Completed 2026-12-01 — P7 ready to start  
+> **Status:** P0–P7 ✅ Completed 2026-12-01 — P8 ready to start  
 > **Target branch:** `new-layout-ver-2.0.0`  
 > **Last updated:** 2026-12-01
 
@@ -55,7 +55,7 @@ P4, P5, P6 branch off P1 and may be ordered in any order after P1. P7’s collec
 | P4    | ✅ Completed   | 5–6 d    | P1            | Releases workspace                                      | §10 / Phase 4 |
 | P5    | ✅ Completed   | 6–8 d    | P1            | Forecasting workspace                                   | §10 / Phase 5 |
 | P6    | ✅ Completed   | 5–7 d    | P1            | GitHub workspace                                        | §10 / Phase 6 |
-| P7    | ⬜ Not started | 11–14 d  | P0, P1        | Benchmarks collector + UI                               | §10 / Phase 7 |
+| P7    | ✅ Completed   | 11–14 d  | P0, P1        | Benchmarks collector + UI                               | §10 / Phase 7 |
 | P8    | ⬜ Not started | 7–9 d    | P2–P7         | Insights workspace                                      | §10 / Phase 8 |
 | P9    | ⬜ Not started | 5–7 d    | All           | Polish, a11y, docs, VSIX                                | §10 / Phase 9 |
 
@@ -2692,7 +2692,7 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 ### Phase 7 — Benchmarks (11–14 days)
 
-**Status:** ⬜ Not started · **Estimate:** 11–14 d · **Prerequisites:** P0, P1
+**Status:** ✅ Completed 2026-12-01 · **Estimate:** 11–14 d · **Prerequisites:** P0, P1
 
 This phase has both a collector and a frontend stream. They can run in parallel after Phase 0.
 

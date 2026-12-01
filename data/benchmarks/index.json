@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-11-30T06:00:00.000Z",
+  "categories": [
+    {
+      "category": "AI",
+      "slug": "ai",
+      "file": "ai.json",
+      "population": 5942,
+      "peerCount": 6,
+      "firstCapturedAt": "2026-11-30T06:00:00.000Z",
+      "lastCapturedAt": "2026-11-30T06:00:00.000Z",
+      "snapshotCount": 1
+    },
+    {
+      "category": "Data Science",
+      "slug": "data-science",
+      "file": "data-science.json",
+      "peerCount": 1,
+      "firstCapturedAt": "2026-11-30T06:00:00.000Z",
+      "lastCapturedAt": "2026-11-30T06:00:00.000Z",
+      "snapshotCount": 1,
+      "lowCoverage": true
+    },
+    {
+      "category": "SCM Providers",
+      "slug": "scm-providers",
+      "file": "scm-providers.json",
+      "peerCount": 1,
+      "firstCapturedAt": "2026-11-30T06:00:00.000Z",
+      "lastCapturedAt": "2026-11-30T06:00:00.000Z",
+      "snapshotCount": 1,
+      "lowCoverage": true
+    }
+  ]
+}

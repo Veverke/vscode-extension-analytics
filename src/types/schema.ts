@@ -55,6 +55,18 @@ export interface ExtensionEntry {
   trackedSince: string;
   /** GitHub username of the person who requested tracking (optional for legacy entries). */
   requestedBy?: string;
+  /**
+   * Marketplace categories/tags, populated by the collector when available.
+   * Optional and additive: legacy entries keep working without it.
+   */
+  categories?: string[];
+  /**
+   * Primary category used for benchmark grouping. Optional registry override:
+   * when set it wins over `categories[0]` (see `resolvePrimaryCategory`).
+   */
+  primaryCategory?: string;
+  /** Marketplace publisher display name, if fetched. */
+  publisher?: string;
 }
 
 export type ExtensionRegistry = ExtensionEntry[];
@@ -96,4 +108,61 @@ export interface CompetitorEntry {
   displayName: string; // fetched from API
   data: DataPoint[];   // single data point with current stats
   releases: ReleaseEntry[];
+}
+
+/**
+ * One extension inside a benchmark snapshot.
+ *
+ * `averageRating` and `githubStars` are nullable because "not rated" and "no
+ * repository" are different facts from zero, and the workspace must say
+ * "collecting history" instead of drawing a zero (P0 §2.5, §5.8).
+ */
+export interface BenchmarkPeer {
+  id: string;
+  displayName: string;
+  installs: number;
+  averageRating: number | null;
+  ratingCount: number;
+  githubStars: number | null;
+  githubRepo?: string;
+  /** Categories reported by the Marketplace at capture time. */
+  categories?: string[];
+  /** Newest Marketplace publish timestamp observed at capture time. */
+  lastUpdated?: string;
+}
+
+/**
+ * One weekly category snapshot. Files under `data/benchmarks/<slug>.json` are
+ * arrays of these, append-only and pruned to 52 weeks (P0 §2.3, §7.2).
+ */
+export interface BenchmarkSnapshot {
+  /** ISO 8601 capture timestamp (UTC). */
+  capturedAt: string;
+  category?: string;
+  /** Category population (`ResultCount/TotalCount`), when reported. */
+  population?: number;
+  peers: BenchmarkPeer[];
+}
+
+/** One category row of `data/benchmarks/index.json`. */
+export interface BenchmarkIndexEntry {
+  category: string;
+  slug: string;
+  /** File name relative to `data/benchmarks/`, e.g. `ai.json`. */
+  file: string;
+  /** Category population at the latest capture, when reported. */
+  population?: number;
+  /** Peers stored in the latest snapshot (top 25 + tracked targets). */
+  peerCount: number;
+  firstCapturedAt: string;
+  lastCapturedAt: string;
+  snapshotCount: number;
+  /** True when fewer than three peers were found (P0 §7.3). */
+  lowCoverage?: boolean;
+}
+
+/** `data/benchmarks/index.json`. */
+export interface BenchmarkIndex {
+  generatedAt: string;
+  categories: BenchmarkIndexEntry[];
 }

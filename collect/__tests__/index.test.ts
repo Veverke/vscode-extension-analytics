@@ -6,6 +6,7 @@ import os from 'os';
 
 vi.mock('../storage.js', () => ({
   readExtensionRegistry: vi.fn(),
+  writeExtensionRegistry: vi.fn(),
   appendDataPoint: vi.fn(),
   ensureDataDir: vi.fn(),
   readReleases: vi.fn().mockReturnValue([]),
@@ -20,6 +21,12 @@ vi.mock('../storage.js', () => ({
 vi.mock('../marketplace.js', () => ({
   fetchMarketplaceStats: vi.fn(),
   fetchReleaseHistory: vi.fn().mockResolvedValue([]),
+  fetchMarketplaceExtensionInfo: vi.fn().mockResolvedValue({
+    id: null,
+    displayName: null,
+    publisher: null,
+    categories: [],
+  }),
 }));
 
 vi.mock('../openvsx.js', () => ({

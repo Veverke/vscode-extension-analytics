@@ -56,6 +56,24 @@ export function extensionMonthlyPath(extensionId: string): string {
   return `./data/${parts[0]}/${parts.slice(1).join('.')}/monthly.json`;
 }
 
+/** Path of the benchmark index (`data/benchmarks/index.json`). */
+export function benchmarkIndexPath(): string {
+  return './data/benchmarks/index.json';
+}
+
+/**
+ * Path of one benchmark category file.
+ * Only a plain `*.json` file name is accepted so an index entry can never make
+ * the webview read outside `data/benchmarks/`.
+ */
+export function benchmarkCategoryPath(file: string): string {
+  const name = file.trim();
+  if (!/^[a-z0-9][a-z0-9-]*\.json$/i.test(name) || name.toLowerCase() === 'index.json') {
+    throw new Error(`Invalid benchmark category file: ${file}`);
+  }
+  return `./data/benchmarks/${name}`;
+}
+
 /** Detects whether the code is running inside a VS Code webview. */
 function isWebviewContext(): boolean {
   return typeof window !== 'undefined' && window.vscode !== undefined;

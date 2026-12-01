@@ -67,6 +67,17 @@ vi.mock('../../src/components/cards/ReleaseDrilldown', () => ({
 vi.mock('../../src/components/cards/CompetitorList', () => ({
   default: () => <div>CompetitorList</div>,
 }));
+vi.mock('../../src/hooks/useBenchmarks', () => ({
+  useBenchmarks: () => ({
+    index: null,
+    entry: null,
+    category: 'AI',
+    snapshots: [],
+    loading: false,
+    error: null,
+    missing: true,
+  }),
+}));
 vi.mock('../../src/utils/download', () => ({
   exportMonthlyCsv: vi.fn(),
   exportMonthlyJson: vi.fn(),

@@ -1,0 +1,19 @@
+[
+  {
+    "capturedAt": "2026-11-30T06:00:00.000Z",
+    "category": "Data Science",
+    "peers": [
+      {
+        "id": "Veverke.vscode-extension-analytics",
+        "displayName": "VS Code Extension Analytics",
+        "installs": 14,
+        "averageRating": null,
+        "ratingCount": 0,
+        "githubStars": 0,
+        "githubRepo": "Veverke/vscode-extension-analytics",
+        "categories": ["Data Science", "Visualization"],
+        "lastUpdated": "2026-11-30T12:07:43.279Z"
+      }
+    ]
+  }
+]

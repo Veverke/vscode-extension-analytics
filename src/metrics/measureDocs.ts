@@ -566,6 +566,70 @@ export const MEASURE_DOCS = {
   // ---------------------------------------------------------------------------
   // Benchmarks / comparisons
   // ---------------------------------------------------------------------------
+  benchmarkCategory: {
+    label: 'Benchmark category',
+    formula:
+      'category = primaryCategory (registry override) → Marketplace categories[0] → Uncategorized',
+    description:
+      'The category whose peers this extension is compared with. The registry override wins when set, so a misclassified extension can be corrected without touching code; every tracked extension joins its category on the next weekly collection.',
+  },
+  benchmarkInstallsPercentile: {
+    label: 'Install percentile',
+    formula:
+      'percentile = (peers below + 0.5 × peers equal) / peers × 100, target included',
+    description:
+      'Where your install count sits inside the category peer set, from 0 to 100. The target extension is part of the set, so the percentile is a rank among these peers — not a claim about the whole Marketplace. The sample size is always shown next to it.',
+  },
+  benchmarkGrowthPercentile: {
+    label: 'Growth percentile',
+    formula:
+      'growth = (installs now − installs at the window start) / installs at the window start; window ≤ 28 days',
+    description:
+      'Where your install growth sits inside the peer set. Growth needs two snapshots at least seven days apart; the window is the shorter of 28 days and the collected history. Peers without a baseline sample are excluded instead of being treated as 0 %.',
+  },
+  benchmarkRatingPercentile: {
+    label: 'Rating percentile',
+    formula: 'percentile of averageRating among peers with at least one rating',
+    description:
+      'Where your Marketplace star average sits inside the category. Unrated extensions are excluded from the peer values, and your own percentile is unavailable while the extension has no ratings — an absent rating is not a zero.',
+  },
+  benchmarkGithubPercentile: {
+    label: 'GitHub stars percentile',
+    formula: 'percentile of githubStars among peers that expose a GitHub repository',
+    description:
+      'Where your repository star count sits inside the category. Only peers whose Marketplace metadata links a GitHub repository are counted, and a failed lookup stores no stars rather than zero.',
+  },
+  benchmarkSampleSize: {
+    label: 'Benchmark sample',
+    formula: 'n = peers with a comparable value; category population from ResultCount/TotalCount',
+    description:
+      'How many peers back the percentiles, and how large the category is overall. Only the top 25 peers are stored, so a percentile describes the stored peer set, not every extension in the category. A single peer renders as n = 1 with a limited-peer note.',
+  },
+  benchmarkPositioning: {
+    label: 'Positioning matrix',
+    formula:
+      'x = log10(max(1, installs)); y = growth % clamped to [−50, +200]; bubble = √ratingCount scaled 8–28 px',
+    description:
+      'A scatter of the category with your extension highlighted. Quadrants split at the category medians: Emerging (low installs, high growth), Rising Stars (high installs, high growth), Market Leaders (high installs, stable growth) and Declining (low installs, low growth). Points outside the growth range are marked off-scale rather than drawn as if they fit.',
+  },
+  benchmarkLeaderboard: {
+    label: 'Growth leaderboard',
+    formula: 'rank = position by installs within each weekly snapshot (1 = most installs)',
+    description:
+      'How the peer ranking changes across snapshots. The top 10 peers and your extension are drawn; the remainder is grouped as Other. Ranks are suppressed until two snapshots at least seven days apart exist, and a move of three or more places is highlighted.',
+  },
+  benchmarkPeerGrowth: {
+    label: 'Peer growth',
+    formula: 'growth = (latest installs − window-start installs) / window-start installs',
+    description:
+      'Install growth for one peer over the same common window used by the percentiles. A peer without an earlier snapshot shows "collecting" — the table never fills the cell with a fabricated rate.',
+  },
+  benchmarkQuality: {
+    label: 'Benchmark data quality',
+    formula: 'snapshot count · snapshot span · stored peers · category population',
+    description:
+      'How much history backs the benchmark numbers. One snapshot supports installs and ratings but not growth or ranking; 28 days of weekly snapshots fill the growth window. Low coverage (fewer than three peers) is called out instead of hidden.',
+  },
   competitorComparison: {
     label: 'Competitor comparison',
     formula: 'diff = competitor value − your value (percent relative to your value)',

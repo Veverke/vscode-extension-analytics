@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fetchMarketplaceStats, fetchReleaseHistory, extractUniqueVersions } from '../marketplace.js';
+import { fetchMarketplaceStats, fetchReleaseHistory, extractUniqueVersions, fetchMarketplaceExtensionInfo, MarketplaceRequestError } from '../marketplace.js';
 import { mergeReleases } from '../index.js';
 import marketplaceFixture from '../../fixtures/data/marketplace-response.json';
 
@@ -266,5 +266,115 @@ describe('mergeReleases', () => {
     expect(result[0].downloadsAtRelease).toBeNull();
     expect(result[1].installsAtRelease).toBe(200);
     expect(result[1].downloadsAtRelease).toBeNull();
+  });
+
+  describe('fetchMarketplaceExtensionInfo (P7-01)', () => {
+    function respondWith(body: unknown): void {
+      global.fetch = vi.fn().mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve(body),
+        text: () => Promise.resolve(''),
+      } as unknown as typeof fetch);
+    }
+
+    it('reads the categories and identity of one extension with flags 918', async () => {
+      respondWith({
+        results: [
+          {
+            extensions: [
+              {
+                publisher: { publisherName: ' Veverke ' },
+                extensionName: 'chatwizard',
+                displayName: ' Chat Wizard ',
+                categories: ['AI', ' ', 'Chat'],
+              },
+            ],
+          },
+        ],
+      });
+
+      const info = await fetchMarketplaceExtensionInfo('Veverke.chatwizard');
+
+      expect(info).toEqual({
+        id: 'Veverke.chatwizard',
+        displayName: 'Chat Wizard',
+        publisher: 'Veverke',
+        categories: ['AI', 'Chat'],
+      });
+
+      const request = (global.fetch as unknown as { mock: { calls: Array<[string, { body: string }]> } }).mock.calls[0];
+      expect(JSON.parse(request[1].body)).toMatchObject({ flags: 918 });
+    });
+
+    it('returns nulls for a row without a publisher, name or display name', async () => {
+      respondWith({
+        results: [
+          {
+            extensions: [
+              {
+                publisher: { publisherName: '   ' },
+                extensionName: '   ',
+                displayName: '   ',
+                categories: null,
+              },
+            ],
+          },
+        ],
+      });
+
+      await expect(fetchMarketplaceExtensionInfo('missing.ext')).resolves.toEqual({
+        id: null,
+        displayName: null,
+        publisher: null,
+        categories: [],
+      });
+    });
+
+    it('treats a response without results as an extension without categories', async () => {
+      respondWith({ results: [] });
+
+      await expect(fetchMarketplaceExtensionInfo('missing.ext')).resolves.toEqual({
+        id: null,
+        displayName: null,
+        publisher: null,
+        categories: [],
+      });
+    });
+
+    it('throws a typed error with the HTTP status and the response body', async () => {
+      global.fetch = vi.fn().mockResolvedValueOnce({
+        ok: false,
+        status: 400,
+        statusText: 'Bad Request',
+        json: () => Promise.resolve({}),
+        text: () => Promise.resolve('unknown category'),
+      } as unknown as typeof fetch);
+
+      const error = await fetchMarketplaceExtensionInfo('bad.ext').catch(
+        (reason: unknown) => reason
+      );
+
+      expect(error).toBeInstanceOf(MarketplaceRequestError);
+      expect((error as MarketplaceRequestError).status).toBe(400);
+      expect((error as Error).message).toContain('unknown category');
+    });
+
+    it('keeps a typed error when the error body is empty or unreadable', async () => {
+      global.fetch = vi.fn().mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+        statusText: 'Server Error',
+        json: () => Promise.resolve({}),
+        text: () => Promise.reject(new Error('stream closed')),
+      } as unknown as typeof fetch);
+
+      const error = await fetchMarketplaceExtensionInfo('bad.ext').catch(
+        (reason: unknown) => reason
+      );
+
+      expect(error).toBeInstanceOf(MarketplaceRequestError);
+      expect((error as MarketplaceRequestError).status).toBe(500);
+      expect((error as Error).message).not.toContain(' - ');
+    });
   });
 });

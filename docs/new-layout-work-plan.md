@@ -4,9 +4,9 @@
 >
 > **Goal:** evolve the app from a single-page metrics dashboard into a workspace-oriented VS Code Extension Intelligence platform.
 >
-> **Status:** P0–P4 ✅ Completed 2026-11-30 — P5 ready to start  
+> **Status:** P0–P5 ✅ Completed 2026-12-01 — P6 ready to start  
 > **Target branch:** `new-layout-ver-2.0.0`  
-> **Last updated:** 2026-11-30
+> **Last updated:** 2026-12-01
 
 ---
 
@@ -53,7 +53,7 @@ P4, P5, P6 branch off P1 and may be ordered in any order after P1. P7’s collec
 | P2    | ✅ Completed   | 7–9 d    | P1            | Overview + health score + insight foundation            | §10 / Phase 2 |
 | P3    | ✅ Completed   | 7–9 d    | P1, P2        | Growth workspace                                        | §10 / Phase 3 |
 | P4    | ✅ Completed   | 5–6 d    | P1            | Releases workspace                                      | §10 / Phase 4 |
-| P5    | ⬜ Not started | 6–8 d    | P1            | Forecasting workspace                                   | §10 / Phase 5 |
+| P5    | ✅ Completed   | 6–8 d    | P1            | Forecasting workspace                                   | §10 / Phase 5 |
 | P6    | ⬜ Not started | 5–7 d    | P1            | GitHub workspace                                        | §10 / Phase 6 |
 | P7    | ⬜ Not started | 11–14 d  | P0, P1        | Benchmarks collector + UI                               | §10 / Phase 7 |
 | P8    | ⬜ Not started | 7–9 d    | P2–P7         | Insights workspace                                      | §10 / Phase 8 |
@@ -2483,7 +2483,7 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 ### Phase 5 — Forecasting workspace (6–8 days)
 
-**Status:** ⬜ Not started · **Estimate:** 6–8 d · **Prerequisites:** P1
+**Status:** ✅ Completed 2026-12-01 · **Estimate:** 6–8 d · **Prerequisites:** P1
 
 **Tasks**
 
@@ -2535,6 +2535,87 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 **Demo / exit gate**
 
 - Answer “where am I headed?” with a model, R², and confidence band.
+
+#### Phase 5 completion report (2026-12-01)
+
+**Files added**
+
+- Metrics: `src/metrics/forecastCone.ts` (cone + bands + model comparison),
+  `src/metrics/goalProjection.ts`, `src/metrics/backtest.ts`.
+- Hook: `src/hooks/useGoals.ts` (versioned `localStorage` goals, tolerant parsing).
+- Components: `src/components/charts/ForecastConeChart.tsx`,
+  `src/components/charts/GoalProjectionChart.tsx`,
+  `src/components/cards/GoalEditor.tsx`,
+  `src/components/cards/ModelComparisonTable.tsx`.
+- KPI builder: `src/routes/workspaces/forecastKpis.ts`.
+- Tests: `forecastCone.test.ts`, `goalProjection.test.ts`, `backtest.test.ts`,
+  `useGoals.test.ts`, `forecastKpis.test.ts`, `ForecastConeChart.test.tsx`,
+  `GoalProjectionChart.test.tsx`, `GoalEditor.test.tsx`, `ModelComparisonTable.test.tsx`,
+  `ForecastingWorkspace.test.tsx`, `tests/e2e/forecasts.spec.ts`.
+
+**Files changed**
+
+- `src/metrics/projections.ts` — extracted `fitSamples` / `fitModel` / `sampleIntervalMs` so the
+  cone reuses the exact same regression fit as the projection lines. `computeProjection` behaviour
+  is unchanged (same points, same `r2`, same `equation`).
+- `src/routes/workspaces/ForecastingWorkspace.tsx` — full L1/L2/L3 workspace replacing the P1
+  placeholder.
+- `src/routes/workspaces/GrowthWorkspace.tsx` — projection lines, the horizon control, and
+  `ProjectionSummary` moved to Forecasting (P0 §14.7); Growth now reports history only.
+- `src/metrics/measureDocs.ts` — eight new documented measures (`forecastExpected`, `forecastCone`,
+  `forecastConfidence`, `forecastResidualError`, `forecastModel`, `forecastBacktest`, `goalTarget`,
+  `goalEta`).
+- `src/styles/global.css` — cone controls/warning/table, goal editor + chart, model comparison,
+  backtest, methodology, ≤768 px and focus-visible rules.
+- `tests/unit/WorkspacePages.test.tsx` — Growth no longer owns the horizon control; the Forecasting
+  placeholder assertion is gone (the workspace is covered by `ForecastingWorkspace.test.tsx`).
+- `tests/unit/finalBranchPush.test.ts` — pinned "now" with fake timers in one pre-existing,
+  wall-clock-dependent assertion (unrelated to P5; it failed for any run before 12:00 UTC).
+
+**Automated verification**
+
+| Command | Result |
+| ------- | ------ |
+| `npx tsc --noEmit` | clean |
+| `npm run lint` | clean |
+| `npm run test` | 1405 passed / 5 skipped (147 files) |
+| `npm run test -- --coverage` | 97.84 % statements · 91.39 % branches · 97.18 % functions · 98.85 % lines (thresholds met) |
+| `npm run build` | success |
+| `npm run test:e2e` | 86 passed (includes new `tests/e2e/forecasts.spec.ts`) |
+
+**Manual checklist evidence**
+
+- Cone bands never negative and always bracket the expected line: `forecastCone.test.ts`
+  (declining series clamps at 0; `lower ≤ expected ≤ upper` for every point) and E2E render.
+- 50/80/95 % toggles work: `ForecastConeChart` toggle test (controlled `onLevelChange`, `aria-pressed`)
+  plus E2E assertions on the hint copy for 95 % and 50 %.
+- Low-confidence warning appears: unit tests for `n < 14` and `r² < 0.3` plus the chart's
+  `role="status"` warning and the methodology note.
+- Goal persists across reload: `useGoals` tests (write/read/clear/corrupt/throwing storage) and E2E
+  reload test.
+- Unreachable goal shows a clear state: unit tests (`reachable: false`, no dates) and E2E
+  "Not reachable within 24 months" + KPI card.
+- Backtest error displayed only with enough history: `backtest.test.ts` (`null` below the minimum)
+  and the workspace's explicit "Not enough history to backtest" state.
+- Model comparison explains the selection: `ModelComparisonTable` tests (single selected row, reason
+  rendered) and `compareForecastModels` tests for all three reason branches.
+
+**Dev-rules notes**
+
+- Pure metrics only: cone, goal, and backtest take `DataPoint[]` and return typed view models; every
+  threshold lives in `FORECAST_THRESHOLDS` / `MODEL_SELECTION` / `GOAL_LIMITS` / `BACKTEST`.
+- No duplicated maths: the cone and the projection lines share `fitSamples`; the goal predictor reads
+  the cone it returns (so the ETA and the chart cannot disagree); the chart, table, and KPIs all read
+  one `ForecastCone`/`ForecastComparison` value.
+- Components stay presentational: the level and horizon are controlled props, goals come from
+  `useGoals`, and the workspace owns every memoized computation.
+- No new dependencies; no hardcoded extension data; `localStorage` is treated as untrusted input
+  (versioned, validated, never throws).
+- Accepted technical debt (with follow-up): the forecast-driven insight rule ("goal unreachable within
+  24 months", P0 §5.10) is *not* wired into `RuleBasedInsightProvider` yet, because the provider has
+  no access to stored goals; it belongs with the P8 insight feed. The growth cap
+  (`FORECAST_THRESHOLDS.maxGrowthMultiple = 10`) is a documented sanity bound, not part of the P0
+  formula, and is surfaced as a warning in the UI.
 
 ### Phase 6 — GitHub workspace (5–7 days)
 

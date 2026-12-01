@@ -212,6 +212,77 @@ export const MEASURE_DOCS = {
   },
 
   // ---------------------------------------------------------------------------
+  // Forecasts (Phase 5)
+  // ---------------------------------------------------------------------------
+  forecastExpected: {
+    label: 'Expected installs',
+    formula: 'expected(t) = model.predict(last_sample_index + t / days_per_sample), clamped at 0',
+    description:
+      'Where the fitted model puts the install count at the end of the selected horizon. The ' +
+      'prediction is a continuation of the collected trend, not a promise: read it together with ' +
+      'the confidence band and the backtest error.',
+  },
+  forecastCone: {
+    label: 'Forecast band',
+    formula:
+      'predictionSE(x) = se × √(1 + 1/n + (x − x̄)²/Sxx), band = expected ± z × predictionSE',
+    description:
+      'The shaded range a forecast could plausibly land in. It widens the further it reaches ' +
+      'from the collected history and with the chosen confidence level (50 %, 80 %, or 95 %), ' +
+      'and it never crosses zero. A wide band means the trend alone does not pin the future down.',
+  },
+  forecastConfidence: {
+    label: 'Forecast confidence',
+    formula: 'low when n < 14 or R² < 0.3, otherwise high',
+    description:
+      'Whether the forecast is trustworthy enough to act on. Fewer than 14 samples or an R² ' +
+      'below 0.3 widens the band by 25 % and labels the forecast low confidence, because a short ' +
+      'or noisy history cannot support a long extrapolation.',
+  },
+  forecastResidualError: {
+    label: 'Residual standard error',
+    formula: 'se = √(Σ(y − ŷ)² / (n − 2))',
+    description:
+      'The average distance between the collected samples and the fitted line, in installs. It ' +
+      'sets the width of the confidence band, so a large value is the model telling you the ' +
+      'history does not sit on the trend.',
+  },
+  forecastModel: {
+    label: 'Forecast model',
+    formula:
+      'highest R² wins; linear wins when the R² gap to the best model is under 0.02',
+    description:
+      'Which curve the forecast is drawn from. Linear, exponential, and polynomial are all fitted ' +
+      'to the same samples; linear is preferred on a near-tie because it is the most stable curve ' +
+      'to extrapolate. The comparison table shows every model and why one was selected.',
+  },
+  forecastBacktest: {
+    label: 'Backtest error',
+    formula:
+      'MAE = mean|actual − predicted| · MAPE = mean(|actual − predicted| / actual) on the last 30 days',
+    description:
+      'How wrong this model was on data it never saw: it is fitted on everything up to 30 days ' +
+      'before the latest sample and then predicts those 30 days. Displayed only when there is ' +
+      'enough history to make the comparison meaningful.',
+  },
+  goalTarget: {
+    label: 'Install goal',
+    formula: 'goal = { metric, target } stored per extension in the browser',
+    description:
+      'The install or download total you want to reach. Goals are saved locally for this ' +
+      'extension only and are never uploaded — clearing browser data removes them.',
+  },
+  goalEta: {
+    label: 'Estimated goal date',
+    formula:
+      'first day t ∈ [1, 730] where expected(t) ≥ target; best/worst use the upper/lower band',
+    description:
+      'When the forecast expects the target to be crossed, plus the optimistic and pessimistic ' +
+      'dates from the confidence band. If the target is not reached within 24 months the goal is ' +
+      'reported as not reachable instead of showing a date the data does not support.',
+  },
+
+  // ---------------------------------------------------------------------------
   // Milestones
   // ---------------------------------------------------------------------------
   milestoneProgress: {

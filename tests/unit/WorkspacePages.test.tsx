@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import {
@@ -77,7 +77,6 @@ import GrowthWorkspace from '../../src/routes/workspaces/GrowthWorkspace';
 import ReleasesWorkspace from '../../src/routes/workspaces/ReleasesWorkspace';
 import GithubWorkspace from '../../src/routes/workspaces/GithubWorkspace';
 import BenchmarksWorkspace from '../../src/routes/workspaces/BenchmarksWorkspace';
-import ForecastingWorkspace from '../../src/routes/workspaces/ForecastingWorkspace';
 import InsightsWorkspace from '../../src/routes/workspaces/InsightsWorkspace';
 
 const extension: ExtensionEntry = {
@@ -123,24 +122,6 @@ function renderPage(page: ReactNode) {
     <MemoryRouter>
       <ExtensionWorkspaceContext.Provider value={value}>{page}</ExtensionWorkspaceContext.Provider>
     </MemoryRouter>
-  );
-}
-/** Renders a page with a custom workspace value (e.g. a longer series). */
-function renderPageWith(page: ReactNode, workspaceValue: typeof value) {
-  return render(
-    <MemoryRouter>
-      <ExtensionWorkspaceContext.Provider value={workspaceValue}>
-        {page}
-      </ExtensionWorkspaceContext.Provider>
-    </MemoryRouter>
-  );
-}
-
-/** Ten daily samples with both channels: enough for projections to run. */
-function longSeries(): DataPoint[] {
-  const startMs = Date.parse('2026-06-01T00:00:00.000Z');
-  return Array.from({ length: 10 }, (_unused, index) =>
-    point(new Date(startMs + index * 24 * 60 * 60 * 1000).toISOString(), 100 + index * 10)
   );
 }
 
@@ -200,7 +181,9 @@ describe('GrowthWorkspace', () => {
     expect(screen.getByText('Monthly detail')).toBeInTheDocument();
     expect(screen.getByText('MonthlyInstallsChart')).toBeInTheDocument();
     expect(screen.getByText('MonthlyTableCard')).toBeInTheDocument();
-    expect(screen.getByLabelText('Projection horizon (months):')).toHaveValue(1);
+
+    // Projection controls moved to the Forecasting workspace in Phase 5.
+    expect(screen.queryByLabelText('Projection horizon (months):')).not.toBeInTheDocument();
 
     screen.getByRole('button', { name: 'Export Report (CSV)' }).click();
     screen.getByRole('button', { name: 'Export Raw Data (JSON)' }).click();
@@ -208,41 +191,6 @@ describe('GrowthWorkspace', () => {
     expect(download.exportMonthlyJson).toHaveBeenCalledTimes(1);
   });
 });
-
-  it('clamps and resets the projection horizon', () => {
-    renderPage(<GrowthWorkspace />);
-    const input = screen.getByLabelText('Projection horizon (months):');
-
-    fireEvent.change(input, { target: { value: '3' } });
-    expect(input).toHaveValue(3);
-
-    fireEvent.change(input, { target: { value: '0' } });
-    expect(input).toHaveValue(1);
-
-    fireEvent.change(input, { target: { value: '100' } });
-    expect(input).toHaveValue(24);
-
-    fireEvent.change(input, { target: { value: '5' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(input).toHaveValue(1);
-  });
-  it('computes Marketplace and Open VSX projections for a long series', () => {
-    const workspaceValue = buildExtensionWorkspaceValue({
-      extension,
-      data: longSeries(),
-      releases: [],
-      events: [],
-      rollups: [],
-      releasesLoading: false,
-      rollupsLoading: false,
-      range: 'all',
-    })!;
-
-    renderPageWith(<GrowthWorkspace />, workspaceValue);
-    expect(screen.getByText('InstallsChart')).toBeInTheDocument();
-    expect(screen.getByText('InstallCohortHeatmap')).toBeInTheDocument();
-  });
-
 
 
 describe('Releases / GitHub / Benchmarks workspaces', () => {
@@ -271,11 +219,6 @@ describe('Releases / GitHub / Benchmarks workspaces', () => {
 });
 
 describe('Placeholder workspaces', () => {
-  it('renders the forecasting placeholder', () => {
-    renderPage(<ForecastingWorkspace />);
-    expect(screen.getByText('Forecasting arrives in Phase 5')).toBeInTheDocument();
-  });
-
   it('renders the insights placeholder', () => {
     renderPage(<InsightsWorkspace />);
     expect(screen.getByText('Insights arrive in Phase 8')).toBeInTheDocument();

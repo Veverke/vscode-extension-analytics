@@ -13,7 +13,6 @@ import VelocityChart from '../../components/charts/VelocityChart'
 import InstallSpikesCard from '../../components/cards/InstallSpikesCard'
 import MilestoneProgressCard from '../../components/cards/MilestoneProgressCard'
 import MonthlyTableCard from '../../components/cards/MonthlyTableCard'
-import ProjectionSummary from '../../components/cards/ProjectionSummary'
 import CollapsibleSection from '../../components/ui/CollapsibleSection'
 import KpiStrip from '../../components/ui/KpiStrip'
 import SectionCard from '../../components/ui/SectionCard'
@@ -22,7 +21,6 @@ import { computeCohortMatrices, type CohortMode } from '../../metrics/cohorts'
 import { computeDailyInstalls } from '../../metrics/dailyInstalls'
 import { computeGrowthFunnel } from '../../metrics/growthFunnel'
 import { detectPeaks } from '../../metrics/peaks'
-import { computeProjection, type ProjectionResult } from '../../metrics/projections'
 import { detectInstallSpikes } from '../../metrics/spikes'
 import { computeVelocity } from '../../metrics/velocity'
 import { exportMonthlyCsv, exportMonthlyJson } from '../../utils/download'
@@ -30,23 +28,19 @@ import { measureTitle } from '../../metrics/measureDocs'
 import { extensionWorkspaceHref } from '../workspaces'
 import { buildGrowthKpis } from './growthKpis'
 
-function compactProjections(
-  candidates: Array<ProjectionResult | null>
-): ProjectionResult[] {
-  return candidates.filter(
-    (projection): projection is ProjectionResult => projection !== null
-  )
-}
-
 /**
  * Growth workspace — "How fast am I growing, and is the rate changing?" (P0 §5.3).
  *
  * L1: growth KPIs, install history (Marketplace vs Open VSX, with release/event
- * markers and projections), momentum gauge, next-milestone progress.
+ * markers), momentum gauge, next-milestone progress.
  * L2: cohort heatmap, growth funnel, milestone velocity, install spikes,
  * velocity/acceleration.
  * L3: monthly statistics moved here from the legacy detail page, including the
  * unchanged CSV/JSON exports.
+ *
+ * Projection lines, the projection horizon control, and the linear/exponential
+ * summary moved to the Forecasting workspace in Phase 5: Growth reports what
+ * happened, Forecasting reports what is likely to happen next.
  *
  * The range picker filters every Growth analysis; milestones and the KPI strip
  * use the full history because they describe the extension's lifetime.
@@ -65,45 +59,11 @@ export default function GrowthWorkspace() {
     clock,
   } = useExtensionWorkspace()
   const location = useLocation()
-  const [projectionMonths, setProjectionMonths] = useState(1)
   const [cohortMode, setCohortMode] = useState<CohortMode>('calendar')
 
   const filteredData = useFilteredData(data, range)
-  const currentInstalls =
-    filteredData[filteredData.length - 1]?.marketplace.installs ?? 0
 
-  const projections = useMemo(
-    () =>
-      compactProjections([
-        computeProjection(filteredData, 'linear', projectionMonths * 30),
-        computeProjection(filteredData, 'exponential', projectionMonths * 30),
-      ]),
-    [filteredData, projectionMonths]
-  )
-
-  const openVsxProjections = useMemo(
-    () =>
-      compactProjections([
-        computeProjection(
-          filteredData,
-          'linear',
-          projectionMonths * 30,
-          (point) => point.openVsx?.downloads ?? 0
-        ),
-        computeProjection(
-          filteredData,
-          'exponential',
-          projectionMonths * 30,
-          (point) => point.openVsx?.downloads ?? 0
-        ),
-      ]),
-    [filteredData, projectionMonths]
-  )
-
-  const peaks = useMemo(
-    () => detectPeaks(computeVelocity(filteredData)),
-    [filteredData]
-  )
+  const peaks = useMemo(() => detectPeaks(computeVelocity(filteredData)), [filteredData])
 
   const metrics = useWorkspaceMetrics({ data, releases, clock })
   const kpis = useMemo(() => buildGrowthKpis({ data, metrics }), [data, metrics])
@@ -137,45 +97,12 @@ export default function GrowthWorkspace() {
       <SectionCard
         title="Installs"
         measure="marketplaceInstalls"
-        description="Marketplace installs and Open VSX downloads for the selected range, with optional projection lines."
-        actions={
-          <div className="projection-controls">
-            <label className="projection-label" htmlFor="projection-months">
-              Projection horizon (months):
-            </label>
-            <input
-              id="projection-months"
-              className="projection-input"
-              type="number"
-              min={1}
-              max={24}
-              value={projectionMonths}
-              onChange={(event) => {
-                const value = Math.max(1, Math.min(24, Number(event.target.value) || 1))
-                setProjectionMonths(value)
-              }}
-            />
-            <button
-              type="button"
-              className="projection-reset-btn"
-              onClick={() => setProjectionMonths(1)}
-            >
-              Reset
-            </button>
-          </div>
-        }
+        description="Marketplace installs and Open VSX downloads for the selected range, with release and event markers. Projections live in the Forecasting workspace."
       >
         <InstallsChart
           data={filteredData}
-          projections={projections}
-          openVsxProjections={openVsxProjections}
           peaks={peaks}
           annotations={annotations}
-        />
-        <ProjectionSummary
-          data={filteredData}
-          projectionMonths={projectionMonths}
-          currentInstalls={currentInstalls}
         />
       </SectionCard>
 

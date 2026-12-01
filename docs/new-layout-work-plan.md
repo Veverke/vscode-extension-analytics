@@ -4,7 +4,7 @@
 >
 > **Goal:** evolve the app from a single-page metrics dashboard into a workspace-oriented VS Code Extension Intelligence platform.
 >
-> **Status:** P0–P5 ✅ Completed 2026-12-01 — P6 ready to start  
+> **Status:** P0–P6 ✅ Completed 2026-12-01 — P7 ready to start  
 > **Target branch:** `new-layout-ver-2.0.0`  
 > **Last updated:** 2026-12-01
 
@@ -54,7 +54,7 @@ P4, P5, P6 branch off P1 and may be ordered in any order after P1. P7’s collec
 | P3    | ✅ Completed   | 7–9 d    | P1, P2        | Growth workspace                                        | §10 / Phase 3 |
 | P4    | ✅ Completed   | 5–6 d    | P1            | Releases workspace                                      | §10 / Phase 4 |
 | P5    | ✅ Completed   | 6–8 d    | P1            | Forecasting workspace                                   | §10 / Phase 5 |
-| P6    | ⬜ Not started | 5–7 d    | P1            | GitHub workspace                                        | §10 / Phase 6 |
+| P6    | ✅ Completed   | 5–7 d    | P1            | GitHub workspace                                        | §10 / Phase 6 |
 | P7    | ⬜ Not started | 11–14 d  | P0, P1        | Benchmarks collector + UI                               | §10 / Phase 7 |
 | P8    | ⬜ Not started | 7–9 d    | P2–P7         | Insights workspace                                      | §10 / Phase 8 |
 | P9    | ⬜ Not started | 5–7 d    | All           | Polish, a11y, docs, VSIX                                | §10 / Phase 9 |
@@ -2619,7 +2619,25 @@ These ranges are reconciled with the task-level estimates in §14.5; if task est
 
 ### Phase 6 — GitHub workspace (5–7 days)
 
-**Status:** ⬜ Not started · **Estimate:** 5–7 d · **Prerequisites:** P1
+**Status:** ✅ Completed 2026-12-01 · **Estimate:** 5–7 d · **Prerequisites:** P1
+
+**Delivered**
+
+- `GitHubSnapshot.contributors` (optional, additive) plus one `/stats/contributors`
+  read in `collect/github-stats.ts` that yields both the non-owner commit total and
+  the distinct-committer count. `202 Accepted` omits the field instead of writing 0.
+- `src/metrics/timeSeries.ts` (`computeWeeklyDeltas`, `normalizeSeries`,
+  `alignWeeklySeries`, `buildWeeklyBurst`) and `src/metrics/correlation.ts`
+  (`computeCorrelation`, `correlationStrength`, `computeLagCorrelation` with the
+  8-week cap and 8-bucket minimum, `approximatePValue`, `linearFit`).
+- `StarsVsInstallsScatter`, `ContributionBurstChart`, `CorrelationCard`,
+  `GithubRepoHealthCard`, and an extracted `ContributionBreakdown` (also reused by
+  `StatsCards`, so the breakdown links live in one place).
+- `GithubWorkspace` L1/L2/L3 + `githubKpis.ts`; `GitHubChart` moved into the
+  workspace; CSS section in `global.css`.
+- Tests: `timeSeries`, `correlation`, the three new components, `githubKpis`,
+  `GithubWorkspace`, extended `collect/__tests__/github-stats`, and
+  `tests/e2e/github.spec.ts` (with `fixtures/data/Veverke.chatwizard.github.json`).
 
 **Tasks**
 

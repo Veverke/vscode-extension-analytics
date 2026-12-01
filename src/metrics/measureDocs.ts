@@ -88,6 +88,65 @@ export const MEASURE_DOCS = {
       'When the repository last received a push. A quiet repo is not necessarily abandoned — ' +
       'compare it with the release history.',
   },
+  githubContributors: {
+    label: 'Contributors',
+    formula: 'count = distinct committer accounts in /stats/contributors (bots excluded, owner included)',
+    description:
+      'How many people have committed to the repository. The owner is included because this ' +
+      'answers "how many people worked on this code", unlike the contributions counter, which ' +
+      'deliberately excludes the owner. Shown as "not reported" while GitHub is still computing ' +
+      'the statistics or when the snapshot predates the field.',
+  },
+  githubStarsAdded: {
+    label: 'Stars added in range',
+    formula: 'added = stars at the latest sample − stars on the first sample of the range',
+    description:
+      'How many stars the repository gained inside the selected range, measured between the ' +
+      'collected snapshots rather than from wall-clock time.',
+  },
+  githubStarsPerInstall: {
+    label: 'Stars per 1,000 installs',
+    formula: 'ratio = stars / installs × 1000',
+    description:
+      'Stars per thousand Marketplace installs. A high ratio means the repository attracts ' +
+      'attention relative to downloads; a low ratio means people install without ever visiting ' +
+      'the code. Both numbers are all-time totals, so the ratio moves slowly.',
+  },
+  githubCorrelation: {
+    label: 'Stars vs installs correlation',
+    formula: 'r = Σ((x − x̄)(y − ȳ)) / √(Σ(x − x̄)² × Σ(y − ȳ)²) over paired ISO weeks',
+    description:
+      'How closely weekly star gains move with weekly install gains, from −1 to +1. It is ' +
+      'computed only on weeks both channels observed, never on fewer than six of them, and it ' +
+      'says nothing about direction of cause. A single influential week can dominate a short ' +
+      'sample, which is why the sample size is always shown next to it.',
+  },
+  githubLagCorrelation: {
+    label: 'Star-lead lag analysis',
+    formula: 'r(lag) = corr(stars[t − lag], installs[t]) for lag ∈ [0, 8] weeks',
+    description:
+      'Which delay best explains the relationship: does a star spike show up in installs the ' +
+      'same week, or weeks later? Each lag needs at least eight paired weekly buckets before a ' +
+      'coefficient is reported, and the strongest lag is only ever one of eight explored, so ' +
+      'treat the winner as a hypothesis rather than a finding.',
+  },
+  githubBurst: {
+    label: 'Contribution burst',
+    formula: 'z = (weekly value − mean) / max(σ, 1), per channel',
+    description:
+      'Normalized weekly deltas of installs, stars, commits and total contributions, drawn on ' +
+      'one scale so a burst in one channel is comparable with a burst in another. Raw values ' +
+      'are in the tooltip; releases are counted on their own axis because a release count and a ' +
+      'star count are not the same magnitude.',
+  },
+  githubRepoHealth: {
+    label: 'Repository health',
+    formula: 'stars/forks ratio · stars per 1,000 installs · contributor count',
+    description:
+      'A quick read on the repository behind the extension: how much attention stars and forks ' +
+      'represent relative to installs, and how many people have committed. It is context, not a ' +
+      'score — a small repository with no forks is not unhealthy.',
+  },
   trackingStarted: {
     label: 'Tracking started',
     description:

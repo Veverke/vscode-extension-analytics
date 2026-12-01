@@ -1,0 +1,1262 @@
+[
+  {
+    "ts": "2026-05-20T00:00:00.000Z",
+    "marketplace": {
+      "installs": 1000,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 800,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 100,
+      "forks": 10,
+      "contributions": 40,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 34,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-05-22T00:00:00.000Z",
+    "marketplace": {
+      "installs": 1200,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 930,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 101,
+      "forks": 10,
+      "contributions": 42,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 36,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-05-24T00:00:00.000Z",
+    "marketplace": {
+      "installs": 1400,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 1060,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 102,
+      "forks": 10,
+      "contributions": 44,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 38,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-05-27T00:00:00.000Z",
+    "marketplace": {
+      "installs": 1640,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 1210,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 105,
+      "forks": 11,
+      "contributions": 50,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 44,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-05-29T00:00:00.000Z",
+    "marketplace": {
+      "installs": 1880,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 1360,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 108,
+      "forks": 11,
+      "contributions": 56,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 50,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-05-31T00:00:00.000Z",
+    "marketplace": {
+      "installs": 2120,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 1510,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 111,
+      "forks": 11,
+      "contributions": 62,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 56,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-03T00:00:00.000Z",
+    "marketplace": {
+      "installs": 2340,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 1650,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 113,
+      "forks": 11,
+      "contributions": 66,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 60,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-05T00:00:00.000Z",
+    "marketplace": {
+      "installs": 2560,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 1790,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 115,
+      "forks": 12,
+      "contributions": 70,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 64,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-07T00:00:00.000Z",
+    "marketplace": {
+      "installs": 2780,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 1930,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 117,
+      "forks": 12,
+      "contributions": 74,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 68,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-10T00:00:00.000Z",
+    "marketplace": {
+      "installs": 3060,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 2100,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 122,
+      "forks": 12,
+      "contributions": 84,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 78,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-12T00:00:00.000Z",
+    "marketplace": {
+      "installs": 3340,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 2270,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 127,
+      "forks": 13,
+      "contributions": 94,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 88,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-14T00:00:00.000Z",
+    "marketplace": {
+      "installs": 3620,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 2440,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 132,
+      "forks": 13,
+      "contributions": 104,
+      "contributors": 3,
+      "contributionsBreakdown": {
+        "commits": 98,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-17T00:00:00.000Z",
+    "marketplace": {
+      "installs": 3880,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 2600,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 136,
+      "forks": 14,
+      "contributions": 112,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 106,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-19T00:00:00.000Z",
+    "marketplace": {
+      "installs": 4140,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 2760,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 140,
+      "forks": 14,
+      "contributions": 120,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 114,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-21T00:00:00.000Z",
+    "marketplace": {
+      "installs": 4400,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 2920,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 144,
+      "forks": 14,
+      "contributions": 128,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 122,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-24T00:00:00.000Z",
+    "marketplace": {
+      "installs": 4700,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 3100,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 150,
+      "forks": 15,
+      "contributions": 140,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 134,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-26T00:00:00.000Z",
+    "marketplace": {
+      "installs": 5000,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 3280,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 156,
+      "forks": 16,
+      "contributions": 152,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 146,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-06-28T00:00:00.000Z",
+    "marketplace": {
+      "installs": 5300,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 3460,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 162,
+      "forks": 16,
+      "contributions": 164,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 158,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-01T00:00:00.000Z",
+    "marketplace": {
+      "installs": 5520,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 3600,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 164,
+      "forks": 16,
+      "contributions": 168,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 162,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-03T00:00:00.000Z",
+    "marketplace": {
+      "installs": 5740,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 3740,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 166,
+      "forks": 17,
+      "contributions": 172,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 166,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-05T00:00:00.000Z",
+    "marketplace": {
+      "installs": 5960,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 3880,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 168,
+      "forks": 17,
+      "contributions": 176,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 170,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-08T00:00:00.000Z",
+    "marketplace": {
+      "installs": 6280,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 4070,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 175,
+      "forks": 18,
+      "contributions": 190,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 184,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-10T00:00:00.000Z",
+    "marketplace": {
+      "installs": 6600,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 4260,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 182,
+      "forks": 18,
+      "contributions": 204,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 198,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-12T00:00:00.000Z",
+    "marketplace": {
+      "installs": 6920,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 4450,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 189,
+      "forks": 19,
+      "contributions": 218,
+      "contributors": 4,
+      "contributionsBreakdown": {
+        "commits": 212,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-15T00:00:00.000Z",
+    "marketplace": {
+      "installs": 7160,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 4600,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 192,
+      "forks": 19,
+      "contributions": 224,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 218,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-17T00:00:00.000Z",
+    "marketplace": {
+      "installs": 7400,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 4750,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 195,
+      "forks": 20,
+      "contributions": 230,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 224,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-19T00:00:00.000Z",
+    "marketplace": {
+      "installs": 7640,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 4900,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 198,
+      "forks": 20,
+      "contributions": 236,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 230,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-22T00:00:00.000Z",
+    "marketplace": {
+      "installs": 7920,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 5070,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 203,
+      "forks": 20,
+      "contributions": 246,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 240,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-24T00:00:00.000Z",
+    "marketplace": {
+      "installs": 8200,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 5240,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 208,
+      "forks": 21,
+      "contributions": 256,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 250,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-26T00:00:00.000Z",
+    "marketplace": {
+      "installs": 8480,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 5410,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 213,
+      "forks": 21,
+      "contributions": 266,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 260,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-29T00:00:00.000Z",
+    "marketplace": {
+      "installs": 8700,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 5550,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 215,
+      "forks": 22,
+      "contributions": 270,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 264,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-07-31T00:00:00.000Z",
+    "marketplace": {
+      "installs": 8920,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 5690,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 217,
+      "forks": 22,
+      "contributions": 274,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 268,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-02T00:00:00.000Z",
+    "marketplace": {
+      "installs": 9140,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 5830,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 219,
+      "forks": 22,
+      "contributions": 278,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 272,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-05T00:00:00.000Z",
+    "marketplace": {
+      "installs": 9400,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 5990,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 223,
+      "forks": 22,
+      "contributions": 286,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 280,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-07T00:00:00.000Z",
+    "marketplace": {
+      "installs": 9660,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 6150,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 227,
+      "forks": 23,
+      "contributions": 294,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 288,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-09T00:00:00.000Z",
+    "marketplace": {
+      "installs": 9920,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 6310,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 231,
+      "forks": 23,
+      "contributions": 302,
+      "contributors": 5,
+      "contributionsBreakdown": {
+        "commits": 296,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-12T00:00:00.000Z",
+    "marketplace": {
+      "installs": 10220,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 6490,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 237,
+      "forks": 24,
+      "contributions": 314,
+      "contributors": 6,
+      "contributionsBreakdown": {
+        "commits": 308,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-14T00:00:00.000Z",
+    "marketplace": {
+      "installs": 10520,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 6670,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 243,
+      "forks": 24,
+      "contributions": 326,
+      "contributors": 6,
+      "contributionsBreakdown": {
+        "commits": 320,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-16T00:00:00.000Z",
+    "marketplace": {
+      "installs": 10820,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 6850,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 249,
+      "forks": 25,
+      "contributions": 338,
+      "contributors": 6,
+      "contributionsBreakdown": {
+        "commits": 332,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-19T00:00:00.000Z",
+    "marketplace": {
+      "installs": 11060,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 7000,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 252,
+      "forks": 25,
+      "contributions": 344,
+      "contributors": 6,
+      "contributionsBreakdown": {
+        "commits": 338,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-21T00:00:00.000Z",
+    "marketplace": {
+      "installs": 11300,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 7150,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 255,
+      "forks": 26,
+      "contributions": 350,
+      "contributors": 6,
+      "contributionsBreakdown": {
+        "commits": 344,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-23T00:00:00.000Z",
+    "marketplace": {
+      "installs": 11540,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 7300,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 258,
+      "forks": 26,
+      "contributions": 356,
+      "contributors": 6,
+      "contributionsBreakdown": {
+        "commits": 350,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-26T00:00:00.000Z",
+    "marketplace": {
+      "installs": 11820,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 7470,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 263,
+      "forks": 26,
+      "contributions": 366,
+      "contributors": 6,
+      "contributionsBreakdown": {
+        "commits": 360,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-28T00:00:00.000Z",
+    "marketplace": {
+      "installs": 12100,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 7640,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 268,
+      "forks": 27,
+      "contributions": 376,
+      "contributors": 6,
+      "contributionsBreakdown": {
+        "commits": 370,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  },
+  {
+    "ts": "2026-08-30T00:00:00.000Z",
+    "marketplace": {
+      "installs": 12380,
+      "updates": 0,
+      "averageRating": 4.6,
+      "ratingCount": 12,
+      "trendingWeekly": 0,
+      "trendingMonthly": 0
+    },
+    "openVsx": {
+      "downloads": 7810,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 273,
+      "forks": 27,
+      "contributions": 386,
+      "contributors": 6,
+      "contributionsBreakdown": {
+        "commits": 380,
+        "issues": 3,
+        "prs": 2,
+        "reviews": 1
+      }
+    }
+  }
+]

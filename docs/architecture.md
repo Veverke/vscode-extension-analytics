@@ -50,7 +50,8 @@ The system is composed of three decoupled layers:
     "github": {
       "stars": 42,
       "forks": 8,
-      "contributions": 156
+      "contributions": 156,
+      "contributors": 3
     }
   }
 ]
@@ -60,6 +61,8 @@ The system is composed of three decoupled layers:
 - `stars` — Total stargazers count from the GitHub API.
 - `forks` — Total fork count from the GitHub API.
 - `contributions` — Composite metric: sum of non-owner commits, issues, pull requests, and code reviews. Excludes contributions by the repo owner.
+- `contributionsBreakdown` — Optional `{ commits, issues, prs, reviews }` split of `contributions`.
+- `contributors` — Optional count of distinct committers from `/stats/contributors` (bots excluded, owner included). Additive field (Phase 6): older snapshots do not have it, and it is omitted rather than zeroed when GitHub answers `202 Accepted` while computing the statistics.
 
 ### Release Timeline (`data/<namespace>.<name>.releases.json`)
 

@@ -8,7 +8,8 @@ interface GitHubRepoData {
 
 interface GitHubContributorStats {
   total: number;
-  author: { login: string };
+  /** `null` for anonymous commits GitHub cannot attribute to an account. */
+  author: { login: string } | null;
   weeks: Array<{ w: number; a: number; d: number; c: number }>;
 }
 
@@ -41,18 +42,35 @@ function buildHeaders(githubToken: string): Record<string, string> {
 }
 
 /**
- * Fetches the total number of non-owner contributions (commits) from
- * the contributor stats API. This includes all-time commit counts per contributor.
+ * Normalises a GitHub login for case-insensitive comparisons.
  */
 function normalizeLogin(login: string | null | undefined): string {
   return (login ?? '').toLowerCase();
 }
 
-async function fetchNonOwnerCommits(
+/** The two numbers derived from a single `/stats/contributors` response. */
+interface ContributorStats {
+  /** All-time commits by everyone except the repository owner. */
+  nonOwnerCommits: number;
+  /**
+   * Distinct non-bot committers, the repository owner included, or `null` when
+   * GitHub is still computing the statistics (`202`).
+   */
+  contributors: number | null;
+}
+
+/**
+ * Reads the contributor-stats endpoint once and derives both numbers from it.
+ *
+ * `202 Accepted` means GitHub is still computing the statistics of a busy
+ * repository. That is not a failure: the snapshot omits the contributor count
+ * instead of recording a misleading `0`, so the UI can say "not reported yet".
+ */
+async function fetchContributorStats(
   repoFullName: string,
   ownerLogin: string,
   githubToken: string
-): Promise<number> {
+): Promise<ContributorStats> {
   const headers = buildHeaders(githubToken);
   const normalizedOwner = normalizeLogin(ownerLogin);
   const response = await fetch(
@@ -62,18 +80,26 @@ async function fetchNonOwnerCommits(
 
   if (!response.ok) {
     // 202 means GitHub is computing stats — treat as 0 for now
-    if (response.status === 202) return 0;
+    if (response.status === 202) return { nonOwnerCommits: 0, contributors: null };
     throw new Error(
       `[github-stats] Failed to fetch contributor stats for ${repoFullName}: ${response.status}`
     );
   }
 
   const data = (await response.json()) as GitHubContributorStats[];
-  if (!Array.isArray(data)) return 0;
+  if (!Array.isArray(data)) return { nonOwnerCommits: 0, contributors: null };
 
-  return data
-    .filter((c) => normalizeLogin(c.author?.login) !== normalizedOwner)
-    .reduce((sum, c) => sum + (c.total || 0), 0);
+  const logins = new Set<string>();
+  let nonOwnerCommits = 0;
+
+  for (const contributor of data) {
+    const login = normalizeLogin(contributor.author?.login);
+    // Anonymous commits have no account to count, but they still count as commits.
+    if (login && !isBotLogin(contributor.author?.login)) logins.add(login);
+    if (login !== normalizedOwner) nonOwnerCommits += contributor.total || 0;
+  }
+
+  return { nonOwnerCommits, contributors: logins.size };
 }
 
 /**
@@ -263,12 +289,14 @@ export async function fetchGitHubStats(
   const owner = repoData.owner.login;
 
   // Fetch contribution components in parallel
-  const [commits, issues, prs, reviews] = await Promise.all([
-    fetchNonOwnerCommits(repoFullName, owner, githubToken),
+  const [contributorStats, issues, prs, reviews] = await Promise.all([
+    fetchContributorStats(repoFullName, owner, githubToken),
     fetchNonOwnerIssues(repoFullName, owner, githubToken),
     fetchNonOwnerPRs(repoFullName, owner, githubToken),
     fetchNonOwnerReviews(repoFullName, owner, githubToken),
   ]);
+
+  const { nonOwnerCommits: commits, contributors } = contributorStats;
 
   return {
     stars: repoData.stargazers_count,
@@ -280,5 +308,7 @@ export async function fetchGitHubStats(
       prs,
       reviews,
     },
+    // Omitted (not zeroed) while GitHub computes the statistics.
+    ...(contributors === null ? {} : { contributors }),
   };
 }

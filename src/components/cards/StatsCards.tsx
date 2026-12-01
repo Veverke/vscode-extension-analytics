@@ -1,6 +1,7 @@
 import { DataPoint } from '../../types/schema'
 import MeasureTooltip from '../annotations/MeasureTooltip'
 import type { MeasureKey } from '../../metrics/measureDocs'
+import ContributionBreakdown from './ContributionBreakdown'
 
 interface Props {
   data: DataPoint[]
@@ -175,44 +176,10 @@ export default function StatsCards({ data, trackedSince, githubRepo }: Props) {
             : 'N/A'}
         </p>
         {latestGithub?.contributionsBreakdown && (
-          <div className="contributions-breakdown">
-            <a
-              href={`https://github.com/${githubRepo}/graphs/contributors`}
-              target="_blank"
-              rel="noreferrer"
-              className="contributions-breakdown__item"
-            >
-              <span className="contributions-breakdown__dot" style={{ background: '#86efac' }} />
-              {latestGithub.contributionsBreakdown.commits} commits
-            </a>
-            <a
-              href={`https://github.com/${githubRepo}/issues`}
-              target="_blank"
-              rel="noreferrer"
-              className="contributions-breakdown__item"
-            >
-              <span className="contributions-breakdown__dot" style={{ background: '#a7f3d0' }} />
-              {latestGithub.contributionsBreakdown.issues} issues
-            </a>
-            <a
-              href={`https://github.com/${githubRepo}/pulls`}
-              target="_blank"
-              rel="noreferrer"
-              className="contributions-breakdown__item"
-            >
-              <span className="contributions-breakdown__dot" style={{ background: '#6ee7b7' }} />
-              {latestGithub.contributionsBreakdown.prs} PRs
-            </a>
-            <a
-              href={`https://github.com/${githubRepo}/pulls`}
-              target="_blank"
-              rel="noreferrer"
-              className="contributions-breakdown__item"
-            >
-              <span className="contributions-breakdown__dot" style={{ background: '#34d399' }} />
-              {latestGithub.contributionsBreakdown.reviews} reviews
-            </a>
-          </div>
+          <ContributionBreakdown
+            breakdown={latestGithub.contributionsBreakdown}
+            githubRepo={githubRepo}
+          />
         )}
       </div>
     </div>

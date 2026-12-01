@@ -78,19 +78,19 @@ export default function ReleaseDrilldown({ drilldowns }: Props) {
             <dd>{formatReleaseDate(drilldown.publishedAt)}</dd>
           </div>
           <div className="release-drilldown__fact">
-            <dt title={measureTitle('releaseTimeline')}>Newest until</dt>
+            <dt data-tooltip={measureTitle('releaseTimeline')}>Newest until</dt>
             <dd>{formatReleaseDate(drilldown.windowEndAt)}</dd>
           </div>
           <div className="release-drilldown__fact">
-            <dt title={measureTitle('releaseInstallsGained')}>Installs gained in window</dt>
+            <dt data-tooltip={measureTitle('releaseInstallsGained')}>Installs gained in window</dt>
             <dd>{formatGain(drilldown.installsGained)}</dd>
           </div>
           <div className="release-drilldown__fact">
-            <dt title={measureTitle('releaseInstallsPerDay')}>Installs / day</dt>
+            <dt data-tooltip={measureTitle('releaseInstallsPerDay')}>Installs / day</dt>
             <dd>{drilldown.installsPerDay.toFixed(1)}</dd>
           </div>
           <div className="release-drilldown__fact">
-            <dt title={measureTitle('releaseBaseline')}>Baseline installs</dt>
+            <dt data-tooltip={measureTitle('releaseBaseline')}>Baseline installs</dt>
             <dd>
               {drilldown.baseline === null
                 ? 'Not available'
@@ -100,7 +100,7 @@ export default function ReleaseDrilldown({ drilldowns }: Props) {
         </dl>
 
         <section className="release-drilldown__section">
-          <h3 className="release-drilldown__heading" title={measureTitle('releaseDrilldownHorizon')}>
+          <h3 className="release-drilldown__heading" data-tooltip={measureTitle('releaseDrilldownHorizon')}>
             Installs in the first {RELEASE_DRILLDOWN.horizons.join('/')} days
           </h3>
           <ul

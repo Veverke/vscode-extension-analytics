@@ -8,7 +8,7 @@ import MeasureTooltip from '../annotations/MeasureTooltip';
 interface Props {
   momentum: MomentumGaugeValue;
   /** Optional tooltip: how the score is built. */
-  title?: string;
+  tooltip?: string;
 }
 
 const FORMULA_HINT =
@@ -21,7 +21,7 @@ const FORMULA_HINT =
  * The gauge reports its value through `role="img"` + `aria-label`; the band
  * labels stay visible so color is never the only signal.
  */
-export default function MomentumGauge({ momentum, title }: Props) {
+export default function MomentumGauge({ momentum, tooltip }: Props) {
   const score = Math.round(Math.max(0, Math.min(100, momentum.score)));
 
   return (
@@ -29,7 +29,7 @@ export default function MomentumGauge({ momentum, title }: Props) {
       className={`momentum-gauge momentum-gauge--${momentum.band}`}
       role="img"
       aria-label={`Momentum ${score} out of 100 — ${momentum.label}`}
-      title={title ?? FORMULA_HINT}
+      data-tooltip={tooltip ?? FORMULA_HINT}
     >
       <div className="momentum-gauge__header">
         <div className="momentum-gauge__title-row">

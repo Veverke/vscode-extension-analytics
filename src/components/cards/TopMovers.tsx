@@ -50,7 +50,7 @@ export default function TopMovers({ summary }: Props) {
   if (summary.extensionCount === 0) return null;
 
   return (
-    <section className="top-movers" aria-label="Top movers" title={measureTitle('topMovers')}>
+    <section className="top-movers" aria-label="Top movers" data-tooltip={measureTitle('topMovers')}>
       <h2 className="top-movers__title">Top movers</h2>
       <div className="top-movers__grid">
         <MoverList

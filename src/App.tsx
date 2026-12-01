@@ -3,6 +3,7 @@ import { Outlet, useSearchParams } from 'react-router-dom'
 import { useExtensions } from './hooks/useExtensions'
 import { ExtensionsContext } from './contexts/ExtensionsContext'
 import { UserContext } from './contexts/UserContext'
+import TooltipLayer from './components/ui/Tooltip'
 
 const USERNAME_STORAGE_KEY = 'vscode-ext-analytics-username'
 
@@ -54,6 +55,8 @@ export default function App() {
     <UserContext.Provider value={userValue}>
       <ExtensionsContext.Provider value={extensions}>
         <Outlet />
+        {/* One themed tooltip bubble for every [data-tooltip] trigger. */}
+        <TooltipLayer />
       </ExtensionsContext.Provider>
     </UserContext.Provider>
   )

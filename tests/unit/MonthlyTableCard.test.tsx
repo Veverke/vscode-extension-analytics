@@ -163,13 +163,13 @@ describe('MonthlyTableCard', () => {
     render(<MonthlyTableCard rollups={mockRollups} releases={releasesFixture} />)
 
     const jan = screen.getByText('Jan 2025').closest('tr')!
-    expect(within(jan).getByTitle('2 releases: 1.0.0, 1.1.0')).toHaveTextContent('2')
+    expect(jan.querySelector('[data-tooltip="2 releases: 1.0.0, 1.1.0"]')).toHaveTextContent('2')
 
     const feb = screen.getByText('Feb 2025').closest('tr')!
-    expect(within(feb).getByTitle('No releases published in this month')).toHaveTextContent('0')
+    expect(feb.querySelector('[data-tooltip="No releases published in this month"]')).toHaveTextContent('0')
 
     const mar = screen.getByText('Mar 2025').closest('tr')!
-    expect(within(mar).getByTitle('1 release: 1.2.0')).toHaveTextContent('1')
+    expect(mar.querySelector('[data-tooltip="1 release: 1.2.0"]')).toHaveTextContent('1')
   })
 
   it('sorts by number of releases when clicking that header', () => {
@@ -185,7 +185,7 @@ describe('MonthlyTableCard', () => {
   it('renders an em dash for the Releases column when release history is unavailable', () => {
     render(<MonthlyTableCard rollups={mockRollups} />)
     const table = screen.getByRole('table')
-    expect(within(table).getAllByTitle('No release data for this extension')).toHaveLength(3)
+    expect(table.querySelectorAll('[data-tooltip="No release data for this extension"]')).toHaveLength(3)
   })
 
   it('renders all column headers', () => {
@@ -230,7 +230,9 @@ describe('MonthlyTableCard', () => {
       .map((el) => el.textContent)
     expect(labels).toEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
 
-    const monday = within(distribution).getByTitle(/^Monday: 40 installs/)
+    const monday = distribution.querySelector(
+      '[data-tooltip^="Monday: 40 installs"]'
+    ) as HTMLElement
     expect(monday).toHaveClass('monthly-table__weekday--peak')
     expect(monday).toHaveTextContent('67%')
     // Sunday and Tuesday each account for 17% of the month

@@ -12,7 +12,7 @@ interface Props {
   /** ISO timestamp of the reference ("latest collected") point. */
   asOf?: string;
   /** Optional tooltip: the formula and its reference time. */
-  title?: string;
+  tooltip?: string;
 }
 
 const COMPONENT_TITLES: Record<string, string> = {
@@ -38,14 +38,14 @@ function formatAsOf(asOf: string | undefined): string | null {
  * The breakdown is not decoration — it is how the number stays explainable, so
  * every component shows its normalized score and the weight applied to it.
  */
-export default function HealthScoreCard({ health, asOf, title }: Props) {
+export default function HealthScoreCard({ health, asOf, tooltip }: Props) {
   const reference = formatAsOf(asOf);
 
   return (
     <section
       className="health-card"
       aria-label="Health score"
-      title={title ?? health.explanation}
+      data-tooltip={tooltip ?? health.explanation}
     >
       <header className="health-card__header">
         <div className="health-card__title-row">
@@ -65,7 +65,7 @@ export default function HealthScoreCard({ health, asOf, title }: Props) {
           score={health.score}
           label="Health score"
           gradeLabel={HEALTH_GRADE_LABELS[health.grade]}
-          title={health.explanation}
+          tooltip={health.explanation}
         />
         <div className="health-card__summary">
           <p className="health-card__grade">{HEALTH_GRADE_LABELS[health.grade]}</p>
@@ -92,7 +92,7 @@ export default function HealthScoreCard({ health, asOf, title }: Props) {
               className="health-card__component"
               data-component={component.key}
             >
-              <span className="health-card__component-label" title={COMPONENT_TITLES[component.key]}>{component.label}</span>
+              <span className="health-card__component-label" data-tooltip={COMPONENT_TITLES[component.key]}>{component.label}</span>
               <span
                 className="health-card__component-bar"
                 role="progressbar"

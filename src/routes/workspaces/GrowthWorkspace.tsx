@@ -162,7 +162,7 @@ export default function GrowthWorkspace() {
       </SectionCard>
 
       <CollapsibleSection title="Monthly detail">
-        <div className="growth-monthly" title={measureTitle('monthlyGained')}>
+        <div className="growth-monthly" data-tooltip={measureTitle('monthlyGained')}>
           <div className="growth-monthly__header">
             <p className="section-card__description">
               Monthly rollups always cover the full collected history. The CSV/JSON exports

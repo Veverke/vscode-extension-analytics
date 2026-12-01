@@ -89,7 +89,7 @@ describe('HealthScoreCard', () => {
   it('uses the explanation as the default tooltip', () => {
     render(<HealthScoreCard health={health} />);
     expect(screen.getByRole('region', { name: 'Health score' })).toHaveAttribute(
-      'title',
+      'data-tooltip',
       health.explanation
     );
   });

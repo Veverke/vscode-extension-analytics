@@ -17,7 +17,7 @@ describe('MomentumGauge', () => {
   it('uses the shared formula hint as the default tooltip', () => {
     render(<MomentumGauge momentum={momentumGaugeFromSigned(0)} />);
     expect(screen.getByRole('img', { name: /^Momentum 50 out of 100/ })).toHaveAttribute(
-      'title',
+      'data-tooltip',
       expect.stringContaining('0–100')
     );
   });
@@ -54,8 +54,11 @@ describe('MomentumGauge', () => {
   });
 
   it('accepts a custom tooltip', () => {
-    render(<MomentumGauge momentum={momentumGaugeFromSigned(0)} title="Custom hint" />);
-    expect(screen.getByRole('img', { name: /^Momentum 50/ })).toHaveAttribute('title', 'Custom hint');
+    render(<MomentumGauge momentum={momentumGaugeFromSigned(0)} tooltip="Custom hint" />);
+    expect(screen.getByRole('img', { name: /^Momentum 50/ })).toHaveAttribute(
+      'data-tooltip',
+      'Custom hint'
+    );
   });
 
   it('keeps the scale labels visible for colour-blind users', () => {

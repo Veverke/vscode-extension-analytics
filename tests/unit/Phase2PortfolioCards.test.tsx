@@ -49,15 +49,15 @@ describe('HealthBadge', () => {
 
     const badge = screen.getByLabelText('health 72 healthy');
     expect(badge).toHaveClass('health-badge--healthy');
-    expect(badge).toHaveAttribute('title', 'Healthy');
+    expect(badge).toHaveAttribute('data-tooltip', 'Healthy');
     expect(within(badge).getByText('72')).toBeInTheDocument();
     expect(within(badge).getByText('Healthy')).toBeInTheDocument();
   });
 
   it('uses the supplied explanation as the tooltip', () => {
-    render(<HealthBadge score={30} grade="at-risk" title="At risk because installs are flat." />);
+    render(<HealthBadge score={30} grade="at-risk" tooltip="At risk because installs are flat." />);
     expect(screen.getByLabelText('health 30 at risk')).toHaveAttribute(
-      'title',
+      'data-tooltip',
       'At risk because installs are flat.'
     );
   });

@@ -48,7 +48,7 @@ export default function MilestoneVelocityChart({ milestones }: Props) {
 
   return (
     <div className="milestone-velocity">
-      <p className="milestone-velocity__summary" title={measureTitle('milestoneVelocity')}>
+      <p className="milestone-velocity__summary" data-tooltip={measureTitle('milestoneVelocity')}>
         {reached} of {milestones.length} targets reached. Crossings are interpolated between
         the samples that bracket each target.
       </p>

@@ -86,7 +86,7 @@ describe('MEASURE_DOCS', () => {
     expect(measureDoc('velocity')).toBe(MEASURE_DOCS.velocity);
   });
 
-  it('flattens a measure into a single line for native titles', () => {
+  it('flattens a measure into a single line for tooltips', () => {
     const title = measureTitle('velocityPerHour');
     expect(title).toContain(MEASURE_DOCS.velocityPerHour.label);
     expect(title).toContain(MEASURE_DOCS.velocityPerHour.description);

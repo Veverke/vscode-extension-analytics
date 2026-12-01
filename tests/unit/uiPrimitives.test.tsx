@@ -70,7 +70,7 @@ describe('KpiStrip', () => {
     expect(container.querySelector('.kpi-card__delta--negative')).toHaveTextContent('-0.1');
     expect(container.querySelector('.kpi-card__delta--neutral')).toHaveTextContent('stale');
     expect(container.querySelector('[data-kpi-id="installs"]')).toHaveAttribute(
-      'title',
+      'data-tooltip',
       'Latest count'
     );
   });

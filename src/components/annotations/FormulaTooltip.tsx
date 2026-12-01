@@ -33,6 +33,7 @@ export default function FormulaTooltip({ label, formula, description, children }
         role="button"
         tabIndex={0}
         aria-label={`Info about ${label}`}
+        data-tooltip-ignore=""
         onMouseEnter={() => setVisible(true)}
         onMouseLeave={() => setVisible(false)}
         onFocus={() => setVisible(true)}

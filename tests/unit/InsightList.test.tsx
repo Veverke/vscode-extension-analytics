@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import InsightList from '../../src/components/ui/InsightList';
@@ -86,5 +86,64 @@ describe('InsightList', () => {
     renderList(<InsightList insights={insights} limit={-1} />);
 
     expect(screen.getByText('No insights yet')).toBeInTheDocument();
+  });
+});
+
+describe('InsightList — category filter', () => {
+  it('offers a chip per category with its count when filtering is enabled', () => {
+    renderList(<InsightList insights={insights} filterable />);
+
+    const group = screen.getByRole('group', { name: 'Filter insights by category' });
+    const chips = within(group).getAllByRole('button');
+    expect(chips.map((chip) => chip.textContent)).toEqual(['All (2)', 'Growth (1)', 'Data (1)']);
+    expect(within(group).getByRole('button', { name: 'All (2)' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  });
+
+  it('hides the cards of the other categories without reordering them', () => {
+    renderList(<InsightList insights={insights} filterable />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Growth (1)' }));
+
+    expect(within(screen.getByRole('list', { name: 'Insights' })).getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByText('30-day growth slowed sharply')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Growth (1)' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'All (2)' }));
+
+    const items = within(screen.getByRole('list', { name: 'Insights' })).getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveAttribute('data-priority', 'critical');
+  });
+
+  it('only offers the categories the capped list actually contains', () => {
+    renderList(<InsightList insights={insights} limit={1} filterable />);
+
+    // The cap leaves a single category, so a filter row would be noise.
+    expect(
+      screen.queryByRole('group', { name: 'Filter insights by category' })
+    ).not.toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: 'Insights' })).getAllByRole('listitem')).toHaveLength(1);
+  });
+
+  it('renders no chips for a single-category feed', () => {
+    renderList(<InsightList insights={[insights[0]]} filterable />);
+
+    expect(
+      screen.queryByRole('group', { name: 'Filter insights by category' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders no chips unless filtering is requested', () => {
+    renderList(<InsightList insights={insights} />);
+
+    expect(
+      screen.queryByRole('group', { name: 'Filter insights by category' })
+    ).not.toBeInTheDocument();
   });
 });

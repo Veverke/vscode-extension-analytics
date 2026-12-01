@@ -229,10 +229,21 @@ describe('Releases / GitHub / Benchmarks workspaces', () => {
   });
 });
 
-describe('Placeholder workspaces', () => {
-  it('renders the insights placeholder', () => {
+describe('InsightsWorkspace', () => {
+  it('renders the lifecycle stage, waterfall, spike investigations and data quality', () => {
     renderPage(<InsightsWorkspace />);
-    expect(screen.getByText('Insights arrive in Phase 8')).toBeInTheDocument();
+
+    expect(screen.getByRole('list', { name: 'Insight key metrics' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Lifecycle stage' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Acceleration waterfall' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Install spike investigation' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Data quality' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'All insights' })).toBeInTheDocument();
+    expect(screen.getByText('Methodology')).toBeInTheDocument();
   });
 });
 

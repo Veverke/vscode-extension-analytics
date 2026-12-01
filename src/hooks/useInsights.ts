@@ -14,5 +14,15 @@ export function useInsights(input: InsightInput, limit?: number): Insight[] {
     if (typeof limit !== 'number') return insights;
     return insights.slice(0, Math.max(0, limit));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [input.data, input.releases, input.clock, input.extensionId, limit]);
+  }, [
+    input.data,
+    input.releases,
+    input.events,
+    input.clock,
+    input.extensionId,
+    input.search,
+    input.goal,
+    input.benchmark,
+    limit,
+  ]);
 }

@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeInsights,
+  INSIGHT_CATEGORY_LABELS,
+  INSIGHT_CATEGORY_ORDER,
   INSIGHT_PRIORITY_LABELS,
   INSIGHT_PRIORITY_ORDER,
   INSIGHT_THRESHOLDS,
   RuleBasedInsightProvider,
   sortInsights,
 } from '../../src/metrics/insights';
+import type { Goal } from '../../src/metrics/goalProjection';
 import { createMetricClock } from '../../src/utils/metricClock';
 import type { Insight } from '../../src/types/analytics';
 import type { DataPoint, ReleaseEntry } from '../../src/types/schema';
@@ -292,6 +295,7 @@ describe('computeInsights — release gap', () => {
 
     expect(ids(insights)).not.toContain('release-gap');
   });
+});
 
 describe('computeInsights — rating drop', () => {
   it('reports a notable rating drop with the evidence', () => {
@@ -388,18 +392,23 @@ describe('computeInsights — data quality', () => {
       data,
       releases: [],
       clock: clockAfter(data, 72),
+      extensionId: 'test.ext',
     });
 
     const stale = insights.find((entry) => entry.id === 'data-stale');
     expect(stale).toMatchObject({ priority: 'low', category: 'data' });
     expect(stale?.title).toBe('Collected data is stale');
     expect(stale?.evidence).toContain('72 hours old');
+    expect(stale?.actionHref).toBe('/extension/test.ext/overview');
 
     const missing = insights.find((entry) => entry.id === 'data-channel-missing');
     expect(missing?.evidence).toBe('Missing: Open VSX, GitHub.');
+    // Two channels are missing, so the channel mix on the Overview explains it.
+    expect(missing?.actionLabel).toBe('Open Overview');
+    expect(missing?.actionHref).toBe('/extension/test.ext/overview');
   });
 
-  it('names only the channel that is actually missing', () => {
+  it('names only the channel that is actually missing and links to it', () => {
     const data = makeSeries({
       count: 10,
       startIso: START,
@@ -408,11 +417,17 @@ describe('computeInsights — data quality', () => {
       downloadsAt: 500,
       downloadsStep: 5,
     });
-    const insights = computeInsights({ data, releases: [], clock: freshClock(data) });
+    const insights = computeInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      extensionId: 'test.ext',
+    });
 
-    expect(insights.find((entry) => entry.id === 'data-channel-missing')?.evidence).toBe(
-      'Missing: GitHub.'
-    );
+    const missing = insights.find((entry) => entry.id === 'data-channel-missing');
+    expect(missing?.evidence).toBe('Missing: GitHub.');
+    expect(missing?.actionLabel).toBe('Open GitHub');
+    expect(missing?.actionHref).toBe('/extension/test.ext/github');
   });
 
   it('stays silent when the data is fresh and every channel is present', () => {
@@ -450,6 +465,312 @@ describe('RuleBasedInsightProvider', () => {
 
     expect(new Set(ids(insights)).size).toBe(insights.length);
   });
+
+  it('gives every insight a label and a workspace link, even when data is missing', () => {
+    // Stale, GitHub-less data with a long release gap and an unreachable goal:
+    // the rules that fire here include the data-quality ones that used to have
+    // no link at all.
+    const data = slowingSeries();
+    const insights = new RuleBasedInsightProvider().getInsights({
+      data,
+      releases: [release('1.0.0', 0, 0)],
+      clock: clockAfter(data, 72),
+      extensionId: 'test.ext',
+      goal: { version: 1, metric: 'marketplaceInstalls', target: 50_000_000 },
+    });
+
+    expect(ids(insights)).toEqual(
+      expect.arrayContaining(['data-stale', 'data-channel-missing'])
+    );
+    for (const entry of insights) {
+      expect(entry.actionLabel, `${entry.id} has no action label`).toBeTruthy();
+      expect(entry.actionHref, `${entry.id} has no action link`).toMatch(
+        /^\/extension\/test\.ext\/[a-z]+$/
+      );
+    }
+  });
+
+  it('keeps the current range on every action link', () => {
+    const data = slowingSeries();
+    const insights = new RuleBasedInsightProvider().getInsights({
+      data,
+      releases: [release('1.0.0', 0, 0)],
+      clock: clockAfter(data, 72),
+      extensionId: 'test.ext',
+      search: '?range=30d',
+    });
+
+    expect(insights.length).toBeGreaterThan(1);
+    for (const entry of insights) {
+      expect(entry.actionHref, `${entry.id} dropped the range`).toMatch(
+        /^\/extension\/test\.ext\/[a-z]+\?range=30d$/
+      );
+    }
+  });
+
+  it('ignores a search value that is not a query string', () => {
+    const data = quietSeries();
+    const insights = new RuleBasedInsightProvider().getInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      extensionId: 'test.ext',
+      search: 'range=30d',
+    });
+
+    expect(insights[0].actionHref).toBe('/extension/test.ext/growth');
+  });
 });
 
+describe('insight categories', () => {
+  it('labels every category the feed can filter by', () => {
+    expect(INSIGHT_CATEGORY_ORDER).toEqual([
+      'growth',
+      'releases',
+      'github',
+      'benchmarks',
+      'forecast',
+      'data',
+    ]);
+    expect(Object.keys(INSIGHT_CATEGORY_LABELS)).toEqual([...INSIGHT_CATEGORY_ORDER]);
+    expect(INSIGHT_CATEGORY_LABELS.benchmarks).toBe('Benchmarks');
+  });
+
+  it('only ever emits insights whose category has a filter chip', () => {
+    const data = slowingSeries();
+    const insights = computeInsights({
+      data,
+      releases: [release('1.0.0', 0, 0)],
+      clock: clockAfter(data, 72),
+      extensionId: 'test.ext',
+    });
+
+    expect(insights.every((entry) => INSIGHT_CATEGORY_ORDER.includes(entry.category))).toBe(true);
+  });
+});
+
+/** Monday, so each 7-day block below is exactly one ISO week. */
+const WEEK_START = '2026-01-05T00:00:00.000Z';
+
+function weekDayIso(day: number): string {
+  return new Date(Date.parse(WEEK_START) + day * 24 * 60 * 60 * 1000).toISOString();
+}
+
+/** Weekly install/star rates, one rate per ISO week, spread over every day. */
+function weeklyRateSeries(
+  installRates: readonly number[],
+  starRates: readonly number[]
+): DataPoint[] {
+  const installGains: number[] = [];
+  const starGains: number[] = [];
+  installRates.forEach((rate, week) => {
+    for (let day = 0; day < 7; day++) {
+      installGains.push(rate);
+      starGains.push(starRates[week] ?? 0);
+    }
+  });
+
+  // End on a Sunday: a partial trailing week would dilute the weekly buckets.
+  installGains.pop();
+  starGains.pop();
+
+  let installs = 5_000;
+  let stars = 100;
+  const points: DataPoint[] = [makePoint(weekDayIso(0), { installs, stars })];
+  installGains.forEach((gain, index) => {
+    installs += gain;
+    stars += starGains[index];
+    points.push(makePoint(weekDayIso(index + 1), { installs, stars }));
+  });
+
+  return points;
+}
+
+describe('computeInsights — star/install correlation', () => {
+  it('reports stars and installs moving together', () => {
+    const data = weeklyRateSeries(
+      [10, 40, 10, 40, 10, 40, 10, 40, 10],
+      [1, 5, 1, 5, 1, 5, 1, 5, 1]
+    );
+    const insights = computeInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      extensionId: 'test.ext',
+    });
+
+    const correlation = insights.find((entry) => entry.id === 'star-install-correlation');
+    expect(correlation).toMatchObject({ priority: 'medium', category: 'github' });
+    expect(correlation?.title).toBe('Community activity and installs move together');
+    expect(correlation?.evidence).toMatch(/^r = 1\.00 over \d+ paired weeks\.$/);
+    expect(correlation?.actionHref).toBe('/extension/test.ext/github');
+    expect(correlation?.description).toContain('Correlation is not causation');
+  });
+
+  it('reports stars and installs moving apart', () => {
+    const data = weeklyRateSeries(
+      [10, 40, 10, 40, 10, 40, 10, 40, 10],
+      [5, 1, 5, 1, 5, 1, 5, 1, 5]
+    );
+    const insights = computeInsights({ data, releases: [], clock: freshClock(data) });
+
+    const correlation = insights.find((entry) => entry.id === 'star-install-correlation');
+    expect(correlation?.title).toBe('Community activity and installs moved apart');
+    expect(correlation?.evidence).toMatch(/^r = -1\.00 over \d+ paired weeks\.$/);
+  });
+
+  it('stays silent when the star channel never moved', () => {
+    const data = weeklyRateSeries([10, 40, 10, 40, 10, 40, 10, 40], [2, 2, 2, 2, 2, 2, 2, 2]);
+    const insights = computeInsights({ data, releases: [], clock: freshClock(data) });
+
+    expect(ids(insights)).not.toContain('star-install-correlation');
+  });
+
+  it('stays silent without a GitHub channel', () => {
+    const data = quietSeries();
+    const insights = computeInsights({ data, releases: [], clock: freshClock(data) });
+
+    expect(ids(insights)).not.toContain('star-install-correlation');
+  });
+});
+
+describe('computeInsights — benchmark position', () => {
+  const benchmark = {
+    installPercentile: 20,
+    sampleSize: 9,
+    category: 'AI',
+    snapshotAt: '2026-11-30T06:00:00.000Z',
+  } as const;
+
+  it('reports an install base below the category median', () => {
+    const data = quietSeries();
+    const insights = computeInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      extensionId: 'test.ext',
+      benchmark,
+    });
+
+    const position = insights.find((entry) => entry.id === 'benchmark-below-median');
+    expect(position).toMatchObject({ priority: 'medium', category: 'benchmarks' });
+    expect(position?.title).toBe('Install count is below the AI median');
+    expect(position?.evidence).toBe('P20 among 9 comparable peers, snapshot 2026-11-30.');
+    expect(position?.actionHref).toBe('/extension/test.ext/benchmarks');
+    expect(position?.description).toContain('not the whole Marketplace');
+  });
+
+  it('omits the snapshot date when the percentile set has none', () => {
+    const data = quietSeries();
+    const insights = computeInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      benchmark: { ...benchmark, snapshotAt: null },
+    });
+
+    expect(insights.find((entry) => entry.id === 'benchmark-below-median')?.evidence).toBe(
+      'P20 among 9 comparable peers.'
+    );
+  });
+
+  it('stays silent at or above the median, and without a percentile', () => {
+    const data = quietSeries();
+    const above = computeInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      benchmark: { ...benchmark, installPercentile: 80 },
+    });
+    const atMedian = computeInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      benchmark: { ...benchmark, installPercentile: INSIGHT_THRESHOLDS.benchmarkPercentileMedian },
+    });
+    const unknown = computeInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      benchmark: { ...benchmark, installPercentile: null },
+    });
+    const absent = computeInsights({ data, releases: [], clock: freshClock(data) });
+
+    for (const insights of [above, atMedian, unknown, absent]) {
+      expect(ids(insights)).not.toContain('benchmark-below-median');
+    }
+  });
+});
+
+describe('computeInsights — goal outlook', () => {
+  const goal = (target: number, metric: Goal['metric'] = 'marketplaceInstalls'): Goal => ({
+    version: 1,
+    metric,
+    target,
+  });
+
+  it('reports a goal the current trend does not reach', () => {
+    const data = makeSeries({ count: 40, startIso: START, installsAt: 1_000, installsStep: 5 });
+    const insights = computeInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      extensionId: 'test.ext',
+      goal: goal(50_000_000),
+    });
+
+    const outlook = insights.find((entry) => entry.id === 'goal-unreachable');
+    expect(outlook).toMatchObject({ priority: 'high', category: 'forecast' });
+    expect(outlook?.title).toBe('Install goal is out of reach at the current trend');
+    expect(outlook?.description).toContain(`${INSIGHT_THRESHOLDS.goalHorizonMonths} months`);
+    expect(outlook?.evidence).toContain('Target 50,000,000 installs');
+    expect(outlook?.actionHref).toBe('/extension/test.ext/forecasts');
+  });
+
+  it('names downloads when the goal tracks total downloads', () => {
+    const data = makeSeries({
+      count: 40,
+      startIso: START,
+      installsAt: 1_000,
+      installsStep: 5,
+      downloadsAt: 500,
+      downloadsStep: 2,
+    });
+    const insights = computeInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      goal: goal(90_000_000, 'totalDownloads'),
+    });
+
+    expect(insights.find((entry) => entry.id === 'goal-unreachable')?.evidence).toContain(
+      'Target 90,000,000 downloads'
+    );
+  });
+
+  it('stays silent when the goal is already reached or no goal is set', () => {
+    const data = makeSeries({ count: 40, startIso: START, installsAt: 1_000, installsStep: 5 });
+    const reached = computeInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      goal: goal(100),
+    });
+    const absent = computeInsights({ data, releases: [], clock: freshClock(data) });
+
+    expect(ids(reached)).not.toContain('goal-unreachable');
+    expect(ids(absent)).not.toContain('goal-unreachable');
+  });
+
+  it('stays silent when the series cannot be forecast at all', () => {
+    const data = [makePoint(dayIso(0), { installs: 1_000 }), makePoint(dayIso(1), { installs: 1_010 })];
+    const insights = computeInsights({
+      data,
+      releases: [],
+      clock: freshClock(data),
+      goal: goal(50_000_000),
+    });
+
+    expect(ids(insights)).not.toContain('goal-unreachable');
+  });
 });

@@ -27,6 +27,16 @@ export interface GitHubSnapshot {
   contributions: number;
   /** Breakdown of contributions by type */
   contributionsBreakdown?: GitHubContributionBreakdown;
+  /**
+   * Number of distinct people who committed to the repository (bots excluded,
+   * the repository owner included — this mirrors GitHub's contributor graph).
+   *
+   * Optional because it is additive (P6-01): older snapshots predate the field,
+   * and GitHub answers the contributor-stats endpoint with `202 Accepted` while
+   * it computes them, in which case the collector omits the value instead of
+   * recording a wrong zero.
+   */
+  contributors?: number;
 }
 
 export interface DataPoint {

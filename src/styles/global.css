@@ -1967,36 +1967,157 @@ ol {
 /* ============================================================
    USER BAR IN HEADER
    ============================================================ */
+/* One pill for the whole session cluster: avatar + identity + commands. Uses
+   the raised-surface gradient (rather than the schedule badge's accent
+   gradient) so the two header pills read as a hierarchy instead of a pair. */
 .app__user-bar {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: 6px;
   margin-left: auto;
+  padding: 3px 4px 3px 3px;
   font-size: var(--font-size-sm);
   white-space: nowrap;
   flex-shrink: 0;
+  cursor: default;
+  background: linear-gradient(
+    135deg,
+    rgba(34, 34, 58, 0.92) 0%,
+    rgba(26, 26, 46, 0.92) 100%
+  );
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-base),
+    background var(--transition-base);
+}
+
+.app__user-bar:hover,
+.app__user-bar:focus-within {
+  border-color: var(--color-border-glow);
+  background: linear-gradient(
+    135deg,
+    rgba(42, 42, 70, 0.95) 0%,
+    rgba(34, 34, 58, 0.95) 100%
+  );
+  box-shadow: var(--shadow-glow);
+}
+
+/* Monogram avatar — the signed-in handle's initial over the accent gradient. */
+.app__user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--color-bg);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-secondary) 100%
+  );
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 0 10px var(--color-primary-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Stacked label/value pair, mirroring the schedule badge's rhythm. */
+.app__user-identity {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.app__user-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 
 .app__user-name {
-  color: var(--color-text-muted);
-  font-weight: 500;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
-.app__user-switch,
-.app__user-discover {
-  color: var(--color-primary);
-  text-decoration: none;
+.app__user-separator {
+  width: 1px;
+  align-self: stretch;
+  min-height: 20px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--color-border-glow),
+    transparent
+  );
+}
+
+/* Session commands. */
+.app__user-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
   font-size: var(--font-size-xs);
-  font-weight: 500;
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-sm);
-  transition: background var(--transition-fast);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-full);
+  text-decoration: none;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
-.app__user-switch:hover,
-.app__user-discover:hover {
+.app__user-action-icon {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.app__user-switch:hover {
+  color: var(--color-text);
   background: var(--color-surface-hover);
   text-decoration: none;
+}
+
+/* Discover is the primary action of the pair. */
+.app__user-discover {
+  color: var(--color-primary-hover);
+  background: rgba(124, 140, 248, 0.14);
+}
+
+.app__user-discover:hover {
+  color: #fff;
+  background: var(--color-primary);
+  box-shadow: 0 0 12px var(--color-primary-glow);
+  text-decoration: none;
+}
+
+.app__user-action:focus-visible {
+  outline: 2px solid var(--color-primary-hover);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app__user-bar,
+  .app__user-action {
+    transition: none;
+  }
 }
 
 /* ============================================================
@@ -2030,6 +2151,21 @@ ol {
     gap: var(--space-sm);
     padding: 4px var(--space-sm);
   }
+
+  /* Compact session pill: the stacked label line and the decorative glyphs give
+     way to the wordmark once the header has to fit two badges. */
+  .app__user-label,
+  .app__user-action-icon {
+    display: none;
+  }
+
+  .app__user-name {
+    max-width: 130px;
+  }
+
+  .app__user-action {
+    padding: 4px var(--space-sm);
+  }
 }
 
 @media (max-width: 768px) {
@@ -2048,11 +2184,11 @@ ol {
   }
 
   .app__user-bar {
-    gap: var(--space-sm);
+    gap: var(--space-xs);
   }
 
   .app__user-name {
-    display: none;
+    max-width: 110px;
   }
 
   .app__collect-schedule {
@@ -2086,6 +2222,17 @@ ol {
     display: none;
   }
 
+  /* Once Discover is gone the identity would only fight the wordmark for
+     width; the avatar (and its hover tooltip) still identifies the session. */
+  .app__user-identity,
+  .app__user-separator {
+    display: none;
+  }
+
+  .app__user-bar {
+    padding: 3px;
+  }
+
   .app__collect-schedule-icon,
   .app__collect-schedule-label {
     display: none;
@@ -2110,6 +2257,12 @@ ol {
     height: 1px;
     min-height: 1px;
     background: linear-gradient(90deg, var(--color-border-glow), transparent);
+  }
+
+  .app__user-avatar {
+    width: 24px;
+    height: 24px;
+    font-size: var(--font-size-xs);
   }
 }
 
@@ -5141,6 +5294,195 @@ ol {
 
   .model-comparison__table th,
   .model-comparison__table td {
+    padding: var(--space-xs);
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* ============================================================
+   GITHUB WORKSPACE (Phase 6)
+   ============================================================ */
+.stars-installs,
+.contribution-burst,
+.correlation-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.stars-installs__hint,
+.stars-installs__summary,
+.contribution-burst__note {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.stars-installs__summary {
+  color: var(--color-text-dim);
+}
+
+.correlation-card__headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.correlation-card__value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.correlation-card__strength {
+  padding: 2px var(--space-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.correlation-card__strength[data-strength='strong'] {
+  color: var(--color-success);
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+.correlation-card__strength[data-strength='moderate'] {
+  color: var(--color-text);
+  border-color: var(--color-border-glow);
+}
+
+.correlation-card__strength[data-strength='weak'],
+.correlation-card__strength[data-strength='negligible'],
+.correlation-card__strength[data-strength='unknown'] {
+  color: var(--color-text-dim);
+}
+
+.correlation-card__sample {
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.correlation-card__reason,
+.correlation-card__lag-note {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.correlation-card__pvalue {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-dim);
+}
+
+.correlation-card__caveat {
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-size-xs);
+  color: var(--color-warning, #fbbf24);
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: var(--radius-md);
+}
+
+.correlation-card__lag-title {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.correlation-card__lag {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.correlation-card__lag th,
+.correlation-card__lag td {
+  padding: var(--space-xs) var(--space-sm);
+  text-align: right;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.correlation-card__lag thead th,
+.correlation-card__lag tbody th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.correlation-card__lag tr[data-best='true'] {
+  background: rgba(124, 140, 248, 0.12);
+}
+
+.correlation-card__lag tr[data-best='true'] th {
+  color: var(--color-text);
+}
+
+.github-repo-health {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.github-repo-health__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.github-repo-health__label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.github-repo-health__value {
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  word-break: break-word;
+}
+
+.github-repo-health__value a {
+  color: var(--color-primary);
+}
+
+.github-methodology {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.github-methodology h3 {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+@media (max-width: 768px) {
+  .correlation-card__value {
+    font-size: 1.4rem;
+  }
+
+  .correlation-card__lag th,
+  .correlation-card__lag td {
     padding: var(--space-xs);
     font-size: var(--font-size-xs);
   }

@@ -6,6 +6,7 @@ import { useCollectSchedule } from '../hooks/useCollectSchedule';
 import AppSidebar from './layout/AppSidebar';
 import CollectSchedule from './layout/CollectSchedule';
 import MobileNavToggle from './layout/MobileNavToggle';
+import UserBar from './layout/UserBar';
 
 const SIDEBAR_ID = 'app-sidebar';
 
@@ -46,18 +47,7 @@ export default function Layout() {
         </h1>
         <CollectSchedule lastRun={lastRun} nextRun={nextRun} />
         {username && (
-          <div className="app__user-bar">
-            <span className="app__user-name">{username}</span>
-            <Link to="/" className="app__user-switch" onClick={clearUsername}>
-              Switch user
-            </Link>
-            <Link
-              to={`/discover/${encodeURIComponent(username)}`}
-              className="app__user-discover"
-            >
-              Discover
-            </Link>
-          </div>
+          <UserBar username={username} onSwitchUser={clearUsername} />
         )}
       </header>
       <div className="app__body">

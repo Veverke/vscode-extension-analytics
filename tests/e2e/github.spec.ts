@@ -1,0 +1,89 @@
+import { test, expect, type Page } from '@playwright/test'
+import { createRequire } from 'module'
+
+const require = createRequire(import.meta.url)
+
+const registry = require('../../fixtures/data/extensions-single.json') as Array<
+  Record<string, unknown>
+>
+const githubSnapshots = require('../../fixtures/data/Veverke.chatwizard.github.json') as object[]
+const noGithubSnapshots = require('../../fixtures/data/Veverke.chatwizard.json') as object[]
+
+async function stub(page: Page, options: { registry: object[]; data: object[] }) {
+  await page.route('**/data/extensions.json', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(options.registry),
+    })
+  )
+  await page.route('**/data/Veverke/chatwizard/data.json', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(options.data),
+    })
+  )
+  await page.route('**/data/*/releases.json', (route) =>
+    route.fulfill({ status: 404, body: 'Not Found' })
+  )
+  await page.route('**/data/*/monthly.json', (route) =>
+    route.fulfill({ status: 404, body: 'Not Found' })
+  )
+  await page.route('**/data/events.json', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  )
+}
+
+test.describe('GitHub workspace', () => {
+  test('shows contributors, the correlation caveat, and the star-lead lag', async ({ page }) => {
+    await stub(page, { registry, data: githubSnapshots })
+    await page.goto('/#/extension/Veverke.chatwizard/github')
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Chat Wizard' })).toBeVisible({
+      timeout: 10000,
+    })
+
+    const kpis = page.getByRole('list', { name: 'GitHub key metrics' })
+    await expect(kpis).toContainText('Stars')
+    await expect(kpis).toContainText('Contributors')
+    await expect(kpis).toContainText('Stars ↔ installs')
+
+    // The existing chart and links must survive the move into the workspace.
+    await expect(page.getByRole('region', { name: 'Stars, forks, and contributions' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /commits/ }).first()).toBeVisible()
+
+    // Correlation never appears without its sample size and its caveat.
+    const correlationCard = page.getByRole('region', { name: 'Correlation and star lead' })
+    await expect(correlationCard).toBeVisible()
+    await expect(correlationCard.getByText(/Sample: \d+ weekly buckets/)).toBeVisible()
+    await expect(correlationCard.getByText(/Correlation ≠ causation/)).toBeVisible()
+    await expect(
+      page.getByRole('table', { name: 'Correlation by star-lead lag' })
+    ).toBeVisible()
+
+    await expect(page.getByRole('region', { name: 'Contribution burst' })).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Repository health' })).toBeVisible()
+  })
+
+  test('explains that no GitHub data has been collected yet', async ({ page }) => {
+    await stub(page, { registry, data: noGithubSnapshots })
+    await page.goto('/#/extension/Veverke.chatwizard/github')
+
+    await expect(page.getByText('No GitHub data collected yet')).toBeVisible({ timeout: 10000 })
+    await expect(page.getByText(/on its next run/)).toBeVisible()
+    await expect(page.getByRole('list', { name: 'GitHub key metrics' })).toHaveCount(0)
+  })
+
+  test('explains that no repository is linked', async ({ page }) => {
+    await stub(page, {
+      registry: [{ ...registry[0], githubRepo: '' }],
+      data: noGithubSnapshots,
+    })
+    await page.goto('/#/extension/Veverke.chatwizard/github')
+
+    await expect(page.getByText('No GitHub repository linked')).toBeVisible({ timeout: 10000 })
+    await expect(page.getByText(/no githubRepo in the registry/)).toBeVisible()
+    await expect(page.getByText(/Correlation ≠ causation/)).toHaveCount(0)
+  })
+})

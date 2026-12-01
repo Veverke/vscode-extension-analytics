@@ -94,6 +94,18 @@ export const openVsxDownloadAccessor: DeltaAccessor = (point) =>
 /** GitHub stars — a signal channel, never added to install growth. */
 export const githubStarAccessor: DeltaAccessor = (point) => point.github?.stars
 
+/** GitHub non-owner contributions — a cumulative composite of four channels. */
+export const githubContributionAccessor: DeltaAccessor = (point) =>
+  point.github?.contributions
+
+/**
+ * Non-owner commits from the optional `contributionsBreakdown`.
+ * Returns `undefined` for older snapshots, so they yield no commit series
+ * instead of a run of fabricated zeros.
+ */
+export const githubCommitAccessor: DeltaAccessor = (point) =>
+  point.github?.contributionsBreakdown?.commits
+
 /**
  * Derives **per UTC calendar day** deltas from any cumulative counter.
  *

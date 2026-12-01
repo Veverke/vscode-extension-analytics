@@ -82,5 +82,17 @@
     "starsEndOfMonth": 8,
     "forksEndOfMonth": 1,
     "contributionsEndOfMonth": 5
+  },
+  {
+    "yearMonth": "2026-12",
+    "installsEndOfMonth": 447,
+    "installsGained": 0,
+    "avgRating": 5,
+    "ratingCountEndOfMonth": 1,
+    "openVsxDownloadsEndOfMonth": 5424,
+    "dataPointsInMonth": 1,
+    "starsEndOfMonth": 8,
+    "forksEndOfMonth": 1,
+    "contributionsEndOfMonth": 5
   }
 ]

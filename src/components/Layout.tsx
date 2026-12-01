@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useExtensionsContext } from '../contexts/ExtensionsContext';
 import { useUser } from '../contexts/UserContext';
@@ -16,6 +16,18 @@ export default function Layout() {
   const { lastRun, nextRun } = useCollectSchedule(extensions);
   const location = useLocation();
   const [navOpen, setNavOpen] = useState(false);
+  const mainRef = useRef<HTMLElement | null>(null);
+
+  /**
+   * Skip link handler. The app is mounted on a hash router, so a real
+   * `#main-content` href would replace the route hash and navigate away.
+   * Moving focus to `<main>` gives keyboard users the same result without
+   * touching the URL.
+   */
+  const focusMain = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    mainRef.current?.focus();
+  };
 
   // Close the mobile drawer whenever the route changes.
   useEffect(() => {
@@ -34,6 +46,9 @@ export default function Layout() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#main-content" onClick={focusMain}>
+        Skip to main content
+      </a>
       <header className="app__header">
         <MobileNavToggle
           open={navOpen}
@@ -65,7 +80,7 @@ export default function Layout() {
           open={navOpen}
           onNavigate={() => setNavOpen(false)}
         />
-        <main className="app__main">
+        <main className="app__main" id="main-content" ref={mainRef} tabIndex={-1}>
           <Outlet />
         </main>
       </div>

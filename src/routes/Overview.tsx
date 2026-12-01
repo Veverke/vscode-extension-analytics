@@ -12,7 +12,7 @@ import {
 import { toMomentumScore } from '../metrics/momentumGauge'
 import { measureTitle } from '../metrics/measureDocs'
 import { useUser } from '../contexts/UserContext'
-import { useExtensions } from '../hooks/useExtensions'
+import { useRegistry } from '../contexts/RegistryContext'
 import Sparkline from '../components/charts/Sparkline'
 import VelocityBadge from '../components/cards/VelocityBadge'
 import MomentumBadge from '../components/cards/MomentumBadge'
@@ -178,10 +178,51 @@ export function sortSummaries(
   })
 }
 
+interface SortableThProps {
+  field: OverviewSortField
+  label: string
+  tooltip?: string
+  sortField: OverviewSortField
+  sortAsc: boolean
+  onSort: (field: OverviewSortField) => void
+}
+
+/**
+ * Sortable column header (P9-03). The sort control is a real `<button>` inside
+ * the `<th>` so the column can be sorted with the keyboard, and the current
+ * direction is exposed through `aria-sort` instead of an arrow glyph alone.
+ */
+function SortableTh({
+  field,
+  label,
+  tooltip,
+  sortField,
+  sortAsc,
+  onSort,
+}: SortableThProps) {
+  const active = sortField === field
+  return (
+    <th
+      scope="col"
+      aria-sort={active ? (sortAsc ? 'ascending' : 'descending') : 'none'}
+      data-tooltip={tooltip}
+    >
+      <button
+        type="button"
+        className="overview-table__sort"
+        onClick={() => onSort(field)}
+      >
+        {label}
+        {active && <span aria-hidden="true">{sortAsc ? ' ▲' : ' ▼'}</span>}
+      </button>
+    </th>
+  )
+}
+
 export default function Overview() {
   const userExtensions = useExtensionsContext()
   const { username } = useUser()
-  const { extensions: allExtensions } = useExtensions()
+  const { all: allExtensions } = useRegistry()
   const [showAll, setShowAll] = useState(false)
 
   // Determine which extensions to display.
@@ -228,11 +269,6 @@ export default function Overview() {
       setSortField(field)
       setSortAsc(false)
     }
-  }
-
-  const sortIndicator = (field: OverviewSortField) => {
-    if (field !== sortField) return null
-    return sortAsc ? ' ▲' : ' ▼'
   }
 
   return (
@@ -287,55 +323,64 @@ export default function Overview() {
           <table className="overview-table" aria-label="Extensions overview">
             <thead>
               <tr>
-                <th
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleSort('displayName')}
-                >
-                  Extension{sortIndicator('displayName')}
+                <SortableTh
+                  field="displayName"
+                  label="Extension"
+                  sortField={sortField}
+                  sortAsc={sortAsc}
+                  onSort={handleSort}
+                />
+                <SortableTh
+                  field="currentInstalls"
+                  label="Installs"
+                  tooltip={measureTitle('marketplaceInstalls')}
+                  sortField={sortField}
+                  sortAsc={sortAsc}
+                  onSort={handleSort}
+                />
+                <SortableTh
+                  field="currentDownloads"
+                  label="Downloads"
+                  tooltip={measureTitle('openVsxDownloads')}
+                  sortField={sortField}
+                  sortAsc={sortAsc}
+                  onSort={handleSort}
+                />
+                <SortableTh
+                  field="health"
+                  label="Health"
+                  tooltip={measureTitle('healthScore')}
+                  sortField={sortField}
+                  sortAsc={sortAsc}
+                  onSort={handleSort}
+                />
+                <SortableTh
+                  field="growth30d"
+                  label="30d growth"
+                  tooltip={measureTitle('growth30d')}
+                  sortField={sortField}
+                  sortAsc={sortAsc}
+                  onSort={handleSort}
+                />
+                <th scope="col" data-tooltip={measureTitle('sparkline')}>
+                  Trend
                 </th>
-                <th
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleSort('currentInstalls')}
-                  data-tooltip={measureTitle('marketplaceInstalls')}
-                >
-                  Installs{sortIndicator('currentInstalls')}
-                </th>
-                <th
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleSort('currentDownloads')}
-                  data-tooltip={measureTitle('openVsxDownloads')}
-                >
-                  Downloads{sortIndicator('currentDownloads')}
-                </th>
-                <th
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleSort('health')}
-                  data-tooltip={measureTitle('healthScore')}
-                >
-                  Health{sortIndicator('health')}
-                </th>
-                <th
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleSort('growth30d')}
-                  data-tooltip={measureTitle('growth30d')}
-                >
-                  30d growth{sortIndicator('growth30d')}
-                </th>
-                <th data-tooltip={measureTitle('sparkline')}>Trend</th>
-                <th
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleSort('velocity')}
-                  data-tooltip={measureTitle('velocity')}
-                >
-                  Velocity{sortIndicator('velocity')}
-                </th>
-                <th
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleSort('momentum')}
-                  data-tooltip={measureTitle('momentumScore')}
-                >
-                  Momentum{sortIndicator('momentum')}
-                </th>
+                <SortableTh
+                  field="velocity"
+                  label="Velocity"
+                  tooltip={measureTitle('velocity')}
+                  sortField={sortField}
+                  sortAsc={sortAsc}
+                  onSort={handleSort}
+                />
+                <SortableTh
+                  field="momentum"
+                  label="Momentum"
+                  tooltip={measureTitle('momentumScore')}
+                  sortField={sortField}
+                  sortAsc={sortAsc}
+                  onSort={handleSort}
+                />
               </tr>
             </thead>
             <tbody>

@@ -2,16 +2,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import type { DataPoint, ExtensionEntry } from '../../src/types/schema';
+import {
+  RegistryContext,
+  type RegistryValue,
+} from '../../src/contexts/RegistryContext';
 
 const mocks = vi.hoisted(() => ({
-  useExtensions: vi.fn(),
   useExtensionData: vi.fn(),
   useReleaseData: vi.fn(),
   useEvents: vi.fn(),
   useMonthlyRollups: vi.fn(),
 }));
 
-vi.mock('../../src/hooks/useExtensions', () => ({ useExtensions: mocks.useExtensions }));
 vi.mock('../../src/hooks/useExtensionData', () => ({
   useExtensionData: mocks.useExtensionData,
 }));
@@ -48,6 +50,14 @@ const dataPoint: DataPoint = {
   github: null,
 };
 
+/** Registry published by `App`; each test overrides it before rendering. */
+let registryValue: RegistryValue = {
+  scoped: [],
+  all: [],
+  loading: false,
+  error: null,
+};
+
 function renderLayout(url = '/extension/test.ext/overview') {
   const router = createMemoryRouter(
     [
@@ -63,13 +73,25 @@ function renderLayout(url = '/extension/test.ext/overview') {
     ],
     { initialEntries: [url] }
   );
-  return { router, ...render(<RouterProvider router={router} />) };
+  return {
+    router,
+    ...render(
+      <RegistryContext.Provider value={registryValue}>
+        <RouterProvider router={router} />
+      </RegistryContext.Provider>
+    ),
+  };
 }
 
 describe('ExtensionWorkspaceLayout', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.useExtensions.mockReturnValue({ extensions: [extension], loading: false, error: null });
+    registryValue = {
+      scoped: [extension],
+      all: [extension],
+      loading: false,
+      error: null,
+    };
     mocks.useExtensionData.mockReturnValue({ data: [dataPoint], loading: false, error: null });
     mocks.useReleaseData.mockReturnValue({ releases: [], loading: false, error: null });
     mocks.useEvents.mockReturnValue({ events: [], loading: false, error: null });
@@ -77,7 +99,7 @@ describe('ExtensionWorkspaceLayout', () => {
   });
 
   it('shows the loading skeleton while the registry loads', () => {
-    mocks.useExtensions.mockReturnValue({ extensions: [], loading: true, error: null });
+    registryValue = { scoped: [], all: [], loading: true, error: null };
     renderLayout();
     expect(screen.getByRole('status', { name: 'Loading extension data' })).toBeInTheDocument();
   });
@@ -89,11 +111,12 @@ describe('ExtensionWorkspaceLayout', () => {
   });
 
   it('shows the registry error', () => {
-    mocks.useExtensions.mockReturnValue({
-      extensions: [],
+    registryValue = {
+      scoped: [],
+      all: [],
       loading: false,
       error: 'Failed to load registry',
-    });
+    };
     renderLayout();
     expect(screen.getByRole('alert')).toHaveTextContent('Failed to load registry');
   });

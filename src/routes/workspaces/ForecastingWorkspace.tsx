@@ -22,6 +22,11 @@ import {
 import { BACKTEST, backtestForecast } from '../../metrics/backtest'
 import { computeGoalProjection, GOAL_LIMITS } from '../../metrics/goalProjection'
 import { buildForecastKpis } from './forecastKpis'
+import {
+  buildDataTable,
+  formatTableCount,
+  formatTableDate,
+} from '../../utils/chartTables'
 
 /** Horizon control bounds, in months (1–24 = the documented 24-month cap). */
 const MIN_HORIZON_MONTHS = 1
@@ -88,6 +93,28 @@ export default function ForecastingWorkspace() {
   )
 
   const currentInstalls = filteredData[filteredData.length - 1]?.marketplace.installs ?? 0
+
+  // Goal projection table: the chart's own cone sampled at 30-day steps, so the
+  // rows stay readable while covering up to the 24-month horizon (P9-05).
+  const goalTable = goal
+    ? buildDataTable(
+        'Goal projection',
+        [
+          { key: 'date', label: 'Date' },
+          { key: 'expected', label: 'Expected installs', align: 'end' },
+          { key: 'lower', label: 'Lower band', align: 'end' },
+          { key: 'upper', label: 'Upper band', align: 'end' },
+        ],
+        (projection?.cone.points ?? [])
+          .filter((point) => point.day % 30 === 0)
+          .map((point) => [
+            formatTableDate(new Date(point.ms).toISOString()),
+            formatTableCount(point.expected),
+            formatTableCount(point.lower),
+            formatTableCount(point.upper),
+          ])
+      )
+    : undefined
 
   if (!cone) {
     return (
@@ -159,6 +186,7 @@ export default function ForecastingWorkspace() {
         title="Goal projection"
         measure="goalEta"
         description="Set a target and see when the forecast expects to reach it — with the optimistic and pessimistic dates from the confidence band."
+        dataTable={goalTable}
       >
         <GoalEditor goal={goal} projection={projection} onSave={saveGoal} onClear={clearGoal} />
         {projection && <GoalProjectionChart projection={projection} history={filteredData} />}

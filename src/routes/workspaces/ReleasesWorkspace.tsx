@@ -17,6 +17,29 @@ import { computeReleaseDrilldowns } from '../../metrics/releaseDrilldown'
 import { computeReleaseFrequency } from '../../metrics/releaseFrequency'
 import { computeReleaseTimeline } from '../../metrics/releaseTimeline'
 import { buildReleaseKpis } from './releaseKpis'
+import {
+  buildDataTable,
+  formatTableCount,
+  formatTableDate,
+  formatTableDecimal,
+} from '../../utils/chartTables'
+
+/**
+ * Cumulative gain at (or before) a day offset, from the same curve arrays the
+ * adoption chart draws. `null` when the curve ends before that offset — the
+ * table must not invent a value the chart does not have.
+ */
+function adoptionGainAt(
+  curve: { days: number[]; gains: number[] },
+  day: number
+): number | null {
+  let gain: number | null = null
+  for (let index = 0; index < curve.days.length; index += 1) {
+    if (curve.days[index] > day) break
+    gain = curve.gains[index]
+  }
+  return gain
+}
 
 /**
  * Releases workspace — "Which releases created growth?" (P0 §5.4, P4).
@@ -84,6 +107,95 @@ export default function ReleasesWorkspace() {
     [impacts, frequency, cadence]
   )
 
+  // Tabular alternatives for every chart in this workspace (P9-05).
+  const rankingTable = useMemo(
+    () =>
+      buildDataTable(
+        'Release impact ranking',
+        [
+          { key: 'version', label: 'Version' },
+          { key: 'published', label: 'Published' },
+          { key: 'gained', label: 'Installs gained', align: 'end' },
+          { key: 'perDay', label: 'Installs per day', align: 'end' },
+          { key: 'days', label: 'Days as newest release', align: 'end' },
+        ],
+        impacts.map((impact) => [
+          impact.version,
+          formatTableDate(impact.publishedAt),
+          formatTableCount(impact.installsGained),
+          formatTableDecimal(impact.installsPerDay, 1),
+          formatTableCount(impact.daysElapsed),
+        ])
+      ),
+    [impacts]
+  )
+
+  const timelineTable = useMemo(
+    () =>
+      buildDataTable(
+        'Release timeline',
+        [
+          { key: 'version', label: 'Version' },
+          { key: 'start', label: 'Window start' },
+          { key: 'end', label: 'Window end' },
+          { key: 'days', label: 'Days active', align: 'end' },
+          { key: 'gained', label: 'Installs gained', align: 'end' },
+        ],
+        timeline.map((window) => [
+          window.version,
+          formatTableDate(window.publishedAt),
+          formatTableDate(window.windowEndAt),
+          formatTableCount(window.durationDays),
+          formatTableCount(window.installsGained),
+        ])
+      ),
+    [timeline]
+  )
+
+  const frequencyTable = useMemo(
+    () =>
+      buildDataTable(
+        'Release frequency',
+        [
+          { key: 'month', label: 'Month' },
+          { key: 'count', label: 'Releases', align: 'end' },
+          { key: 'versions', label: 'Versions' },
+          { key: 'interval', label: 'Average interval (days)', align: 'end' },
+        ],
+        frequency.months.map((month) => [
+          month.yearMonth,
+          formatTableCount(month.count),
+          month.versions.length > 0 ? month.versions.join(', ') : '—',
+          formatTableDecimal(month.rollingAvgInterval, 1),
+        ])
+      ),
+    [frequency]
+  )
+
+  const adoptionTable = useMemo(
+    () =>
+      buildDataTable(
+        'Release adoption',
+        [
+          { key: 'version', label: 'Version' },
+          { key: 'days', label: 'Days followed', align: 'end' },
+          { key: 'day7', label: 'Gain by day 7', align: 'end' },
+          { key: 'day14', label: 'Gain by day 14', align: 'end' },
+          { key: 'day30', label: 'Gain by day 30', align: 'end' },
+          { key: 'day90', label: 'Gain by day 90', align: 'end' },
+        ],
+        adoption.curves.map((curve) => [
+          curve.version,
+          formatTableCount(curve.followUpDays),
+          formatTableCount(adoptionGainAt(curve, 7)),
+          formatTableCount(adoptionGainAt(curve, 14)),
+          formatTableCount(adoptionGainAt(curve, 30)),
+          formatTableCount(adoptionGainAt(curve, 90)),
+        ])
+      ),
+    [adoption]
+  )
+
   return (
     <WorkspaceShell>
       {releasesLoading ? (
@@ -96,6 +208,7 @@ export default function ReleasesWorkspace() {
             title="Release impact ranking"
             measure="releaseInstallsGained"
             description="Installs gained while each version was the newest release. The top three releases are highlighted."
+            dataTable={rankingTable}
           >
             <ReleaseRankingChart impacts={impacts} />
           </SectionCard>
@@ -105,6 +218,7 @@ export default function ReleasesWorkspace() {
               title="Release timeline"
               measure="releaseTimeline"
               description="Each bar is the span in which that version was the newest release, so the active version is visible for any date."
+              dataTable={timelineTable}
             >
               <ReleaseTimelineChart windows={timeline} asOfMs={lastDataPointMs} />
             </SectionCard>
@@ -113,6 +227,7 @@ export default function ReleasesWorkspace() {
               title="Release frequency"
               measure="releaseFrequency"
               description="Releases per month in the selected range, with the average interval between consecutive releases."
+              dataTable={frequencyTable}
             >
               <ReleaseFrequencyChart frequency={frequency} />
             </SectionCard>
@@ -122,6 +237,7 @@ export default function ReleasesWorkspace() {
             title="Release adoption"
             measure="releaseAdoption"
             description="Cumulative installs gained since each release, cut off at the next release or at 90 days."
+            dataTable={adoptionTable}
           >
             <ReleaseAdoptionCurves result={adoption} />
           </SectionCard>

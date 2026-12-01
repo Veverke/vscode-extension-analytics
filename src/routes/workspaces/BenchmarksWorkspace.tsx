@@ -23,6 +23,12 @@ import { resolvePrimaryCategory } from '../../utils/category'
 import type { BenchmarkPeer } from '../../types/schema'
 import { buildBenchmarkKpis } from './benchmarkKpis'
 import { buildBenchmarkTarget } from './benchmarkTarget'
+import {
+  buildDataTable,
+  formatTableCount,
+  formatTableDecimal,
+  formatTablePercent,
+} from '../../utils/chartTables'
 
 /**
  * Benchmarks workspace — "How do I compare to others?" (P7-14/P7-15).
@@ -75,6 +81,30 @@ export default function BenchmarksWorkspace() {
   const hasSnapshots = snapshots.length > 0
   const participantCount = quality.peerCount
 
+  // Positioning bubbles as a table (P9-05): the scatter alone is unreadable
+  // with a screen reader, so the same points are listed with their numbers.
+  const positioningTable = useMemo(
+    () =>
+      buildDataTable(
+        'Extension positioning',
+        [
+          { key: 'extension', label: 'Extension' },
+          { key: 'installs', label: 'Installs', align: 'end' },
+          { key: 'growth', label: 'Growth', align: 'end' },
+          { key: 'rating', label: 'Rating', align: 'end' },
+          { key: 'ratingCount', label: 'Ratings', align: 'end' },
+        ],
+        matrix.points.map((point) => [
+          point.isTarget ? `${point.displayName} (you)` : point.displayName,
+          formatTableCount(point.installs),
+          formatTablePercent(point.growthPercent),
+          formatTableDecimal(point.rating),
+          formatTableCount(point.ratingCount),
+        ])
+      ),
+    [matrix.points]
+  )
+
   return (
     <WorkspaceShell>
       {loading && (
@@ -121,6 +151,7 @@ export default function BenchmarksWorkspace() {
             measure="benchmarkPositioning"
             description="Where this extension sits by installs (log scale) and growth inside its category. Quadrants split at the category medians."
             actions={<BenchmarkQualityBadge quality={quality} />}
+            dataTable={positioningTable}
           >
             <PositioningMatrix matrix={matrix} targetLabel={extension.displayName} />
           </SectionCard>

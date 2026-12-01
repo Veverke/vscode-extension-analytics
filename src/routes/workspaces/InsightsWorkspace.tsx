@@ -25,6 +25,7 @@ import { resolvePrimaryCategory } from '../../utils/category'
 import { extensionWorkspaceHref } from '../workspaces'
 import { buildBenchmarkTarget } from './benchmarkTarget'
 import { buildInsightsKpis } from './insightsKpis'
+import { buildDataTable, formatTableCount } from '../../utils/chartTables'
 
 /** Findings shown at L1 before the full feed. */
 const TOP_INSIGHT_COUNT = 3
@@ -122,6 +123,30 @@ export default function InsightsWorkspace() {
     [lifecycle, metrics.momentum, metrics.health, quality, insights.length]
   )
 
+  // Waterfall bars as a table (P9-05). Only offered when the waterfall could be
+  // computed — an empty table would claim the change had no contributors.
+  const waterfallTable = useMemo(
+    () =>
+      buildDataTable(
+        'Acceleration waterfall',
+        [
+          { key: 'contributor', label: 'Contributor' },
+          { key: 'basis', label: 'Basis' },
+          { key: 'value', label: 'Change in installs gained', align: 'end' },
+        ],
+        waterfall.contributors.map((contributor) => [
+          contributor.label,
+          contributor.kind === 'measured'
+            ? 'Measured'
+            : contributor.kind === 'estimate'
+              ? 'Estimate'
+              : 'Residual',
+          formatTableCount(contributor.value),
+        ])
+      ),
+    [waterfall.contributors]
+  )
+
   return (
     <WorkspaceShell>
       <KpiStrip kpis={kpis} ariaLabel="Insight key metrics" />
@@ -172,6 +197,7 @@ export default function InsightsWorkspace() {
         title="Acceleration waterfall"
         measure="accelerationWaterfall"
         description={`What changed between the last ${WATERFALL_THRESHOLDS.windowDays} days of install growth and the ${WATERFALL_THRESHOLDS.windowDays} days before. Measured channels and attribution estimates are labelled separately, and the residual makes the bars add up.`}
+        dataTable={waterfall.available ? waterfallTable : undefined}
       >
         <AccelerationWaterfallChart waterfall={waterfall} />
       </SectionCard>

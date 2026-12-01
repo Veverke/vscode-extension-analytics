@@ -69,3 +69,89 @@ export function filterByRange<T extends { ts: string }>(
     return Number.isFinite(ms) && ms >= cutoff;
   });
 }
+
+/**
+ * Longest series a line/area chart draws before it is downsampled.
+ *
+ * ~650 points (six months at a 6-hour cadence) render fine in Recharts, so the
+ * budget only kicks in for multi-year "All" ranges. Heatmaps and tables are
+ * never downsampled — they are the data, not a picture of it.
+ */
+export const MAX_CHART_POINTS = 800;
+
+/**
+ * Largest-Triangle-Three-Buckets downsampling.
+ *
+ * Keeps the first and last point plus, in every bucket, the point that
+ * preserves the visual shape (largest triangle area), so spikes and dips
+ * survive while the point count drops. Series that already fit, or that contain
+ * a value the accessor cannot turn into a finite number, are returned unchanged
+ * — a chart must never silently drop a point it could not measure.
+ */
+export function downsampleLttb<T extends { ts: string }>(
+  points: readonly T[],
+  maxPoints: number = MAX_CHART_POINTS,
+  getValue: (point: T) => number | null | undefined
+): T[] {
+  if (maxPoints < 3 || points.length <= maxPoints) return [...points];
+
+  const xs = points.map((point) => Date.parse(point.ts));
+  const ys = points.map((point) => getValue(point));
+  if (
+    xs.some((x) => !Number.isFinite(x)) ||
+    ys.some((y) => y === null || y === undefined || !Number.isFinite(y))
+  ) {
+    return [...points];
+  }
+
+  const values = ys as number[];
+  const sampled: T[] = [points[0]];
+  // The two endpoints are always kept, so the buckets only cover the middle.
+  const bucketCount = maxPoints - 2;
+  const bucketSize = (points.length - 2) / bucketCount;
+
+  let anchor = 0;
+  for (let bucket = 0; bucket < bucketCount; bucket += 1) {
+    const rangeStart = Math.floor(bucket * bucketSize) + 1;
+    const rangeEnd = Math.min(
+      points.length - 1,
+      Math.floor((bucket + 1) * bucketSize) + 1
+    );
+
+    // Average point of the next bucket — the third corner of the triangle.
+    const nextStart = rangeEnd;
+    const nextEnd = Math.min(
+      points.length,
+      Math.floor((bucket + 2) * bucketSize) + 1
+    );
+    let avgX = 0;
+    let avgY = 0;
+    const nextLength = Math.max(1, nextEnd - nextStart);
+    for (let index = nextStart; index < nextEnd; index += 1) {
+      avgX += xs[index];
+      avgY += values[index];
+    }
+    avgX /= nextLength;
+    avgY /= nextLength;
+
+    let bestArea = -1;
+    let bestIndex = rangeStart;
+    for (let index = rangeStart; index < Math.max(rangeEnd, rangeStart + 1); index += 1) {
+      const area = Math.abs(
+        (xs[anchor] - avgX) * (values[index] - values[anchor]) -
+          (xs[anchor] - xs[index]) * (avgY - values[anchor])
+      );
+      if (area > bestArea) {
+        bestArea = area;
+        bestIndex = index;
+      }
+    }
+
+    sampled.push(points[bestIndex]);
+    anchor = bestIndex;
+  }
+
+  sampled.push(points[points.length - 1]);
+  return sampled;
+}
+

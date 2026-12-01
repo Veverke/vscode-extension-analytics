@@ -9,6 +9,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { DataPoint } from '../../types/schema'
+import { MAX_CHART_POINTS, downsampleLttb } from '../../utils/range'
 import { formatDate } from '../../utils/normalize'
 import { EMPTY_DATA_MESSAGE } from './InstallsChart'
 
@@ -23,7 +24,14 @@ interface RatingChartPoint {
 }
 
 export function buildChartData(data: DataPoint[]): RatingChartPoint[] {
-  return data.map(point => ({
+  // Rating is the shaped series; an unrated snapshot leaves the series
+  // untouched rather than being dropped (P9-06).
+  const visible = downsampleLttb(
+    data,
+    MAX_CHART_POINTS,
+    (point) => point.marketplace.averageRating
+  )
+  return visible.map(point => ({
     ts: new Date(point.ts).getTime(),
     rating: point.marketplace.averageRating ?? null,
     ratingCount: point.marketplace.ratingCount,

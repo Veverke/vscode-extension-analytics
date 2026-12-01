@@ -1,5 +1,5 @@
 import { Outlet, useLocation, useParams } from 'react-router-dom';
-import { useExtensions } from '../../hooks/useExtensions';
+import { useRegistry } from '../../contexts/RegistryContext';
 import { useExtensionData } from '../../hooks/useExtensionData';
 import { useReleaseData } from '../../hooks/useReleaseData';
 import { useEvents } from '../../hooks/useEvents';
@@ -53,10 +53,10 @@ export default function ExtensionWorkspaceLayout() {
   const { range } = useRangeParam();
 
   const {
-    extensions,
+    all: extensions,
     loading: extensionsLoading,
     error: extensionsError,
-  } = useExtensions();
+  } = useRegistry();
   const { data, loading: dataLoading, error: dataError } = useExtensionData(extensionId);
   const { releases, loading: releasesLoading } = useReleaseData(extensionId);
   const { events } = useEvents();

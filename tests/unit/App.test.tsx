@@ -55,6 +55,7 @@ describe('App', () => {
   it('shows loading indicator while fetching', () => {
     vi.spyOn(useExtensionsModule, 'useExtensions').mockReturnValue({
       extensions: [],
+      all: [],
       loading: true,
       error: null,
     })
@@ -67,6 +68,7 @@ describe('App', () => {
   it('shows error message on fetch failure', () => {
     vi.spyOn(useExtensionsModule, 'useExtensions').mockReturnValue({
       extensions: [],
+      all: [],
       loading: false,
       error: 'Network error',
     })
@@ -79,6 +81,7 @@ describe('App', () => {
   it('provides context and renders child routes on success', () => {
     vi.spyOn(useExtensionsModule, 'useExtensions').mockReturnValue({
       extensions: fixtureExtensions,
+      all: fixtureExtensions,
       loading: false,
       error: null,
     })
@@ -95,6 +98,7 @@ describe('App — username state', () => {
     vi.restoreAllMocks()
     vi.spyOn(useExtensionsModule, 'useExtensions').mockReturnValue({
       extensions: fixtureExtensions,
+      all: fixtureExtensions,
       loading: false,
       error: null,
     })

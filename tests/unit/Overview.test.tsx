@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import Overview from '../../src/routes/Overview'
 import { ExtensionsContext } from '../../src/contexts/ExtensionsContext'
+import { RegistryContext, type RegistryValue } from '../../src/contexts/RegistryContext'
 import { UserContext } from '../../src/contexts/UserContext'
 import type { ExtensionEntry } from '../../src/types/schema'
 import extensionsMulti from '../../fixtures/data/extensions-multi.json'
@@ -51,13 +52,20 @@ function mockFetchForMulti() {
   )
 }
 
+/** Registry published by `App` for the portfolio page. */
+function asRegistry(extensions: ExtensionEntry[]): RegistryValue {
+  return { scoped: extensions, all: extensions, loading: false, error: null }
+}
+
 function renderOverview(extensions: ExtensionEntry[] = multiExtensions) {
   return render(
     <MemoryRouter initialEntries={['/']}>
       <UserContext.Provider value={{ username: 'Veverke', setUsername: () => {}, clearUsername: () => {} }}>
-        <ExtensionsContext.Provider value={extensions}>
-          <Overview />
-        </ExtensionsContext.Provider>
+        <RegistryContext.Provider value={asRegistry(extensions)}>
+          <ExtensionsContext.Provider value={extensions}>
+            <Overview />
+          </ExtensionsContext.Provider>
+        </RegistryContext.Provider>
       </UserContext.Provider>
     </MemoryRouter>
   )
@@ -330,9 +338,11 @@ describe('Overview', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <UserContext.Provider value={{ username: 'Veverke', setUsername: () => {}, clearUsername: () => {} }}>
-          <ExtensionsContext.Provider value={singleExt}>
-            <Overview />
-          </ExtensionsContext.Provider>
+          <RegistryContext.Provider value={asRegistry(singleExt)}>
+            <ExtensionsContext.Provider value={singleExt}>
+              <Overview />
+            </ExtensionsContext.Provider>
+          </RegistryContext.Provider>
         </UserContext.Provider>
       </MemoryRouter>
     )
@@ -360,9 +370,11 @@ describe('Overview', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <UserContext.Provider value={{ username: 'new-user', setUsername: () => {}, clearUsername: () => {} }}>
-          <ExtensionsContext.Provider value={[]}>
-            <Overview />
-          </ExtensionsContext.Provider>
+          <RegistryContext.Provider value={{ scoped: [], all: multiExtensions, loading: false, error: null }}>
+            <ExtensionsContext.Provider value={[]}>
+              <Overview />
+            </ExtensionsContext.Provider>
+          </RegistryContext.Provider>
         </UserContext.Provider>
       </MemoryRouter>
     )
@@ -405,13 +417,15 @@ describe('Overview navigation and empty-state actions', () => {
     return render(
       <MemoryRouter initialEntries={['/']}>
         <UserContext.Provider value={{ username: 'Veverke', setUsername: () => {}, clearUsername: () => {} }}>
-          <ExtensionsContext.Provider value={multiExtensions}>
-            <Routes>
-              <Route path="/" element={<Overview />} />
-              <Route path="/extension/:id" element={<div>Extension detail route</div>} />
-              <Route path="/extension/:id/overview" element={<div>Extension overview route</div>} />
-            </Routes>
-          </ExtensionsContext.Provider>
+          <RegistryContext.Provider value={asRegistry(multiExtensions)}>
+            <ExtensionsContext.Provider value={multiExtensions}>
+              <Routes>
+                <Route path="/" element={<Overview />} />
+                <Route path="/extension/:id" element={<div>Extension detail route</div>} />
+                <Route path="/extension/:id/overview" element={<div>Extension overview route</div>} />
+              </Routes>
+            </ExtensionsContext.Provider>
+          </RegistryContext.Provider>
         </UserContext.Provider>
       </MemoryRouter>
     )
@@ -461,12 +475,14 @@ describe('Overview navigation and empty-state actions', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <UserContext.Provider value={{ username: '', setUsername: () => {}, clearUsername: () => {} }}>
-          <ExtensionsContext.Provider value={[]}>
-            <Routes>
-              <Route path="/" element={<Overview />} />
-              <Route path="/extension/:id" element={<div>Extension detail route</div>} />
-            </Routes>
-          </ExtensionsContext.Provider>
+          <RegistryContext.Provider value={asRegistry(multiExtensions)}>
+            <ExtensionsContext.Provider value={[]}>
+              <Routes>
+                <Route path="/" element={<Overview />} />
+                <Route path="/extension/:id" element={<div>Extension detail route</div>} />
+              </Routes>
+            </ExtensionsContext.Provider>
+          </RegistryContext.Provider>
         </UserContext.Provider>
       </MemoryRouter>
     )

@@ -8,7 +8,9 @@ Analytics dashboard for tracking VS Code extension metrics over time.
 
 ## Documentation
 
-- **User Guide** — a comprehensive guide covering the dashboard, charts, metrics, and troubleshooting: [docs/user-guide.md](docs/user-guide.md)
+- **User Guide** — a comprehensive guide covering the dashboard, workspaces, charts, metrics, and troubleshooting: [docs/user-guide.md](docs/user-guide.md)
+- **Architecture** — data flow, workspace routing, contexts, metrics modules, and test strategy: [docs/architecture.md](docs/architecture.md)
+- **Release notes 2.0.0** — what changed in the workspace redesign and how to roll it out: [docs/release-notes-2.0.0.md](docs/release-notes-2.0.0.md)
 - **Workspace layout v2 plan** — phased plan for the sidebar + analytics-workspaces redesign: [docs/new-layout-work-plan.md](docs/new-layout-work-plan.md)
 - **Phase 0 decision record** — verified Marketplace contract, benchmark category decision, frozen routes/view models/formulas, fixture plan: [docs/decisions/p0-discovery-and-decisions.md](docs/decisions/p0-discovery-and-decisions.md)
 
@@ -18,6 +20,7 @@ Analytics dashboard for tracking VS Code extension metrics over time.
 
 | Feature | Description |
 |---|---|
+| **Seven analytics workspaces** | Overview, Growth, Releases, Forecasting, Benchmarks, GitHub, Insights — one question each, with L1/L2/L3 depth |
 | **Multi-registry data** | Collects from both VS Marketplace and Open VSX |
 | **GitHub stats** | Stars, forks, and community contributions per extension |
 | **Time-series charts** | Install counts, ratings, and daily/weekly velocity over time |
@@ -28,8 +31,15 @@ Analytics dashboard for tracking VS Code extension metrics over time.
 | **Release impact** | Installs-gained bars per release with a daily-install-average line |
 | **Event annotations** | Developer-defined events (blog posts, launches) overlaid on charts |
 | **Momentum score** | Weighted composite ranking (velocity + acceleration + recency) |
+| **Health score** | 0–100 composite of growth, quality, community, and data freshness, with a written explanation |
+| **Forecast cone** | 50/80/95 % prediction bands, model comparison (linear/exponential/polynomial), goal ETA, 30-day backtest |
+| **Category benchmarks** | Percentiles, positioning matrix, growth leaderboard, and a peer table from weekly category snapshots |
+| **Correlation & burst** | Weekly stars-vs-installs correlation with a star-lead sweep, plus a normalized contribution burst overlay |
+| **Rule-based insights** | Ranked findings with lifecycle stage, spike investigation, acceleration waterfall, and data-quality report |
 | **Monthly statistics** | Per-month rollups with install gains, average rating, and export to CSV/JSON |
 | **Competitor analysis** | Compare your extension's installs, rating, and GitHub stars against similar extensions |
+| **Accessibility** | Skip link, keyboard sorting with `aria-sort`, data tables for every chart, focus-visible rings, reduced-motion support |
+| **Lazy workspaces** | Each workspace is its own chunk with an error boundary, so a failure never blanks the shell |
 | **Auto-discovery** | Automatically find all VS Code extensions in a GitHub account |
 | **Track requests** | Request extension tracking via pre-filled GitHub issues |
 | **Session management** | Username persistence, switch user, clear session |
@@ -220,21 +230,41 @@ View all tracked extensions in a sortable table with:
 - Momentum scores for ranking.
 - User-scoped filtering: see only extensions you requested, or all extensions.
 
-### 5. Extension Detail
+### 5. Extension Workspaces
 
-Click any extension to see:
-- **Installs chart** with Marketplace vs Open VSX lines, projection lines, and peak markers.
-- **Rating chart** over time.
-- **Growth Velocity chart** with acceleration signal.
-- **GitHub chart** — stars, forks, and contributions over time.
-- **30-day projections** with confidence indicators (R²) and adjustable horizon.
-- **Peak markers** — vertical reference lines at detected spike events.
-- **Release impact chart** — installs gained per release (bars) with the daily install average overlaid as a separate line.
-- **Release impact table** — installs gained per version, sorted by impact, plus release cadence (average days between releases and the longest hiatus).
-- **Event annotations** — dashed lines for developer-defined events.
-- **Metrics panel** — momentum score, velocity, acceleration, projection.
-- **Monthly Statistics** — per-month install gains, average rating, with CSV/JSON export.
-- **Competitor analysis** — compare against other extensions from the Marketplace.
+Every extension opens a shared shell (header, extension switcher, workspace
+navigation, range picker) with **seven workspaces**, each answering one
+question:
+
+| Workspace | Question it answers | Level 1 content |
+|---|---|---|
+| **Overview** | How is my extension doing today? | Health score, momentum gauge, milestone progress, KPI strip, install and rating trends, top insights |
+| **Growth** | How fast am I growing? | Growth KPIs, install history, cohort heatmap, growth funnel, milestone velocity, install spikes, velocity, monthly detail with exports |
+| **Releases** | Which releases created growth? | Release KPIs, impact ranking, active-window timeline, release frequency, adoption curves, version table, per-release drill-down |
+| **Forecasting** | Where am I headed? | Forecast KPIs, install forecast cone with 50/80/95 % levels, model comparison, goal predictor, 30-day backtest |
+| **Benchmarks** | How do I compare to others? | Category and percentile KPIs, positioning matrix, category percentiles, growth leaderboard, sortable peer table, live competitor comparison |
+| **GitHub** | Is community activity generating installs? | Star/fork/contribution chart, stars-vs-installs scatter, correlation with star lead, contribution burst, contribution breakdown, repository health |
+| **Insights** | Explain the data for me. | Lifecycle stage with evidence, top insights, growth-quality verdict, acceleration waterfall, spike investigation, data-quality report, filterable insight feed |
+
+Every workspace has three levels: **L1** (answer without scrolling), **L2**
+(charts and evidence), and **L3** (collapsible methodology, full tables,
+exports). The `?range=` selection follows you across workspaces, and every
+chart has a **“View data table”** toggle that exposes the plotted numbers as a
+plain table.
+
+Legacy `/extension/:id` links still work — they redirect to the Overview
+workspace and keep the query string.
+
+#### Accessibility and performance
+
+- Keyboard-only operation: a **Skip to main content** link, focus-visible rings
+  on every control, sortable table headers exposed through `aria-sort`, and a
+  mobile drawer that closes with <kbd>Esc</kbd>.
+- Charts pair their picture with a data table; colour is never the only signal.
+- `prefers-reduced-motion` disables all non-essential animation.
+- Every workspace is lazy-loaded, so the first route loads the shell plus one
+  workspace instead of all seven chart bundles.
+- The app works at 390 px wide (mobile drawer + single-column layout).
 
 ---
 
@@ -277,14 +307,16 @@ npm install
 │   └── storage.ts        # JSON file read/write helpers
 ├── data/                 # Time-series data (committed by collector)
 ├── src/                  # Frontend React application
-│   ├── components/       # Reusable UI components
-│   ├── contexts/         # React contexts (UserContext, ExtensionsContext)
+│   ├── components/       # Reusable UI components (cards, charts, layout, ui)
+│   ├── contexts/         # User, registry (scoped/all), and workspace contexts
 │   ├── hooks/            # Custom React hooks
-│   ├── metrics/          # Analytics computation modules
-│   ├── routes/           # Page-level route components
-│   ├── styles/           # CSS styles
+│   ├── metrics/          # Pure analytics modules (one file per measure)
+│   ├── routes/           # Router table, portfolio page, and workspace routes
+│   │   ├── extension/    # Shared extension workspace shell and data loading
+│   │   └── workspaces/   # The seven workspaces + their KPI builders
+│   ├── styles/           # CSS styles (tokens, layout, charts, a11y)
 │   ├── types/            # TypeScript type definitions
-│   └── utils/            # Utility functions (dataLoader, githubApi)
+│   └── utils/            # dataLoader, range/downsampling, chart tables, APIs
 ├── tests/                # Test suites
 │   ├── e2e/              # Playwright end-to-end tests
 │   ├── unit/             # Vitest unit tests
@@ -292,28 +324,49 @@ npm install
 ├── extension/            # VS Code extension (webview wrapper)
 │   ├── extension.ts      # Extension activation & webview provider
 │   ├── webview/          # Webview assets
-│   └── vscode-extension-analytics-1.0.0.vsix  # Packaged extension
+│   └── out/              # Compiled extension + bundled webview (build output)
 └── fixtures/data/        # Test fixture data
 ```
+
+### Screenshots
+
+This repository intentionally ships no binary screenshots: every view is a route
+you can open yourself, and images go stale faster than the docs. To see the
+product, run `npm run dev` and open:
+
+| View | Route |
+|---|---|
+| Portfolio | `#/overview` |
+| Extension workspace | `#/extension/<publisher>.<name>/overview` (then `growth`, `releases`, `forecasts`, `benchmarks`, `github`, `insights`) |
+
+The route map in [docs/architecture.md](docs/architecture.md) lists every
+workspace with the modules it renders.
 
 ---
 
 ## Testing
 
 ```bash
-# Unit tests (Vitest — 90% coverage threshold)
+# Unit + component tests (Vitest — ≥90 % lines/functions/statements, ≥88.6 % branches)
 npm run test
+npm run test -- --coverage
 
-# E2E tests (Playwright — requires dev server)
+# E2E tests (Playwright — starts the dev server itself)
 npm run test:e2e
+
+# Lint, type-check, build, and the VSIX
+npm run lint
+npm run build
+npm run vsix
 ```
 
-The project maintains ≥90% code coverage across all modules. Tests cover:
+The project maintains ≥90 % coverage across all modules. Tests cover:
 - **Collector:** Issue parsing, validation, dedup, registry operations, GitHub API pagination.
 - **Frontend hooks:** Data fetching, loading/error/empty states, unmount cancellation.
-- **Metrics:** Velocity, acceleration, momentum, peaks, projections, release correlation.
-- **Data loading:** Browser vs webview context detection, bundled vs fallback URLs, error tolerance.
-- **E2E:** Overview dashboard, extension detail, analytics features, issue flow, annotations.
+- **Metrics:** Velocity, acceleration, momentum, peaks, projections, releases, cohorts, health, forecasts, benchmarks, correlation, lifecycle, waterfall, data quality, insights.
+- **Workspaces:** every workspace renders its L1/L2/L3 content, its data tables, and its error/empty states.
+- **Accessibility (E2E):** skip link, keyboard sorting (`aria-sort`), a data table for every chart, reduced motion, and the mobile drawer.
+- **E2E:** shell, portfolio, all seven workspaces, issue flow, annotations, benchmarks, forecasts, insights.
 
 ---
 

@@ -4,7 +4,7 @@
 >
 > **Goal:** evolve the app from a single-page metrics dashboard into a workspace-oriented VS Code Extension Intelligence platform.
 >
-> **Status:** P0–P7 ✅ Completed 2026-12-01 — P8 ready to start  
+> **Status:** P0–P9 ✅ Completed 2026-12-01 — v2.0.0 shipped  
 > **Target branch:** `new-layout-ver-2.0.0`  
 > **Last updated:** 2026-12-01
 
@@ -57,7 +57,7 @@ P4, P5, P6 branch off P1 and may be ordered in any order after P1. P7’s collec
 | P6    | ✅ Completed   | 5–7 d    | P1            | GitHub workspace                                        | §10 / Phase 6 |
 | P7    | ✅ Completed   | 11–14 d  | P0, P1        | Benchmarks collector + UI                               | §10 / Phase 7 |
 | P8    | ✅ Completed   | 7–9 d    | P2–P7         | Insights workspace                                      | §10 / Phase 8 |
-| P9    | ⬜ Not started | 5–7 d    | All           | Polish, a11y, docs, VSIX                                | §10 / Phase 9 |
+| P9    | ✅ Completed   | 5–7 d    | All           | Polish, a11y, docs, VSIX                                | §10 / Phase 9 |
 
 Status values: ⬜ Not started · 🟨 In progress · 🟦 Blocked · ✅ Done · ⏸️ Paused.
 
@@ -2924,7 +2924,7 @@ Per-module coverage of the new code: `dataQuality.ts` 100 %, `lifecycle.ts` 98.8
 
 ### Phase 9 — Polish, performance, accessibility, docs (5–7 days)
 
-**Status:** ⬜ Not started · **Estimate:** 5–7 d · **Prerequisites:** All phases
+**Status:** ✅ Completed 2026-12-01 · **Estimate:** 5–7 d · **Prerequisites:** All phases
 
 **Tasks**
 
@@ -2984,6 +2984,133 @@ Per-module coverage of the new code: `dataQuality.ts` 100 %, `lifecycle.ts` 98.8
 **Demo / exit gate**
 
 - Full product walkthrough, accessibility pass, and VSIX verification.
+
+#### Phase 9 completion report (2026-12-01)
+
+**Files added**
+
+- `src/contexts/RegistryContext.ts` — `{ scoped, all, loading, error }` plus the pure
+  `filterRegistryForUser` used by the single loader.
+- `src/components/ui/ErrorBoundary.tsx` — route-level boundary with a labelled
+  fallback, `onError` hook, and a "Try again" reset.
+- `src/components/ui/ChartDataTable.tsx` — the one "View data table" disclosure used by
+  every chart (`aria-expanded`/`aria-controls`, table unmounted while collapsed).
+- `src/utils/chartTables.ts` — typed `DataTableSpec` builders (`installSeriesTable`,
+  `ratingSeriesTable`, `githubSeriesTable`, `velocitySeriesTable`, `buildDataTable`,
+  UTC date/number/percent formatters with an explicit `—` placeholder).
+- Tests: `chartTables.test.ts`, `ChartDataTable.test.tsx`, `ErrorBoundary.test.tsx`,
+  `RegistryContext.test.tsx`, `downsample.test.ts`, `appRoutes.test.tsx`,
+  `tests/e2e/accessibility.spec.ts` (10 tests).
+- Docs: `docs/release-notes-2.0.0.md` (release notes + rollout/rollback checklist).
+
+**Files changed**
+
+- `src/routes/appRoutes.tsx` — `React.lazy` per workspace, one `WorkspaceRoute` that
+  wraps the chunk in an `ErrorBoundary` keyed by pathname plus a `Suspense` fallback;
+  the legacy index redirect and not-found route are unchanged.
+- `src/main.tsx` — app-level `ErrorBoundary` as the last line of defence.
+- `src/App.tsx`, `src/hooks/useExtensions.ts` — one registry fetch returning
+  `{ extensions (scoped), all, loading, error }`; `App` publishes it through
+  `RegistryContext` (and keeps `ExtensionsContext` as the scoped view).
+  `ExtensionWorkspaceLayout` and `routes/Overview.tsx` now read the context instead of
+  loading `data/extensions.json` again.
+- `src/components/Layout.tsx` — skip link + `<main id="main-content" tabIndex={-1}>`
+  (focus moved with a click handler because the app is a hash router).
+- `src/components/ui/SectionCard.tsx`, `ChartFrame.tsx` — optional `dataTable` prop.
+- All seven workspaces — a data-table spec for every chart (installs, rating, funnel,
+  milestones, velocity, release ranking/timeline/frequency/adoption, goal projection,
+  GitHub signals/scatter/burst, positioning matrix, waterfall).
+- `src/components/charts/ForecastConeChart.tsx` — the ad-hoc `<details>` table replaced
+  by `ChartDataTable`, so the cone uses the same disclosure as every other chart.
+- `src/components/charts/{InstallsChart,RatingChart,GitHubChart}.tsx` — LTTB
+  downsampling above `MAX_CHART_POINTS` (800); below it the series is untouched.
+- `src/utils/range.ts` — `MAX_CHART_POINTS` + `downsampleLttb` (largest-triangle-three-
+  buckets; returns the series unchanged when a value is unmeasurable).
+- `src/routes/Overview.tsx`, `src/components/cards/MonthlyTableCard.tsx` — sortable
+  headers are real buttons inside `<th>` with `aria-sort` (no `onClick` on `th`).
+- `src/styles/global.css` — skip link, global `:focus-visible`, sortable-header,
+  data-table, error-boundary and workspace-loading styles, and one global
+  `prefers-reduced-motion` block.
+- `package.json`, `extension/package.json` — version 2.0.0; `npm run vsix` now calls
+  `npx --no-install vsce package --no-dependencies` (the bare `vsce` was not on `PATH`).
+- `.gitignore` — `extension/*.vsix`.
+
+**Automated verification**
+
+| Command | Result |
+| ------- | ------ |
+| `npx tsc --noEmit` | clean |
+| `npm run lint` | clean |
+| `npm run test` | 1861 passed / 5 skipped (191 files) |
+| `npm run test -- --coverage` | 97.76 % statements · 91.85 % branches · 96.66 % functions · 98.68 % lines (thresholds met, none lowered) |
+| `npm run build` | built in 467 ms |
+| `npm run test:e2e` | 111 passed (includes the new `tests/e2e/accessibility.spec.ts`, 10 tests) |
+| `npm run build:extension` | webview bundled + `tsc -p extension/tsconfig.json` clean |
+| `npm run vsix` | packaged `vscode-extension-analytics-2.0.0.vsix` (63 files, 395 KB) |
+
+**Bundle evidence (P9-06)**
+
+```
+dist/assets/index-*.js                382.66 kB | gzip: 121.28 kB   (shell + router + portfolio)
+dist/assets/CartesianChart-*.js       341.01 kB | gzip: 101.43 kB   (shared Recharts chunk)
+dist/assets/OverviewWorkspace-*.js     13.14 kB | gzip:   4.14 kB
+dist/assets/GithubWorkspace-*.js       19.37 kB | gzip:   6.18 kB
+dist/assets/GrowthWorkspace-*.js       26.20 kB | gzip:   8.34 kB
+dist/assets/ForecastingWorkspace-*.js  32.74 kB | gzip:  10.31 kB
+dist/assets/ReleasesWorkspace-*.js     33.70 kB | gzip:   9.24 kB
+dist/assets/BenchmarksWorkspace-*.js   36.38 kB | gzip:  10.75 kB
+dist/assets/InsightsWorkspace-*.js     36.66 kB | gzip:  11.47 kB
+```
+
+The initial route loads the shell plus one workspace; the other six workspace chunks
+and the shared Recharts chunk are fetched on demand.
+
+**Manual checklist evidence**
+
+- Keyboard-only navigation: `accessibility.spec.ts` tabs to the skip link, enters main
+  with the URL unchanged, sorts the portfolio table with Enter, and opens/closes a
+  chart data table with Enter; `Layout` keeps `Esc` closing the mobile drawer.
+- 390 px layout: the drawer test runs at 390 × 844 and the CSS keeps the media queries
+  for `.chart-data-table__panel`, `.workspace-grid`, and the sidebar rail.
+- Reduced motion: the E2E test emulates `prefers-reduced-motion: reduce` and asserts the
+  computed animation/transition duration collapses to a single 0.01 ms frame.
+- Every chart has a data-table toggle: the E2E tour asserts at least one toggle per
+  workspace (overview, growth, releases, forecasts, github, insights) and opens it;
+  charts that are already tables (heatmap, leaderboard, peer table, monthly table) are
+  documented as such.
+- VSIX builds and opens: `npm run build:extension` and `npm run vsix` both succeed.
+- Old URLs and data files still work: `workspaces.spec.ts` covers the legacy redirect
+  and range preservation; no data file was renamed or rewritten.
+- Docs: `README.md`, `docs/user-guide.md`, `docs/architecture.md`, and
+  `docs/release-notes-2.0.0.md` describe all seven workspaces and every formula.
+- No regression: the full unit (1861) and E2E (111) suites pass.
+
+**Dev-rules notes**
+
+- **Single responsibility:** the table view models live in `src/utils/chartTables.ts`
+  (pure), the disclosure in `ChartDataTable`, the frame in `ChartFrame`/`SectionCard`,
+  and each workspace only composes them.
+- **No duplicated logic:** `installSeriesTable` / `ratingSeriesTable` /
+  `githubSeriesTable` / `velocitySeriesTable` reuse the same metrics the charts use
+  (`computeVelocity`), so a table cannot disagree with its chart; the registry filter
+  exists once (`filterRegistryForUser`) and is shared by the hook and the context.
+- **Honest data:** an unmeasurable value is `—`, never `0`; `downsampleLttb` returns the
+  full series when any value is unmeasurable; the waterfall table is only offered when
+  the waterfall could be computed.
+- **Explicit fallbacks, no hidden state:** `ErrorBoundary` never swallows an error
+  (React still logs it and `onError` is optional), and the workspace boundary is keyed
+  by pathname so navigation clears a previous failure.
+- **Performance:** lazy routes + a shared Recharts chunk + a documented point budget;
+  no speculative abstraction (LTTB is used by the three line charts that can actually
+  exceed the budget).
+- **Accepted technical debt (with follow-up):** the frozen P0 waterfall decomposition
+  (see the Phase 8 report) is unchanged and documented in the release notes as a known
+  limitation; changing it is a formula change and stays a separate follow-up.
+- **No screenshots:** the repository has never contained screenshot assets and no
+  browser-capture tooling is part of the build, so `README.md` documents the routes
+  instead of shipping stale images.
+
+---
 
 ## 11. Risks and Mitigations
 

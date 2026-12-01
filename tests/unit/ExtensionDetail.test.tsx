@@ -72,6 +72,7 @@ describe('Legacy /extension/:id route', () => {
     );
     mocks.useExtensions.mockReturnValue({
       extensions: [extension],
+      all: [extension],
       loading: false,
       error: null,
     });
@@ -107,13 +108,16 @@ describe('Legacy /extension/:id route', () => {
 
   it('renders the overview workspace content at the redirect target', async () => {
     renderRoute('/extension/test.ext/overview');
-    expect(await screen.findByText('StatsCards')).toBeInTheDocument();
+    // The workspace is lazy-loaded (P9-01), so the chunk has to resolve first.
+    expect(
+      await screen.findByText('StatsCards', undefined, { timeout: 5000 })
+    ).toBeInTheDocument();
     expect(screen.getByText('MetricsPanel')).toBeInTheDocument();
     expect(screen.getByText('RatingChart')).toBeInTheDocument();
   });
 
   it('shows "Extension not found" for an unknown extension', async () => {
-    mocks.useExtensions.mockReturnValue({ extensions: [], loading: false, error: null });
+    mocks.useExtensions.mockReturnValue({ extensions: [], all: [], loading: false, error: null });
     renderRoute('/extension/unknown.ext/overview');
     expect(await screen.findByText('Extension not found')).toBeInTheDocument();
   });

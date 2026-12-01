@@ -13,6 +13,7 @@ import type { ReferenceLineProps } from 'recharts'
 import { DataPoint } from '../../types/schema'
 import { ProjectionResult } from '../../metrics/projections'
 import { computeVelocity } from '../../metrics/velocity'
+import { MAX_CHART_POINTS, downsampleLttb } from '../../utils/range'
 import { formatDate } from '../../utils/normalize'
 
 export const EMPTY_DATA_MESSAGE = "No data yet — the collector hasn't run yet"
@@ -54,7 +55,14 @@ export function buildChartData(
   projections?: ProjectionResult[],
   openVsxProjections?: ProjectionResult[],
 ): InstallsChartPoint[] {
-  const realPoints: InstallsChartPoint[] = data.map(point => ({
+  // Multi-year "All" ranges are downsampled so the line stays responsive; the
+  // data-table alternative always lists every collected sample (P9-06).
+  const visible = downsampleLttb(
+    data,
+    MAX_CHART_POINTS,
+    (point) => point.marketplace.installs
+  )
+  const realPoints: InstallsChartPoint[] = visible.map(point => ({
     ts: new Date(point.ts).getTime(),
     installs: point.marketplace.installs,
     openVsxDownloads: point.openVsx?.downloads ?? null,

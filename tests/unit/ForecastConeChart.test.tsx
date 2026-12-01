@@ -115,7 +115,12 @@ describe('ForecastConeChart', () => {
 
     expect(container.querySelector('.recharts-responsive-container')).toBeInTheDocument()
     expect(screen.getByText(/the shaded area is the 80% band/)).toBeInTheDocument()
-    expect(screen.getByText('View data table')).toBeInTheDocument()
+
+    // The chart's data table lives behind the shared disclosure (P9-05).
+    expect(screen.queryByRole('table', { name: 'Forecast by month' })).not.toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('button', { name: /^view data table for Forecast by month/i })
+    )
     expect(screen.getByRole('table', { name: 'Forecast by month' })).toBeInTheDocument()
   })
 

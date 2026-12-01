@@ -17,6 +17,7 @@ import ChartFrame from '../../components/ui/ChartFrame';
 import CollapsibleSection from '../../components/ui/CollapsibleSection';
 import InsightList from '../../components/ui/InsightList';
 import WorkspaceShell from '../../components/ui/WorkspaceShell';
+import { installSeriesTable, ratingSeriesTable } from '../../utils/chartTables';
 
 /** Number of insights shown at L1 (the full feed lives in the Insights workspace). */
 const TOP_INSIGHT_COUNT = 3;
@@ -77,6 +78,7 @@ export default function OverviewWorkspace() {
           title="Installs over time"
           measure="marketplaceInstalls"
           description="Release and event markers show what shipped when."
+          dataTable={installSeriesTable(rangeData, 'Installs over time')}
         >
           <InstallsChart data={rangeData} annotations={annotations} />
         </ChartFrame>
@@ -87,6 +89,7 @@ export default function OverviewWorkspace() {
           title="Rating trend"
           description="Average rating and rating count over time."
           measure="averageRating"
+          dataTable={ratingSeriesTable(rangeData, 'Rating trend')}
         >
           <RatingChart data={rangeData} />
         </SectionCard>

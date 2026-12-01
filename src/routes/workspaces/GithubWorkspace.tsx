@@ -29,6 +29,11 @@ import {
   computeWeeklyDeltas,
 } from '../../metrics/timeSeries'
 import { buildGithubKpis } from './githubKpis'
+import {
+  buildDataTable,
+  formatTableCount,
+  githubSeriesTable,
+} from '../../utils/chartTables'
 
 /**
  * GitHub workspace — "Is community activity generating installs?" (P0 §5.7, P6).
@@ -130,6 +135,44 @@ export default function GithubWorkspace() {
     )
   }
 
+  // Tabular alternatives for every chart in this workspace (P9-05).
+  const signalTable = githubSeriesTable(
+    filteredData,
+    'Stars, forks, and contributions in the selected range'
+  )
+  const scatterTable = buildDataTable(
+    'Stars vs installs by week',
+    [
+      { key: 'week', label: 'Week' },
+      { key: 'stars', label: 'Star gains', align: 'end' },
+      { key: 'installs', label: 'Install gains', align: 'end' },
+    ],
+    aligned.map((week) => [
+      week.weekKey,
+      formatTableCount(week.a),
+      formatTableCount(week.b),
+    ])
+  )
+  const burstTable = buildDataTable(
+    'Contribution burst by week',
+    [
+      { key: 'week', label: 'Week' },
+      { key: 'installs', label: 'Installs', align: 'end' },
+      { key: 'stars', label: 'Stars', align: 'end' },
+      { key: 'commits', label: 'Commits', align: 'end' },
+      { key: 'contributions', label: 'Contributions', align: 'end' },
+      { key: 'releases', label: 'Releases', align: 'end' },
+    ],
+    burst.map((row) => [
+      row.weekKey,
+      formatTableCount(row.installs),
+      formatTableCount(row.stars),
+      formatTableCount(row.commits),
+      formatTableCount(row.contributions),
+      formatTableCount(row.releases),
+    ])
+  )
+
   return (
     <WorkspaceShell>
       <KpiStrip kpis={kpis} ariaLabel="GitHub key metrics" />
@@ -138,6 +181,7 @@ export default function GithubWorkspace() {
         title="Stars, forks, and contributions"
         measure="githubStars"
         description="Community signals collected alongside installs. Contributions exclude the repository owner, so the line measures outside engagement."
+        dataTable={signalTable}
       >
         <GitHubChart data={filteredData} />
       </SectionCard>
@@ -147,6 +191,7 @@ export default function GithubWorkspace() {
           title="Stars vs installs"
           measure="githubCorrelation"
           description="Weekly star gains against weekly install gains for the weeks both channels observed. One dot per ISO week."
+          dataTable={scatterTable}
         >
           <StarsVsInstallsScatter weeks={aligned} correlation={correlation} />
         </SectionCard>
@@ -164,6 +209,7 @@ export default function GithubWorkspace() {
         title="Contribution burst"
         measure="githubBurst"
         description="Normalized weekly deltas of installs, stars, commits, and total contributions, with releases on their own axis."
+        dataTable={burstTable}
       >
         <ContributionBurstChart rows={burst} />
       </SectionCard>

@@ -8,6 +8,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { DataPoint } from '../../types/schema'
+import { MAX_CHART_POINTS, downsampleLttb } from '../../utils/range'
 import { formatDate } from '../../utils/normalize'
 
 export const EMPTY_DATA_MESSAGE = "No GitHub data yet — the collector hasn't run yet"
@@ -28,8 +29,14 @@ interface GitHubChartPoint {
 }
 
 export function buildChartData(data: DataPoint[]): GitHubChartPoint[] {
-  return data
-    .filter((point): point is DataPoint & { github: NonNullable<DataPoint['github']> } => point.github != null)
+  const observed = data.filter(
+    (point): point is DataPoint & { github: NonNullable<DataPoint['github']> } =>
+      point.github != null
+  )
+  // Stars carry the shape; the forks/contribution lines share the timestamps,
+  // and the data-table alternative keeps full resolution (P9-06).
+  const visible = downsampleLttb(observed, MAX_CHART_POINTS, (point) => point.github.stars)
+  return visible
     .map(point => ({
       ts: new Date(point.ts).getTime(),
       stars: point.github.stars,

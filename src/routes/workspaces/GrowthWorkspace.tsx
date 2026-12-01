@@ -24,6 +24,13 @@ import { detectPeaks } from '../../metrics/peaks'
 import { detectInstallSpikes } from '../../metrics/spikes'
 import { computeVelocity } from '../../metrics/velocity'
 import { exportMonthlyCsv, exportMonthlyJson } from '../../utils/download'
+import {
+  buildDataTable,
+  formatTableCount,
+  formatTableDate,
+  installSeriesTable,
+  velocitySeriesTable,
+} from '../../utils/chartTables'
 import { measureTitle } from '../../metrics/measureDocs'
 import { extensionWorkspaceHref } from '../workspaces'
 import { buildGrowthKpis } from './growthKpis'
@@ -90,6 +97,46 @@ export default function GrowthWorkspace() {
 
   const insightsHref = extensionWorkspaceHref(extension.id, 'insights', location.search)
 
+  // Tabular alternatives for every chart in this workspace (P9-05).
+  const installTable = installSeriesTable(filteredData, 'Installs in the selected range')
+  const velocityTable = velocitySeriesTable(filteredData, 'Velocity in the selected range')
+  const funnelTable = buildDataTable(
+    'Growth funnel',
+    [
+      { key: 'bucket', label: 'Week starting' },
+      { key: 'marketplace', label: 'Marketplace installs', align: 'end' },
+      { key: 'openVsx', label: 'Open VSX downloads', align: 'end' },
+      { key: 'total', label: 'Additive total', align: 'end' },
+      { key: 'stars', label: 'Stars (signal)', align: 'end' },
+      { key: 'releases', label: 'Releases (signal)', align: 'end' },
+    ],
+    funnel.buckets.map((bucket) => [
+      bucket.startDate,
+      formatTableCount(bucket.marketplace),
+      formatTableCount(bucket.openVsx),
+      formatTableCount(bucket.total),
+      formatTableCount(bucket.starDelta),
+      formatTableCount(bucket.releases),
+    ])
+  )
+  const milestoneTable = buildDataTable(
+    'Milestone velocity',
+    [
+      { key: 'target', label: 'Install target', align: 'end' },
+      { key: 'reached', label: 'Reached' },
+      { key: 'crossed', label: 'Crossed on' },
+      { key: 'days', label: 'Days from first sample', align: 'end' },
+      { key: 'progress', label: 'Progress', align: 'end' },
+    ],
+    metrics.milestones.map((milestone) => [
+      formatTableCount(milestone.target),
+      milestone.reached ? 'Yes' : 'Not yet',
+      formatTableDate(milestone.crossedAt),
+      formatTableCount(milestone.daysFromStart),
+      `${Math.round(milestone.progressPct)}%`,
+    ])
+  )
+
   return (
     <WorkspaceShell>
       <KpiStrip kpis={kpis} ariaLabel="Growth key metrics" />
@@ -98,6 +145,7 @@ export default function GrowthWorkspace() {
         title="Installs"
         measure="marketplaceInstalls"
         description="Marketplace installs and Open VSX downloads for the selected range, with release and event markers. Projections live in the Forecasting workspace."
+        dataTable={installTable}
       >
         <InstallsChart
           data={filteredData}
@@ -131,6 +179,7 @@ export default function GrowthWorkspace() {
         title="Growth funnel"
         measure="growthFunnel"
         description="How much of the gain came from each channel? Marketplace and Open VSX are additive; stars and releases explain them."
+        dataTable={funnelTable}
       >
         <GrowthFunnelChart funnel={funnel} />
       </SectionCard>
@@ -140,6 +189,7 @@ export default function GrowthWorkspace() {
           title="Milestone velocity"
           measure="milestoneVelocity"
           description="How long each install target took to reach, interpolated between the samples that bracket it."
+          dataTable={milestoneTable}
         >
           <MilestoneVelocityChart milestones={metrics.milestones} />
         </SectionCard>
@@ -157,6 +207,7 @@ export default function GrowthWorkspace() {
         title="Growth Velocity"
         measure="velocity"
         description="Install growth velocity over the selected range."
+        dataTable={velocityTable}
       >
         <VelocityChart data={filteredData} />
       </SectionCard>

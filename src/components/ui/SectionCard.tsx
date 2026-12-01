@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import MeasureTooltip from '../annotations/MeasureTooltip';
+import ChartDataTable from './ChartDataTable';
 import type { MeasureKey } from '../../metrics/measureDocs';
+import type { DataTableSpec } from '../../utils/chartTables';
 
 interface Props {
   title: string;
@@ -14,6 +16,12 @@ interface Props {
    * title that explains what the measure is and how it is computed.
    */
   measure?: MeasureKey;
+  /**
+   * Tabular alternative for the chart in this section. Required for every
+   * section that draws a chart (P9-05): the numbers must be readable without
+   * seeing the picture.
+   */
+  dataTable?: DataTableSpec;
 }
 
 /**
@@ -27,6 +35,7 @@ export default function SectionCard({
   children,
   className,
   measure,
+  dataTable,
 }: Props) {
   return (
     <section
@@ -43,7 +52,10 @@ export default function SectionCard({
         </div>
         {actions && <div className="section-card__actions">{actions}</div>}
       </header>
-      <div className="section-card__body">{children}</div>
+      <div className="section-card__body">
+        {children}
+        {dataTable && <ChartDataTable spec={dataTable} />}
+      </div>
     </section>
   );
 }

@@ -14,6 +14,8 @@ import {
   type ConfidenceLevel,
   type ForecastCone,
 } from '../../metrics/forecastCone'
+import ChartDataTable from '../ui/ChartDataTable'
+import { buildDataTable, formatTableCount, formatTableDate } from '../../utils/chartTables'
 import { formatDate } from '../../utils/normalize'
 
 /**
@@ -232,31 +234,25 @@ export default function ForecastConeChart({ cone, history, level, onLevelChange 
         </ComposedChart>
       </ResponsiveContainer>
 
-      <details className="forecast-cone__table">
-        <summary>View data table</summary>
-        <table aria-label="Forecast by month">
-          <thead>
-            <tr>
-              <th scope="col">Day</th>
-              <th scope="col">Date</th>
-              <th scope="col">Expected</th>
-              <th scope="col">Lower</th>
-              <th scope="col">Upper</th>
-            </tr>
-          </thead>
-          <tbody>
-            {coneTableRows(cone).map((point) => (
-              <tr key={point.day}>
-                <td>{point.day}</td>
-                <td>{new Date(point.ms).toISOString().slice(0, 10)}</td>
-                <td>{Math.round(point.expected).toLocaleString('en-US')}</td>
-                <td>{Math.round(point.lower).toLocaleString('en-US')}</td>
-                <td>{Math.round(point.upper).toLocaleString('en-US')}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+      <ChartDataTable
+        spec={buildDataTable(
+          'Forecast by month',
+          [
+            { key: 'day', label: 'Day', align: 'end' },
+            { key: 'date', label: 'Date' },
+            { key: 'expected', label: 'Expected', align: 'end' },
+            { key: 'lower', label: 'Lower', align: 'end' },
+            { key: 'upper', label: 'Upper', align: 'end' },
+          ],
+          coneTableRows(cone).map((point) => [
+            point.day,
+            formatTableDate(new Date(point.ms).toISOString()),
+            formatTableCount(Math.round(point.expected)),
+            formatTableCount(Math.round(point.lower)),
+            formatTableCount(Math.round(point.upper)),
+          ])
+        )}
+      />
     </div>
   )
 }

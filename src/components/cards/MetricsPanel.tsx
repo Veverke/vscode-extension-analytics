@@ -102,7 +102,7 @@ export default function MetricsPanel({ data, projectionMonths = 1 }: Props) {
             <p className="metric-value" data-testid="metric-projection">
               {projectedValue.toLocaleString()} total
             </p>
-            <p className="metric-r2" title={measureTitle('projectionConfidence')}>
+            <p className="metric-r2" data-tooltip={measureTitle('projectionConfidence')}>
               +{newDownloads!.toLocaleString()} new · R²={linearProjection!.r2.toFixed(2)}
             </p>
           </>
@@ -121,7 +121,7 @@ export default function MetricsPanel({ data, projectionMonths = 1 }: Props) {
             <p className="metric-value" data-testid="metric-openvsx-projection">
               {openVsxProjected.toLocaleString()} total
             </p>
-            <p className="metric-r2" title={measureTitle('projectionConfidence')}>
+            <p className="metric-r2" data-tooltip={measureTitle('projectionConfidence')}>
               +{newOpenVsxDownloads!.toLocaleString()} new · R²={openVsxProjection!.r2.toFixed(2)}
             </p>
           </>

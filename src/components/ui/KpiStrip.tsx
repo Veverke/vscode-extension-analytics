@@ -28,7 +28,7 @@ export default function KpiStrip({ kpis, ariaLabel = 'Key metrics' }: Props) {
           key={kpi.id}
           className="kpi-card"
           data-kpi-id={kpi.id}
-          title={kpi.tooltip}
+          data-tooltip={kpi.tooltip}
         >
           <span className="kpi-card__label">
             {kpi.measure ? (

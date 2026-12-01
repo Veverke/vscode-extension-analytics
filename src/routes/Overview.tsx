@@ -296,43 +296,43 @@ export default function Overview() {
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('currentInstalls')}
-                  title={measureTitle('marketplaceInstalls')}
+                  data-tooltip={measureTitle('marketplaceInstalls')}
                 >
                   Installs{sortIndicator('currentInstalls')}
                 </th>
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('currentDownloads')}
-                  title={measureTitle('openVsxDownloads')}
+                  data-tooltip={measureTitle('openVsxDownloads')}
                 >
                   Downloads{sortIndicator('currentDownloads')}
                 </th>
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('health')}
-                  title={measureTitle('healthScore')}
+                  data-tooltip={measureTitle('healthScore')}
                 >
                   Health{sortIndicator('health')}
                 </th>
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('growth30d')}
-                  title={measureTitle('growth30d')}
+                  data-tooltip={measureTitle('growth30d')}
                 >
                   30d growth{sortIndicator('growth30d')}
                 </th>
-                <th title={measureTitle('sparkline')}>Trend</th>
+                <th data-tooltip={measureTitle('sparkline')}>Trend</th>
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('velocity')}
-                  title={measureTitle('velocity')}
+                  data-tooltip={measureTitle('velocity')}
                 >
                   Velocity{sortIndicator('velocity')}
                 </th>
                 <th
                   style={{ cursor: 'pointer' }}
                   onClick={() => handleSort('momentum')}
-                  title={measureTitle('momentumScore')}
+                  data-tooltip={measureTitle('momentumScore')}
                 >
                   Momentum{sortIndicator('momentum')}
                 </th>
@@ -366,7 +366,7 @@ export default function Overview() {
                           <HealthBadge
                             score={summary.health.score}
                             grade={summary.health.grade}
-                            title={summary.health.explanation}
+                            tooltip={summary.health.explanation}
                           />
                         ) : (
                           <span className="overview__cell-muted">—</span>
@@ -384,7 +384,7 @@ export default function Overview() {
                                   ? 'negative'
                                   : 'neutral'
                             }`}
-                            title={formatGrowthPercent(summary.growth30d)}
+                            data-tooltip={formatGrowthPercent(summary.growth30d)}
                           >
                             {formatGrowthPercent(summary.growth30d)}
                           </span>
@@ -430,7 +430,7 @@ export default function Overview() {
                           className="overview__error-icon"
                           role="img"
                           aria-label="error"
-                          title={message}
+                          data-tooltip={message}
                         >
                           ⚠️
                         </span>{' '}

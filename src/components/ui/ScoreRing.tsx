@@ -8,7 +8,7 @@ interface Props {
   /** `sm` for table cells, `md` for workspace cards. */
   size?: 'sm' | 'md';
   /** Tooltip text — typically the score explanation. */
-  title?: string;
+  tooltip?: string;
 }
 
 const RADIUS = 26;
@@ -36,7 +36,7 @@ export default function ScoreRing({
   label = 'Score',
   gradeLabel,
   size = 'md',
-  title,
+  tooltip,
 }: Props) {
   const value = Math.round(Math.max(0, Math.min(100, Number.isFinite(score) ? score : 0)));
   const offset = CIRCUMFERENCE * (1 - value / 100);
@@ -46,7 +46,7 @@ export default function ScoreRing({
       className={`score-ring score-ring--${size} score-ring--${scoreTone(value)}`}
       role="img"
       aria-label={`${label} ${value} out of 100`}
-      title={title}
+      data-tooltip={tooltip}
     >
       <svg className="score-ring__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
         <circle className="score-ring__track" cx="32" cy="32" r={RADIUS} />

@@ -112,7 +112,25 @@ describe('Layout', () => {
 
     expect(screen.getByText('Last run')).toBeInTheDocument()
     expect(screen.getByText('Next run')).toBeInTheDocument()
-    expect(screen.getByTitle('Schedule runs every 6 hours (00:00, 06:00, 12:00, 18:00 UTC)')).toBeInTheDocument()
+    expect(screen.getByText('Last run').closest('[data-tooltip]')).toHaveAttribute(
+      'data-tooltip',
+      'Schedule runs every 6 hours (00:00, 06:00, 12:00, 18:00 UTC)'
+    )
+    // The schedule is a highlighted group in the header.
+    expect(screen.getByRole('group', { name: 'Data collection schedule' })).toBeInTheDocument()
+  })
+
+  it('renders a live countdown to the next run', async () => {
+    vi.stubGlobal('fetch', mockFetchSuccess([{ ts: '2026-08-05T06:54:06.438Z' }]))
+    const { container } = renderLayout()
+
+    await waitFor(() => {
+      expect(container.querySelector('.app__collect-schedule-countdown')).not.toBeNull()
+    })
+
+    expect(
+      container.querySelector('.app__collect-schedule-countdown')?.textContent
+    ).toMatch(/^(in \d|due now)/)
   })
 
   it('renders em dash placeholders when no data is available', async () => {

@@ -53,7 +53,7 @@ export default function GrowthFunnelChart({ funnel }: Props) {
   const releaseBuckets = funnel.buckets.filter((bucket) => bucket.releases > 0)
 
   return (
-    <div className="growth-funnel" title={measureTitle('growthFunnel')}>
+    <div className="growth-funnel" data-tooltip={measureTitle('growthFunnel')}>
       <ResponsiveContainer width="100%" height={300}>
         <ComposedChart data={funnel.buckets} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(120, 140, 248, 0.1)" />

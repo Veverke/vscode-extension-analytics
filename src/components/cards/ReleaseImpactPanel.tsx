@@ -87,7 +87,7 @@ export default function ReleaseImpactPanel({ impacts, githubRepo }: Props) {
       <ReleaseImpactChart impacts={impacts} />
       <div className="release-cadence" role="group" aria-label="Release cadence">
         <div className="release-cadence__item">
-          <p className="release-cadence__label" title={measureTitle('releaseHiatus')}>Longest Hiatus</p>
+          <p className="release-cadence__label" data-tooltip={measureTitle('releaseHiatus')}>Longest Hiatus</p>
           <p className="release-cadence__value" data-testid="release-longest-hiatus">
             {longestHiatus ? formatDays(longestHiatus.days) : 'N/A'}
           </p>
@@ -100,7 +100,7 @@ export default function ReleaseImpactPanel({ impacts, githubRepo }: Props) {
           </p>
         </div>
         <div className="release-cadence__item">
-          <p className="release-cadence__label" title={measureTitle('releaseInterval')}>Avg. Release Interval</p>
+          <p className="release-cadence__label" data-tooltip={measureTitle('releaseInterval')}>Avg. Release Interval</p>
           <p className="release-cadence__value" data-testid="release-avg-interval">
             {averageDaysBetweenReleases !== null
               ? formatDays(Number(averageDaysBetweenReleases.toFixed(1)))
@@ -121,35 +121,35 @@ export default function ReleaseImpactPanel({ impacts, githubRepo }: Props) {
             <th
               style={{ cursor: 'pointer' }}
               onClick={() => handleSort('installsAtRelease')}
-              title={measureTitle('releaseInstallsAtRelease')}
+              data-tooltip={measureTitle('releaseInstallsAtRelease')}
             >
               Installs at Release{sortIndicator('installsAtRelease')}
             </th>
             <th
               style={{ cursor: 'pointer' }}
               onClick={() => handleSort('installsGained')}
-              title={measureTitle('releaseInstallsGained')}
+              data-tooltip={measureTitle('releaseInstallsGained')}
             >
               Installs Gained{sortIndicator('installsGained')}
             </th>
             <th
               style={{ cursor: 'pointer' }}
               onClick={() => handleSort('daysElapsed')}
-              title={measureTitle('releaseDaysActive')}
+              data-tooltip={measureTitle('releaseDaysActive')}
             >
               Days Active{sortIndicator('daysElapsed')}
             </th>
             <th
               style={{ cursor: 'pointer' }}
               onClick={() => handleSort('installsPerDay')}
-              title={measureTitle('releaseInstallsPerDay')}
+              data-tooltip={measureTitle('releaseInstallsPerDay')}
             >
               Installs/Day{sortIndicator('installsPerDay')}
             </th>
             <th
               style={{ cursor: 'pointer' }}
               onClick={() => handleSort('downloadsPerDay')}
-              title={measureTitle('releaseDownloadsPerDay')}
+              data-tooltip={measureTitle('releaseDownloadsPerDay')}
             >
               Downloads/Day{sortIndicator('downloadsPerDay')}
             </th>

@@ -36,7 +36,7 @@ export default function WorkspaceNav({
                   .join(' ')
               }
               aria-current={workspace.id === activeWorkspaceId ? 'page' : undefined}
-              title={`${workspace.label} — ${workspace.goal}`}
+              data-tooltip={`${workspace.label} — ${workspace.goal}`}
               onClick={onNavigate}
             >
               <span className="workspace-nav__icon" aria-hidden="true">

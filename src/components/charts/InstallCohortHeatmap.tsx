@@ -86,7 +86,7 @@ export default function InstallCohortHeatmap({ matrices, mode, onModeChange }: P
           >
             <thead>
               <tr>
-                <th scope="col" title={measureTitle('cohortInstalls')}>{matrix.columnHeading}</th>
+                <th scope="col" data-tooltip={measureTitle('cohortInstalls')}>{matrix.columnHeading}</th>
                 {matrix.columns.map((column) => (
                   <th key={column} scope="col">
                     {column}
@@ -97,7 +97,7 @@ export default function InstallCohortHeatmap({ matrices, mode, onModeChange }: P
             <tbody>
               {matrix.rows.map((row) => (
                 <tr key={row.key}>
-                  <th scope="row" title={row.title}>
+                  <th scope="row" data-tooltip={row.title}>
                     {row.label}
                   </th>
                   {row.cells.map((cell) => (
@@ -105,7 +105,7 @@ export default function InstallCohortHeatmap({ matrices, mode, onModeChange }: P
                       key={cell.column}
                       className={`cohort-heatmap__cell cohort-heatmap__cell--i${cell.intensity}`}
                       data-intensity={cell.intensity}
-                      title={cohortCellTitle(cell)}
+                      data-tooltip={cohortCellTitle(cell)}
                       aria-label={cohortCellTitle(cell)}
                     />
                   ))}

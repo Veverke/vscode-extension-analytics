@@ -17,7 +17,7 @@ function formatProjection(
   if (lastValue === undefined) return null;
   const gained = Math.round(lastValue - currentInstalls);
   return (
-    <span title={measureTitle('projectionConfidence')}>
+    <span data-tooltip={measureTitle('projectionConfidence')}>
       <strong>{Math.round(lastValue).toLocaleString()}</strong> installs (+
       {gained.toLocaleString()} from today) · R²={projection.r2.toFixed(2)}
     </span>
@@ -46,7 +46,7 @@ export default function ProjectionSummary({
   return (
     <div className="projection-summary">
       <div className="projection-summary__item">
-        <span className="projection-summary__model" title={measureTitle('projection')}>Linear:</span>{' '}
+        <span className="projection-summary__model" data-tooltip={measureTitle('projection')}>Linear:</span>{' '}
         {linearProjection ? (
           formatProjection(linearProjection, currentInstalls)
         ) : (
@@ -54,7 +54,7 @@ export default function ProjectionSummary({
         )}
       </div>
       <div className="projection-summary__item">
-        <span className="projection-summary__model" title={measureTitle('projectionExponential')}>Exponential:</span>{' '}
+        <span className="projection-summary__model" data-tooltip={measureTitle('projectionExponential')}>Exponential:</span>{' '}
         {exponentialProjection ? (
           formatProjection(exponentialProjection, currentInstalls)
         ) : (

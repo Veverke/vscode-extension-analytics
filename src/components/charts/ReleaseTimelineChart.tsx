@@ -117,7 +117,7 @@ export default function ReleaseTimelineChart({ windows, asOfMs }: Props) {
               <span
                 className="release-timeline__bar"
                 style={{ left: `${row.offsetPct}%`, width: `${row.widthPct}%` }}
-                title={`${row.version}: ${row.durationDays} ${
+                data-tooltip={`${row.version}: ${row.durationDays} ${
                   row.durationDays === 1 ? 'day' : 'days'
                 } as newest release`}
               />

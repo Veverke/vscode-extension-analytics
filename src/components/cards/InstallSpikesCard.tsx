@@ -101,7 +101,7 @@ export default function InstallSpikesCard({ analysis, limit = 5, insightsHref }:
                 +{formatInstalls(spike.installs)} installs
               </span>
             </div>
-            <p className="install-spikes__meta" title={measureTitle('installSpike')}>
+            <p className="install-spikes__meta" data-tooltip={measureTitle('installSpike')}>
               z-score {spike.zScore.toFixed(1)} · baseline {formatInstalls(spike.baseline)}
               /day
               {spike.starDelta !== null &&

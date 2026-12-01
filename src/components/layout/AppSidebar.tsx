@@ -47,7 +47,7 @@ function TrackedExtensionList({
         <li key={extension.id} className="sidebar__item">
           <NavLink
             to={hrefFor(extension.id)}
-            title={extension.displayName}
+            data-tooltip={extension.displayName}
             className={({ isActive }) =>
               ['sidebar__link', isActive ? 'sidebar__link--active' : '']
                 .filter(Boolean)

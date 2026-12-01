@@ -51,12 +51,10 @@ test.describe('Phase 5 Analytics features', () => {
       })
     )
 
-    await page.goto('/#/extension/Veverke.chatwizard')
-    // Wait for charts to render
-    await expect(page.locator('svg').first()).toBeVisible({ timeout: 10000 })
   })
 
   test('Velocity chart is visible with Growth Velocity heading', async ({ page }) => {
+    await page.goto('/#/extension/Veverke.chatwizard/growth')
     const heading = page.getByRole('heading', { name: 'Growth Velocity' })
     await expect(heading).toBeVisible({ timeout: 10000 })
 
@@ -66,6 +64,7 @@ test.describe('Phase 5 Analytics features', () => {
   })
 
   test('Projection dashed lines appear on installs chart', async ({ page }) => {
+    await page.goto('/#/extension/Veverke.chatwizard/growth')
     const installsSection = page.getByRole('region', { name: 'Installs' })
     await expect(installsSection).toBeVisible({ timeout: 10000 })
 
@@ -82,6 +81,7 @@ test.describe('Phase 5 Analytics features', () => {
   })
 
   test('Peak markers (vertical reference lines) appear on installs chart', async ({ page }) => {
+    await page.goto('/#/extension/Veverke.chatwizard/growth')
     const installsSection = page.getByRole('region', { name: 'Installs' })
     await expect(installsSection).toBeVisible({ timeout: 10000 })
 
@@ -98,6 +98,12 @@ test.describe('Phase 5 Analytics features', () => {
   })
 
   test('Metrics panel is visible and shows numeric values', async ({ page }) => {
+    await page.goto('/#/extension/Veverke.chatwizard/overview')
+
+    // Phase 2 moved the legacy metric panels into a collapsible "All metrics"
+    // section, so they must be expanded before the panel is visible.
+    await page.getByText('All metrics', { exact: true }).click()
+
     const metricsPanel = page.getByRole('region', { name: 'Metrics' })
     await expect(metricsPanel).toBeVisible({ timeout: 10000 })
 
@@ -108,6 +114,10 @@ test.describe('Phase 5 Analytics features', () => {
   })
 
   test('30-day projection card shows a value greater than current installs', async ({ page }) => {
+    await page.goto('/#/extension/Veverke.chatwizard/overview')
+
+    await page.getByText('All metrics', { exact: true }).click()
+
     const projectionEl = page.getByTestId('metric-projection')
     await expect(projectionEl).toBeVisible({ timeout: 10000 })
 

@@ -1,5 +1,7 @@
 import { DataPoint } from '../../types/schema'
-import FormulaTooltip from '../annotations/FormulaTooltip'
+import MeasureTooltip from '../annotations/MeasureTooltip'
+import type { MeasureKey } from '../../metrics/measureDocs'
+import ContributionBreakdown from './ContributionBreakdown'
 
 interface Props {
   data: DataPoint[]
@@ -11,6 +13,8 @@ interface CardProps {
   label: string
   value: string
   delta: string
+  /** Documented measure behind this card (what it is and how it is computed). */
+  measure: MeasureKey
 }
 
 function formatNum(n: number): string {
@@ -43,10 +47,12 @@ function relativeTime(iso: string): string {
     : `${diffYears} year${diffYears > 1 ? 's' : ''} ago`
 }
 
-function StatCard({ label, value, delta }: CardProps) {
+function StatCard({ label, value, delta, measure }: CardProps) {
   return (
     <div className="stat-card">
-      <p className="stat-label">{label}</p>
+      <p className="stat-label">
+        <MeasureTooltip measure={measure}>{label}</MeasureTooltip>
+      </p>
       <p className="stat-value">{value}</p>
       <p className="stat-delta">{delta}</p>
     </div>
@@ -99,16 +105,19 @@ export default function StatsCards({ data, trackedSince, githubRepo }: Props) {
     <div className="stats-cards" role="region" aria-label="Stats">
       <StatCard
         label="Tracking Started"
+        measure="trackingStarted"
         value={trackedValue}
         delta={trackedDelta}
       />
       <StatCard
         label="VS Code Marketplace Installs"
+        measure="marketplaceInstalls"
         value={formatNum(latestInstalls)}
         delta={computeDelta(latestInstalls, firstInstalls)}
       />
       <StatCard
         label="Open VSX Downloads"
+        measure="openVsxDownloads"
         value={latestOpenVsx !== null ? formatNum(latestOpenVsx) : 'N/A'}
         delta={
           latestOpenVsx !== null && firstOpenVsx !== null
@@ -118,17 +127,25 @@ export default function StatsCards({ data, trackedSince, githubRepo }: Props) {
       />
       <StatCard
         label="Total Downloads"
+        measure="totalDownloads"
         value={formatNum(totalDownloads)}
         delta={computeDelta(totalDownloads, firstTotal)}
       />
-      <StatCard label="Average Rating" value={ratingValue} delta={ratingDelta} />
+      <StatCard
+        label="Average Rating"
+        measure="averageRating"
+        value={ratingValue}
+        delta={ratingDelta}
+      />
       <StatCard
         label="Rating Count"
+        measure="ratingCount"
         value={formatNum(latestRatingCount)}
         delta={computeDelta(latestRatingCount, firstRatingCount)}
       />
       <StatCard
         label="GitHub Stars"
+        measure="githubStars"
         value={latestStars !== null ? formatNum(latestStars) : 'N/A'}
         delta={
           latestStars !== null && firstStars !== null
@@ -138,6 +155,7 @@ export default function StatsCards({ data, trackedSince, githubRepo }: Props) {
       />
       <StatCard
         label="GitHub Forks"
+        measure="githubForks"
         value={latestForks !== null ? formatNum(latestForks) : 'N/A'}
         delta={
           latestForks !== null && firstForks !== null
@@ -147,13 +165,9 @@ export default function StatsCards({ data, trackedSince, githubRepo }: Props) {
       />
       <div className="stat-card" style={{ overflow: 'visible' }}>
         <p className="stat-label">
-          <FormulaTooltip
-            label="GitHub Contributions"
-            formula="commits + issues + PRs + reviews (by non-owners)"
-            description="Total interactions (commits, issues, pull requests, and code reviews) on this repo by contributors other than the repo owner. This measures community engagement, not the owner's own activity."
-          >
+          <MeasureTooltip measure="githubContributions">
             GitHub Contributions (non-owner)
-          </FormulaTooltip>
+          </MeasureTooltip>
         </p>
         <p className="stat-value">{latestContributions !== null ? formatNum(latestContributions) : 'N/A'}</p>
         <p className="stat-delta">
@@ -162,44 +176,10 @@ export default function StatsCards({ data, trackedSince, githubRepo }: Props) {
             : 'N/A'}
         </p>
         {latestGithub?.contributionsBreakdown && (
-          <div className="contributions-breakdown">
-            <a
-              href={`https://github.com/${githubRepo}/graphs/contributors`}
-              target="_blank"
-              rel="noreferrer"
-              className="contributions-breakdown__item"
-            >
-              <span className="contributions-breakdown__dot" style={{ background: '#86efac' }} />
-              {latestGithub.contributionsBreakdown.commits} commits
-            </a>
-            <a
-              href={`https://github.com/${githubRepo}/issues`}
-              target="_blank"
-              rel="noreferrer"
-              className="contributions-breakdown__item"
-            >
-              <span className="contributions-breakdown__dot" style={{ background: '#a7f3d0' }} />
-              {latestGithub.contributionsBreakdown.issues} issues
-            </a>
-            <a
-              href={`https://github.com/${githubRepo}/pulls`}
-              target="_blank"
-              rel="noreferrer"
-              className="contributions-breakdown__item"
-            >
-              <span className="contributions-breakdown__dot" style={{ background: '#6ee7b7' }} />
-              {latestGithub.contributionsBreakdown.prs} PRs
-            </a>
-            <a
-              href={`https://github.com/${githubRepo}/pulls`}
-              target="_blank"
-              rel="noreferrer"
-              className="contributions-breakdown__item"
-            >
-              <span className="contributions-breakdown__dot" style={{ background: '#34d399' }} />
-              {latestGithub.contributionsBreakdown.reviews} reviews
-            </a>
-          </div>
+          <ContributionBreakdown
+            breakdown={latestGithub.contributionsBreakdown}
+            githubRepo={githubRepo}
+          />
         )}
       </div>
     </div>

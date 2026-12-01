@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { DataPoint, MonthlyRollup, ReleaseEntry } from '../../types/schema'
 import FormulaTooltip from '../annotations/FormulaTooltip'
+import { measureTitle } from '../../metrics/measureDocs'
 import {
   computeDailyInstalls,
   computeMonthlyDayStats,
@@ -40,6 +41,49 @@ type SortKey =
   | 'contributionsEndOfMonth'
 type SortDir = 'asc' | 'desc'
 
+interface MonthlyHeadProps {
+  column: SortKey
+  label: string
+  tooltip?: string
+  sortKey: SortKey
+  sortDir: SortDir
+  onSort: (key: SortKey) => void
+}
+
+/**
+ * Sortable month header (P9-03): a real button inside the cell, with the
+ * current direction exposed through `aria-sort` so it is not conveyed by the
+ * arrow glyph alone.
+ */
+function MonthlyHead({
+  column,
+  label,
+  tooltip,
+  sortKey,
+  sortDir,
+  onSort,
+}: MonthlyHeadProps) {
+  const active = sortKey === column
+  return (
+    <th
+      scope="col"
+      aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+      data-tooltip={tooltip}
+    >
+      <button
+        type="button"
+        className="monthly-table__sort"
+        onClick={() => onSort(column)}
+      >
+        {label}
+        <span aria-hidden="true" className="monthly-table__sort-icon">
+          {active ? (sortDir === 'desc' ? '↓' : '↑') : '↕'}
+        </span>
+      </button>
+    </th>
+  )
+}
+
 function formatMonth(yearMonth: string): string {
   const [year, month] = yearMonth.split('-')
   const date = new Date(Number(year), Number(month) - 1)
@@ -66,7 +110,7 @@ function TopInstallDaysCell({ stats }: { stats: MonthlyDayStats | undefined }) {
   const topDays = stats?.topDays ?? []
   if (topDays.length === 0 || topDays[0].installs <= 0) {
     return (
-      <span className="monthly-table__muted" title={NO_DAILY_DATA_TITLE}>
+      <span className="monthly-table__muted" data-tooltip={NO_DAILY_DATA_TITLE}>
         —
       </span>
     )
@@ -90,7 +134,7 @@ function TopInstallDaysCell({ stats }: { stats: MonthlyDayStats | undefined }) {
 function WeekdayDistributionCell({ stats }: { stats: MonthlyDayStats | undefined }) {
   if (!stats || stats.totalInstalls <= 0) {
     return (
-      <span className="monthly-table__muted" title={NO_DAILY_DATA_TITLE}>
+      <span className="monthly-table__muted" data-tooltip={NO_DAILY_DATA_TITLE}>
         —
       </span>
     )
@@ -102,7 +146,7 @@ function WeekdayDistributionCell({ stats }: { stats: MonthlyDayStats | undefined
     <div className="monthly-table__weekdays" aria-label="Installs by day of week">
       {stats.weekdays.map((weekday) => {
         const isPeak = maxAvg > 0 && weekday.avgPerDay === maxAvg
-        const title =
+        const tooltip =
           `${WEEKDAY_LONG[weekday.dayOfWeek]}: ` +
           `${formatNum(Math.round(weekday.installs))} installs over ${weekday.occurrences} ` +
           `${weekday.occurrences === 1 ? 'day' : 'days'} ` +
@@ -114,7 +158,7 @@ function WeekdayDistributionCell({ stats }: { stats: MonthlyDayStats | undefined
             className={
               'monthly-table__weekday' + (isPeak ? ' monthly-table__weekday--peak' : '')
             }
-            title={title}
+            data-tooltip={tooltip}
           >
             <span className="monthly-table__weekday-label">
               {WEEKDAY_SHORT[weekday.dayOfWeek]}
@@ -137,14 +181,14 @@ function WeekdayDistributionCell({ stats }: { stats: MonthlyDayStats | undefined
 }
 
 /**
- * Number of versions published during the month. The native tooltip lists the
- * versions so a busy month can be inspected without leaving the table.
+ * Number of versions published during the month. The tooltip lists the versions
+ * so a busy month can be inspected without leaving the table.
  */
 function ReleasesCell({ stats }: { stats: MonthlyReleases | undefined }) {
   const count = stats?.count ?? 0
   if (count === 0) {
     return (
-      <span className="monthly-table__muted" title="No releases published in this month">
+      <span className="monthly-table__muted" data-tooltip="No releases published in this month">
         0
       </span>
     )
@@ -152,7 +196,7 @@ function ReleasesCell({ stats }: { stats: MonthlyReleases | undefined }) {
 
   const versions = stats!.versions.join(', ')
   return (
-    <span title={`${count} ${count === 1 ? 'release' : 'releases'}: ${versions}`}>
+    <span data-tooltip={`${count} ${count === 1 ? 'release' : 'releases'}: ${versions}`}>
       {formatNum(count)}
     </span>
   )
@@ -239,11 +283,6 @@ export default function MonthlyTableCard({ rollups, data, releases }: Props) {
     }
   }
 
-  function SortIcon({ column }: { column: SortKey }) {
-    if (sortKey !== column) return <span style={{ opacity: 0.3, marginLeft: 4 }}>↕</span>
-    return <span style={{ marginLeft: 4 }}>{sortDir === 'desc' ? '↓' : '↑'}</span>
-  }
-
   if (rollups.length === 0) {
     return <p role="status" style={{ color: 'var(--color-text-muted)' }}>No monthly data available yet</p>
   }
@@ -253,49 +292,91 @@ export default function MonthlyTableCard({ rollups, data, releases }: Props) {
       <table className="monthly-table">
         <thead>
           <tr>
-            <th onClick={() => toggleSort('yearMonth')} style={{ cursor: 'pointer' }}>
-              Month <SortIcon column="yearMonth" />
-            </th>
-            <th onClick={() => toggleSort('installsEndOfMonth')} style={{ cursor: 'pointer' }}>
-              Installs (EOM) <SortIcon column="installsEndOfMonth" />
-            </th>
-            <th onClick={() => toggleSort('installsGained')} style={{ cursor: 'pointer' }}>
-              Gained <SortIcon column="installsGained" />
-            </th>
+            <MonthlyHead
+              column="yearMonth"
+              label="Month"
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSort={toggleSort}
+            />
+            <MonthlyHead
+              column="installsEndOfMonth"
+              label="Installs (EOM)"
+              tooltip={measureTitle('monthlyInstallsEndOfMonth')}
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSort={toggleSort}
+            />
+            <MonthlyHead
+              column="installsGained"
+              label="Gained"
+              tooltip={measureTitle('monthlyGained')}
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSort={toggleSort}
+            />
+            <MonthlyHead
+              column="releasesInMonth"
+              label="Releases"
+              tooltip="Number of Marketplace versions published in the month (by publish date, UTC). A month can have any number of releases."
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSort={toggleSort}
+            />
+            <MonthlyHead
+              column="topDayInstalls"
+              label="Top Install Days"
+              tooltip="The three days with the most installs in the month (UTC calendar days), highest first"
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSort={toggleSort}
+            />
             <th
-              onClick={() => toggleSort('releasesInMonth')}
-              style={{ cursor: 'pointer' }}
-              title="Number of Marketplace versions published in the month (by publish date, UTC). A month can have any number of releases."
-            >
-              Releases <SortIcon column="releasesInMonth" />
-            </th>
-            <th
-              onClick={() => toggleSort('topDayInstalls')}
-              style={{ cursor: 'pointer' }}
-              title="The three days with the most installs in the month (UTC calendar days), highest first"
-            >
-              Top Install Days <SortIcon column="topDayInstalls" />
-            </th>
-            <th
-              title="Installs per weekday within the month. Bars compare the average installs per occurrence of each weekday; % is the weekday's share of the month's installs (UTC days)."
+              scope="col"
+              data-tooltip="Installs per weekday within the month. Bars compare the average installs per occurrence of each weekday; % is the weekday's share of the month's installs (UTC days)."
             >
               Weekday Distribution
             </th>
-            <th onClick={() => toggleSort('avgRating')} style={{ cursor: 'pointer' }}>
-              Avg Rating <SortIcon column="avgRating" />
-            </th>
-            <th onClick={() => toggleSort('dataPointsInMonth')} style={{ cursor: 'pointer' }}>
-              Data Points <SortIcon column="dataPointsInMonth" />
-            </th>
-            <th onClick={() => toggleSort('starsEndOfMonth')} style={{ cursor: 'pointer' }}>
-              Stars <SortIcon column="starsEndOfMonth" />
-            </th>
-            <th onClick={() => toggleSort('forksEndOfMonth')} style={{ cursor: 'pointer' }}>
-              Forks <SortIcon column="forksEndOfMonth" />
-            </th>
-            <th onClick={() => toggleSort('contributionsEndOfMonth')} style={{ cursor: 'pointer' }}>
-              Contributions <SortIcon column="contributionsEndOfMonth" />
-            </th>
+            <MonthlyHead
+              column="avgRating"
+              label="Avg Rating"
+              tooltip={measureTitle('monthlyAvgRating')}
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSort={toggleSort}
+            />
+            <MonthlyHead
+              column="dataPointsInMonth"
+              label="Data Points"
+              tooltip={measureTitle('dataPoints')}
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSort={toggleSort}
+            />
+            <MonthlyHead
+              column="starsEndOfMonth"
+              label="Stars"
+              tooltip={measureTitle('githubStars')}
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSort={toggleSort}
+            />
+            <MonthlyHead
+              column="forksEndOfMonth"
+              label="Forks"
+              tooltip={measureTitle('githubForks')}
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSort={toggleSort}
+            />
+            <MonthlyHead
+              column="contributionsEndOfMonth"
+              label="Contributions"
+              tooltip={measureTitle('githubContributions')}
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSort={toggleSort}
+            />
           </tr>
         </thead>
         <tbody>
@@ -318,7 +399,7 @@ export default function MonthlyTableCard({ rollups, data, releases }: Props) {
               </td>
               <td>
                 {releasesByMonth === null ? (
-                  <span className="monthly-table__muted" title={NO_RELEASE_DATA_TITLE}>
+                  <span className="monthly-table__muted" data-tooltip={NO_RELEASE_DATA_TITLE}>
                     —
                   </span>
                 ) : (

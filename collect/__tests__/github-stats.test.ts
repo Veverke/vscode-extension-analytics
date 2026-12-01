@@ -72,7 +72,58 @@ describe('fetchGitHubStats', () => {
         prs: 1,
         reviews: 1,
       },
+      // owner + contributor1 + contributor2 (P6-01)
+      contributors: 3,
     })
+  })
+
+  it('counts each committer once, skipping bots and anonymous commits', async () => {
+    mockFetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          stargazers_count: 10,
+          forks_count: 1,
+          owner: { login: 'TestOwner' },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => [
+          // The same human twice under different casing must count once.
+          { author: { login: 'testowner' }, total: 10 },
+          { author: { login: 'TestOwner' }, total: 5 },
+          { author: { login: 'Contributor' }, total: 3 },
+          { author: { login: 'dependabot[bot]' }, total: 40 },
+          { author: null, total: 2 },
+        ],
+      })
+      .mockResolvedValue({ ok: true, json: async () => [] })
+
+    const result = await fetchGitHubStats('testowner/test-repo', 'test-token')
+
+    expect(result.contributors).toBe(2)
+    // Anonymous and bot commits still count as commits, they just have no account.
+    expect(result.contributionsBreakdown?.commits).toBe(45)
+  })
+
+  it('omits the contributor count while GitHub computes the statistics (202)', async () => {
+    mockFetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          stargazers_count: 5,
+          forks_count: 0,
+          owner: { login: 'testowner' },
+        }),
+      })
+      .mockResolvedValueOnce({ ok: false, status: 202 })
+      .mockResolvedValue({ ok: true, json: async () => [] })
+
+    const result = await fetchGitHubStats('testowner/test-repo', 'test-token')
+
+    expect(result).not.toHaveProperty('contributors')
+    expect(result.stars).toBe(5)
   })
 
   it('throws when repo fetch fails', async () => {

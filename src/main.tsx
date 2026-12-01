@@ -1,12 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { createHashRouter, RouterProvider } from 'react-router-dom'
-import App from './App'
-import Layout from './components/Layout'
-import Landing from './routes/Landing'
-import DiscoverResults from './routes/DiscoverResults'
-import Overview from './routes/Overview'
-import ExtensionDetail from './routes/ExtensionDetail'
+import { appRoutes } from './routes/appRoutes'
+import ErrorBoundary from './components/ui/ErrorBoundary'
 import './styles/global.css'
 
 /**
@@ -21,26 +17,14 @@ if (typeof acquireVsCodeApi === 'function') {
   window.vscode = acquireVsCodeApi();
 }
 
-export const router = createHashRouter([
-  {
-    path: '/',
-    element: <App />,
-    children: [
-      { index: true, element: <Landing /> },
-      { path: 'discover/:username', element: <DiscoverResults /> },
-      {
-        element: <Layout />,
-        children: [
-          { path: 'overview', element: <Overview /> },
-          { path: 'extension/:extensionId', element: <ExtensionDetail /> },
-        ],
-      },
-    ],
-  },
-])
+export const router = createHashRouter(appRoutes)
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <RouterProvider router={router} />
+    {/* Last line of defence: a crash anywhere still leaves a usable page with
+        an explicit message and a retry instead of a blank webview (P9-01). */}
+    <ErrorBoundary label="The dashboard">
+      <RouterProvider router={router} />
+    </ErrorBoundary>
   </React.StrictMode>,
 )

@@ -1,0 +1,72 @@
+[
+  {
+    "capturedAt": "2026-11-30T06:00:00.000Z",
+    "category": "AI",
+    "population": 5942,
+    "peers": [
+      {
+        "id": "GitHub.copilot-chat",
+        "displayName": "GitHub Copilot Chat",
+        "installs": 79502908,
+        "averageRating": 2.7435293197631836,
+        "ratingCount": 425,
+        "githubStars": null,
+        "githubRepo": "microsoft/vscode-copilot-chat",
+        "categories": ["Programming Languages", "Machine Learning", "AI", "Chat"],
+        "lastUpdated": "2026-05-15T22:33:59.767Z"
+      },
+      {
+        "id": "GitHub.copilot",
+        "displayName": "GitHub Copilot",
+        "installs": 74979505,
+        "averageRating": 4.076415061950684,
+        "ratingCount": 1060,
+        "githubStars": null,
+        "categories": ["Programming Languages", "Machine Learning", "AI", "Chat"],
+        "lastUpdated": "2025-10-24T17:25:13.55Z"
+      },
+      {
+        "id": "GitHub.vscode-pull-request-github",
+        "displayName": "GitHub Pull Requests",
+        "installs": 37697251,
+        "averageRating": 3.9395973682403564,
+        "ratingCount": 149,
+        "githubStars": null,
+        "githubRepo": "Microsoft/vscode-pull-request-github",
+        "categories": ["AI", "Chat"],
+        "lastUpdated": "2026-11-30T04:25:30.733Z"
+      },
+      {
+        "id": "anthropic.claude-code",
+        "displayName": "Claude Code for VS Code",
+        "installs": 31315557,
+        "averageRating": 3.7073733806610107,
+        "ratingCount": 868,
+        "githubStars": null,
+        "categories": ["AI", "Chat"],
+        "lastUpdated": "2026-11-25T01:52:16.703Z"
+      },
+      {
+        "id": "openai.chatgpt",
+        "displayName": "Codex – OpenAI’s coding agent",
+        "installs": 17302252,
+        "averageRating": 2.6410789489746094,
+        "ratingCount": 964,
+        "githubStars": null,
+        "categories": ["AI", "Chat"],
+        "lastUpdated": "2026-11-24T22:00:12.51Z"
+      },
+      {
+        "id": "Veverke.chatwizard",
+        "displayName": "Chat Wizard",
+        "installs": 447,
+        "averageRating": 5,
+        "ratingCount": 1,
+        "githubStars": 8,
+        "githubRepo": "Veverke/chatwizard",
+        "categories": ["AI", "Chat"],
+        "lastUpdated": "2026-11-30T12:07:53.983Z"
+      }
+    ]
+  }
+]

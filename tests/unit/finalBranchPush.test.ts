@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { computeProjection } from '../../src/metrics/projections'
 import { buildChartData as buildInstallsChartData } from '../../src/components/charts/InstallsChart'
 import { buildChartData as buildGitHubChartData } from '../../src/components/charts/GitHubChart'
@@ -47,10 +47,18 @@ describe('InstallsChart buildChartData - extension to today', () => {
   })
 
   it('does not extend when last point is today', () => {
-    const today = new Date()
-    const data = makeData([100, 200], today.toISOString())
-    const result = buildInstallsChartData(data)
-    expect(result.length).toBe(2) // Original 2 points only
+    // `buildChartData` extends to today at 12:00 UTC, so the assertion is only
+    // stable when "now" is pinned instead of taken from the wall clock.
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-06-15T12:00:00.000Z'))
+    try {
+      const today = new Date()
+      const data = makeData([100, 200], today.toISOString())
+      const result = buildInstallsChartData(data)
+      expect(result.length).toBe(2) // Original 2 points only
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

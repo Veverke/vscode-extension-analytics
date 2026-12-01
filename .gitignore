@@ -8,3 +8,4 @@ playwright-report/
 
 # Extension build output
 extension/out/
+extension/*.vsix

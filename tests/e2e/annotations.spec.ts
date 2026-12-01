@@ -60,7 +60,7 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
   })
 
   test('annotation lines on installs chart — dashed line elements present', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/growth')
 
     // Wait for the installs chart section to render
     await expect(page.getByRole('region', { name: 'Installs' })).toBeVisible({
@@ -77,55 +77,100 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
   })
 
   test('release impact panel visible with heading and table', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
-    await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
+    await expect(page.getByRole('region', { name: 'Release Impact', exact: true })).toBeVisible({
       timeout: 10000,
     })
 
-    await expect(page.getByText('Release Impact')).toBeVisible()
-    const releaseSection = page.getByRole('region', { name: 'Release Impact' })
+    const releaseSection = page.getByRole('region', { name: 'Release Impact', exact: true })
+    await expect(
+      releaseSection.getByRole('heading', { level: 2, name: /Release Impact/ })
+    ).toBeVisible()
     await expect(releaseSection.locator('table')).toBeVisible()
   })
 
   test('release impact table has 3 rows matching fixture', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
-    await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
+    await expect(page.getByRole('region', { name: 'Release Impact', exact: true })).toBeVisible({
       timeout: 10000,
     })
 
-    const releaseSection = page.getByRole('region', { name: 'Release Impact' })
+    const releaseSection = page.getByRole('region', { name: 'Release Impact', exact: true })
     const dataRows = releaseSection.locator('tbody tr')
     await expect(dataRows).toHaveCount(releasesFixture.length)
   })
 
   test('best release row is highlighted (top-release class)', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
-    await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
+    await expect(page.getByRole('region', { name: 'Release Impact', exact: true })).toBeVisible({
       timeout: 10000,
     })
 
-    const releaseSection = page.getByRole('region', { name: 'Release Impact' })
+    const releaseSection = page.getByRole('region', { name: 'Release Impact', exact: true })
     const firstRow = releaseSection.locator('tbody tr').first()
     await expect(firstRow).toHaveClass(/top-release/)
   })
 
   test('release impact table shows all expected columns', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
-    await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
+    await expect(page.getByRole('region', { name: 'Release Impact', exact: true })).toBeVisible({
       timeout: 10000,
     })
 
-    await expect(page.getByText('Version')).toBeVisible()
-    await expect(page.getByText('Released')).toBeVisible()
-    await expect(page.getByText(/Installs at Release/)).toBeVisible()
-    await expect(page.getByText(/Installs Gained/)).toBeVisible()
-    await expect(page.getByText(/Days Active/)).toBeVisible()
-    await expect(page.getByText(/Installs\/Day/)).toBeVisible()
-    await expect(page.getByText(/Downloads\/Day/)).toBeVisible()
+    const releaseSection = page.getByRole('region', { name: 'Release Impact', exact: true })
+
+    await expect(releaseSection.getByRole('columnheader', { name: 'Version' })).toBeVisible()
+    await expect(releaseSection.getByRole('columnheader', { name: 'Released' })).toBeVisible()
+    await expect(
+      releaseSection.getByRole('columnheader', { name: /Installs at Release/ })
+    ).toBeVisible()
+    await expect(
+      releaseSection.getByRole('columnheader', { name: /Installs Gained/ })
+    ).toBeVisible()
+    await expect(
+      releaseSection.getByRole('columnheader', { name: /Days Active/ })
+    ).toBeVisible()
+    await expect(
+      releaseSection.getByRole('columnheader', { name: /Installs\/Day/ })
+    ).toBeVisible()
+    await expect(
+      releaseSection.getByRole('columnheader', { name: /Downloads\/Day/ })
+    ).toBeVisible()
+  })
+
+  test('release impact chart plots installs gained bars and a daily-average line', async ({
+    page,
+  }) => {
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
+
+    const releaseSection = page.getByRole('region', { name: 'Release Impact', exact: true })
+    await expect(releaseSection).toBeVisible({ timeout: 10000 })
+
+    const chart = releaseSection.locator('figure.release-chart')
+    await expect(chart).toBeVisible()
+
+    // One bar per release, plus a single daily-average line across them.
+    await expect(chart.locator('.recharts-bar-rectangle')).toHaveCount(
+      releasesFixture.length
+    )
+    await expect(chart.locator('path.recharts-line-curve')).toHaveCount(1)
+
+    // Both series are labelled, and every release gets an x-axis tick.
+    const legendLabels = chart.locator('.recharts-legend-item-text')
+    await expect(legendLabels).toHaveCount(2)
+    await expect(
+      legendLabels.filter({ hasText: 'Installs gained' })
+    ).toHaveCount(1)
+    await expect(
+      legendLabels.filter({ hasText: 'Daily Install Avg' })
+    ).toHaveCount(1)
+    for (const release of releasesFixture) {
+      await expect(chart.getByText(release.version, { exact: true })).toBeVisible()
+    }
   })
 
   test('release impact panel shows empty state when releases file is 404', async ({ page }) => {
@@ -134,22 +179,24 @@ test.describe('Phase 6 — Annotations and Release Impact', () => {
       route.fulfill({ status: 404, body: 'Not Found' })
     )
 
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
-    await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
+    await expect(page.getByRole('region', { name: 'Release Impact', exact: true })).toBeVisible({
       timeout: 10000,
     })
 
     await expect(page.getByText('No release data available yet.')).toBeVisible()
+    // With no releases there is nothing to plot, so the chart is not rendered.
+    await expect(page.locator('figure.release-chart')).toHaveCount(0)
   })
 test('View diff links are absolute github.com URLs (no app-relative 404 redirects)', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/releases')
 
-    await expect(page.getByRole('region', { name: 'Release Impact' })).toBeVisible({
+    await expect(page.getByRole('region', { name: 'Release Impact', exact: true })).toBeVisible({
       timeout: 10000,
     })
 
-    const releaseSection = page.getByRole('region', { name: 'Release Impact' })
+    const releaseSection = page.getByRole('region', { name: 'Release Impact', exact: true })
     const diffLinks = releaseSection.getByRole('link', { name: 'View diff' })
     await expect(diffLinks).toHaveCount(releasesFixture.length)
 

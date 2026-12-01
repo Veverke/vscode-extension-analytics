@@ -34,7 +34,7 @@ test.describe('Extension detail page', () => {
   })
 
   test('shows charts after data loads', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/growth')
 
     // Wait for both chart SVGs to be present
     await expect(page.locator('svg').first()).toBeVisible({ timeout: 10000 })
@@ -43,7 +43,12 @@ test.describe('Extension detail page', () => {
   })
 
   test('stats cards section is visible and shows numbers', async ({ page }) => {
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/overview')
+
+    // Phase 2 keeps the stats cards inside the collapsible "All metrics" section
+    // so the Overview can answer "how is it doing today?" without drowning in
+    // numbers — but nothing was removed, so expanding it must still show them.
+    await page.getByText('All metrics', { exact: true }).click()
 
     const stats = page.getByRole('region', { name: 'Stats' })
     await expect(stats).toBeVisible({ timeout: 10000 })
@@ -59,15 +64,17 @@ test.describe('Extension detail page', () => {
       await route.continue()
     })
 
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/overview')
 
     // Loading indicator should appear while extension data is fetching
     await expect(
       page.getByRole('status', { name: 'Loading extension data' }),
     ).toBeVisible({ timeout: 5000 })
 
-    // After delay, charts should appear
-    await expect(page.locator('svg').first()).toBeVisible({ timeout: 5000 })
+    // After delay, charts should appear. Same 10s budget as the "shows charts"
+    // test above: a cold dev server can spend seconds transforming modules, so
+    // the tight 5s window was borderline even before extra charts were added.
+    await expect(page.locator('svg').first()).toBeVisible({ timeout: 10000 })
   })
 
   test('error state is shown when fetch returns 500', async ({ page }) => {
@@ -75,7 +82,7 @@ test.describe('Extension detail page', () => {
       route.fulfill({ status: 500, body: 'Internal Server Error' }),
     )
 
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/overview')
 
     await expect(page.getByRole('alert')).toBeVisible({ timeout: 5000 })
     expect(await page.locator('svg').count()).toBe(0)
@@ -86,7 +93,7 @@ test.describe('Extension detail page', () => {
       route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
     )
 
-    await page.goto('/#/extension/Veverke.chatwizard')
+    await page.goto('/#/extension/Veverke.chatwizard/overview')
 
     await expect(
       page.getByText("No data yet — the collector hasn't run yet").first(),

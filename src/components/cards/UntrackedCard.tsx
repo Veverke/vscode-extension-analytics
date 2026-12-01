@@ -34,7 +34,7 @@ export default function UntrackedCard({ extension, onTrack }: UntrackedCardProps
           className="untracked-card__cta"
           type="button"
           onClick={() => onTrack(extension.extensionId)}
-          title={`Request tracking for ${extension.extensionId}`}
+          data-tooltip={`Request tracking for ${extension.extensionId}`}
         >
           Track on GitHub
         </button>

@@ -50,7 +50,8 @@ The system is composed of three decoupled layers:
     "github": {
       "stars": 42,
       "forks": 8,
-      "contributions": 156
+      "contributions": 156,
+      "contributors": 3
     }
   }
 ]
@@ -60,6 +61,8 @@ The system is composed of three decoupled layers:
 - `stars` — Total stargazers count from the GitHub API.
 - `forks` — Total fork count from the GitHub API.
 - `contributions` — Composite metric: sum of non-owner commits, issues, pull requests, and code reviews. Excludes contributions by the repo owner.
+- `contributionsBreakdown` — Optional `{ commits, issues, prs, reviews }` split of `contributions`.
+- `contributors` — Optional count of distinct committers from `/stats/contributors` (bots excluded, owner included). Additive field (Phase 6): older snapshots do not have it, and it is omitted rather than zeroed when GitHub answers `202 Accepted` while computing the statistics.
 
 ### Release Timeline (`data/<namespace>.<name>.releases.json`)
 
@@ -92,6 +95,119 @@ The system is composed of three decoupled layers:
   }
 ]
 ```
+
+---
+
+## Frontend Architecture (v2.0.0)
+
+### Route map
+
+```
+#/                                  Landing
+#/discover/:username                Auto-discovery results
+#/overview                          Portfolio (table + KPI strip)
+#/extension/:extensionId            → redirects to /overview
+#/extension/:extensionId/overview   Overview workspace
+#/extension/:extensionId/growth     Growth workspace
+#/extension/:extensionId/releases   Releases workspace
+#/extension/:extensionId/forecasts  Forecasting workspace
+#/extension/:extensionId/benchmarks Benchmarks workspace
+#/extension/:extensionId/github     GitHub workspace
+#/extension/:extensionId/insights   Insights workspace
+#/*                                 Not found
+```
+
+`src/routes/appRoutes.tsx` owns the table. Every workspace is a `React.lazy`
+chunk wrapped in a route-level `ErrorBoundary` plus a `Suspense` fallback, so a
+failing workspace cannot blank the shell and the first route never downloads the
+other six chart bundles. The legacy `/extension/:id` URL redirects with
+`replace` and keeps its query string.
+
+### Data flow
+
+```
+data/extensions.json ──► useExtensions (single fetch, in App)
+                              │
+                              ▼
+                     RegistryContext { scoped, all, loading, error }
+                              │                    │
+                    ExtensionsContext (scoped)    └──► ExtensionWorkspaceLayout,
+                              │                        Overview portfolio
+                              ▼
+                    AppSidebar / Layout
+
+data/<ns>.<name>/{data,releases,monthly}.json + data/events.json
+        └──► ExtensionWorkspaceLayout (one fetch per session)
+                    └──► ExtensionWorkspaceContext
+                              └──► the seven workspaces (pure metrics + charts)
+```
+
+- **One registry fetch.** `App` calls `useExtensions(username)` exactly once and
+  publishes `{ scoped, all }`. `all` resolves workspace deep links for any
+  tracked extension; `scoped` is what the portfolio and sidebar show. Neither the
+  workspace layout nor the portfolio loads `extensions.json` again.
+- **One core-data fetch per extension session.** `ExtensionWorkspaceLayout` loads
+  the time series, releases, monthly rollups, and events once and exposes them
+  through `ExtensionWorkspaceContext`; switching workspaces only swaps the
+  `<Outlet>`.
+- **No fetching inside charts.** Components receive data by props or context and
+  never compute hidden state.
+
+### Module layout
+
+| Area | Responsibility |
+|---|---|
+| `src/metrics/*` | Pure functions with typed inputs/outputs and no React/DOM imports. One file per measure; every threshold lives in a frozen config object in that file. |
+| `src/hooks/*` | Data loading and UI state (`useExtensionData`, `useWorkspacesMetrics`, `useInsights`, `useGoals`, `useBenchmarks`, …). |
+| `src/routes/workspaces/*.tsx` | The seven workspaces: composition, layout, and the L1/L2/L3 order. |
+| `src/routes/workspaces/*Kpis.ts` | KPI view-model builders, one per workspace, so the strip and the charts read the same numbers. |
+| `src/components/ui/*` | `WorkspaceShell`, `SectionCard`, `ChartFrame`, `ChartDataTable`, `KpiStrip`, `ErrorBoundary`, `CollapsibleSection`, `EmptyState`, `InsightList`, `ScoreRing`. |
+| `src/utils/*` | `dataLoader`, `range` (filtering + LTTB downsampling), `chartTables` (data-table view models), `download`, Marketplace/GitHub adapters. |
+| `src/styles/global.css` | Design tokens, layout, chart, and accessibility styles (one file, sectioned). |
+
+### Performance rules
+
+- **Lazy workspaces:** `React.lazy` per workspace; Recharts lands in a shared
+  chunk (`CartesianChart`, ~341 KB / 101 KB gzip) that all workspaces reuse.
+  Initial route payload is the shell (~383 KB / 121 KB gzip) plus one workspace.
+- **Chart point budget:** `MAX_CHART_POINTS = 800`; longer line series are
+  downsampled with Largest-Triangle-Three-Buckets (`downsampleLttb`) so shape and
+  spikes survive. Tables and heatmaps are never downsampled.
+- **Memoized metrics:** every derived series is computed in `useMemo` in the
+  workspace, not in each card.
+- **3-canvas budget:** no workspace renders more than three Recharts canvases at
+  once; deeper charts sit in `CollapsibleSection`.
+- **Errors stay local:** a route-level `ErrorBoundary` per workspace plus one at
+  the app root; the sidebar, header, and other workspaces remain usable.
+
+### Accessibility contract
+
+- One skip link (`Skip to main content`) that moves focus to `<main
+  id="main-content">`; it uses a click handler because the app is a hash router.
+- `:focus-visible` ring on every interactive element, defined once in
+  `global.css`.
+- Sortable headers are real buttons inside `<th>` with `aria-sort`.
+- Every chart has a data-table alternative: a `ChartDataTable` disclosure
+  (`aria-expanded` + `aria-controls`, table unmounted while collapsed) or, where
+  the visualisation already exposes its numbers as text or as a table (momentum
+  gauge score, cohort heatmap, leaderboard, peer table, monthly table), that
+  text/table itself.
+- A single global `prefers-reduced-motion` block disables animations and
+  transitions.
+- Layout verified at 1440/1024/768/390 px.
+
+### Testing strategy
+
+| Layer | Tool | Scope |
+|---|---|---|
+| Metrics | Vitest | Pure functions: boundaries, degenerate input, determinism |
+| Hooks | Vitest + Testing Library | Loading/error/empty states, cancellation, memo deps |
+| Components | Vitest + Testing Library | Accessible names, keyboard operation, empty states, data tables |
+| Workspaces | Vitest + Testing Library | L1/L2/L3 content, KPI strips, exports, `?range=` preservation |
+| E2E | Playwright | Shell, all seven workspaces, 0/1/N registries, keyboard accessibility, reduced motion, mobile |
+
+Coverage thresholds (enforced by `vitest.config.ts`): lines, functions, and
+statements ≥ 90 %, branches ≥ 88.6 %.
 
 ---
 

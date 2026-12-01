@@ -2,9 +2,9 @@ import { useState, useRef, useEffect } from 'react'
 
 interface Props {
   label: string          // "Velocity"
-  formula: string        // "Δinstalls / Δtime"
+  formula?: string       // "Δinstalls / Δtime"
   description: string    // "How fast installs are growing per hour"
-  children: React.ReactNode   // The value being displayed
+  children?: React.ReactNode   // The value being displayed
 }
 
 export default function FormulaTooltip({ label, formula, description, children }: Props) {
@@ -33,14 +33,22 @@ export default function FormulaTooltip({ label, formula, description, children }
         role="button"
         tabIndex={0}
         aria-label={`Info about ${label}`}
+        data-tooltip-ignore=""
         onMouseEnter={() => setVisible(true)}
         onMouseLeave={() => setVisible(false)}
         onFocus={() => setVisible(true)}
         onBlur={() => setVisible(false)}
-        onClick={() => setVisible((v) => !v)}
+        onClick={(e) => {
+          // The icon is often nested inside a clickable header (sortable table
+          // column, link card) — toggling the popover must not also trigger the
+          // surrounding action.
+          e.stopPropagation()
+          setVisible((v) => !v)
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
+            e.stopPropagation()
             setVisible((v) => !v)
           }
         }}
@@ -50,7 +58,7 @@ export default function FormulaTooltip({ label, formula, description, children }
       {visible && (
         <div className="formula-tooltip-popover" role="tooltip">
           <div className="formula-tooltip-label">{label}</div>
-          <div className="formula-tooltip-formula">{formula}</div>
+          {formula && <div className="formula-tooltip-formula">{formula}</div>}
           <div className="formula-tooltip-desc">{description}</div>
         </div>
       )}

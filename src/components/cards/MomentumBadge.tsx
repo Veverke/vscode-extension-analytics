@@ -1,4 +1,11 @@
+import { measureTitle } from '../../metrics/measureDocs'
+
 interface MomentumBadgeProps {
+  /**
+   * Normalized momentum on the displayed 0–100 scale.
+   * Convert the signed `computeMomentum` value with `toMomentumScore` first —
+   * the signed `[-1, 1]` score is a ranking key, not a display value.
+   */
   score: number;
 }
 
@@ -38,6 +45,7 @@ export default function MomentumBadge({ score }: MomentumBadgeProps) {
   return (
     <span
       className={className}
+      data-tooltip={measureTitle('momentum')}
       style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}
       aria-label={`momentum ${rounded}`}
     >

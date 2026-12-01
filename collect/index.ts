@@ -12,6 +12,7 @@ import { fetchMarketplaceStats, fetchReleaseHistory } from './marketplace.js';
 import { fetchOpenVsxStats } from './openvsx.js';
 import { fetchGitHubStats } from './github-stats.js';
 import { computeMonthlyRollup, writeMonthlyRollup } from './monthly.js';
+import { resolveRegistryCategories } from './categories.js';
 
 /**
  * Merges newly fetched release entries with the stored ones.
@@ -38,11 +39,32 @@ export function mergeReleases(
 
 export async function runCollector(): Promise<number> {
   ensureDataDir();
-  const registry = readExtensionRegistry();
+  let registry = readExtensionRegistry();
 
   if (registry.length === 0) {
     console.warn('[collector] No extensions in registry. Run discover first.');
     return 0;
+  }
+
+  // Persist missing primary categories once; the call is idempotent, so later
+  // runs skip the metadata request for every resolved entry (P7-03).
+  try {
+    const resolved = await resolveRegistryCategories(registry, {
+      logger: (message) => console.warn(message),
+    });
+    registry = resolved.registry;
+    if (resolved.resolvedIds.length > 0) {
+      console.log(
+        `[collector] Resolved benchmark categories for ${resolved.resolvedIds.length} extension(s).`
+      );
+    }
+  } catch (error) {
+    // Category metadata must never stop time-series collection.
+    console.warn(
+      `[collector] Category resolution skipped: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
   }
 
   const githubToken = process.env.GITHUB_TOKEN ?? '';

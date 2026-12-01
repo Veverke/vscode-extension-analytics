@@ -1,3 +1,5 @@
+import { measureTitle } from '../../metrics/measureDocs'
+
 interface VelocityBadgeProps {
   velocity: number;
 }
@@ -19,6 +21,7 @@ export default function VelocityBadge({ velocity }: VelocityBadgeProps) {
     return (
       <span
         className={VELOCITY_POSITIVE_CLASS}
+        data-tooltip={measureTitle('velocity')}
         style={{ color: '#16a34a', fontWeight: 600 }}
         aria-label={`velocity +${rounded}`}
       >
@@ -31,6 +34,7 @@ export default function VelocityBadge({ velocity }: VelocityBadgeProps) {
     return (
       <span
         className={VELOCITY_NEGATIVE_CLASS}
+        data-tooltip={measureTitle('velocity')}
         style={{ color: '#dc2626', fontWeight: 600 }}
         aria-label={`velocity ${rounded}`}
       >
@@ -42,6 +46,7 @@ export default function VelocityBadge({ velocity }: VelocityBadgeProps) {
   return (
     <span
       className={VELOCITY_ZERO_CLASS}
+      data-tooltip={measureTitle('velocity')}
       style={{ color: '#6b7280', fontWeight: 600 }}
       aria-label="velocity 0"
     >

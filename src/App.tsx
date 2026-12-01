@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Outlet, useSearchParams } from 'react-router-dom'
 import { useExtensions } from './hooks/useExtensions'
 import { ExtensionsContext } from './contexts/ExtensionsContext'
+import { RegistryContext, type RegistryValue } from './contexts/RegistryContext'
 import { UserContext } from './contexts/UserContext'
+import TooltipLayer from './components/ui/Tooltip'
 
 const USERNAME_STORAGE_KEY = 'vscode-ext-analytics-username'
 
@@ -20,7 +22,9 @@ export default function App() {
     return null
   })
 
-  const { extensions, loading, error } = useExtensions(username ?? undefined)
+  // The one and only registry fetch (P9-02). Everything below reads it from
+  // context instead of loading `data/extensions.json` again.
+  const { extensions, all, loading, error } = useExtensions(username ?? undefined)
 
   const setUsername = (name: string) => {
     localStorage.setItem(USERNAME_STORAGE_KEY, name)
@@ -33,6 +37,11 @@ export default function App() {
   }
 
   const userValue = { username, setUsername, clearUsername }
+
+  const registryValue = useMemo<RegistryValue>(
+    () => ({ scoped: extensions, all, loading, error }),
+    [extensions, all, loading, error]
+  )
 
   if (loading) {
     return (
@@ -52,9 +61,14 @@ export default function App() {
 
   return (
     <UserContext.Provider value={userValue}>
-      <ExtensionsContext.Provider value={extensions}>
-        <Outlet />
-      </ExtensionsContext.Provider>
+      <RegistryContext.Provider value={registryValue}>
+        <ExtensionsContext.Provider value={extensions}>
+          <Outlet />
+          {/* One themed tooltip bubble for every [data-tooltip] trigger. */}
+          <TooltipLayer />
+        </ExtensionsContext.Provider>
+      </RegistryContext.Provider>
     </UserContext.Provider>
   )
 }
+

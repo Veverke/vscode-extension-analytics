@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import {
+  computeDailyDeltas,
   computeDailyInstalls,
   computeMonthlyDayStats,
+  githubStarAccessor,
+  marketplaceInstallAccessor,
+  openVsxDownloadAccessor,
   WEEKDAY_ORDER,
   type DailyInstall,
 } from '../../src/metrics/dailyInstalls'
@@ -174,3 +178,90 @@ describe('computeMonthlyDayStats', () => {
     expect(stats.weekdays.every((w) => w.share === 0)).toBe(true)
   })
 })
+
+describe('computeDailyDeltas', () => {
+  const START = '2026-05-18T00:00:00.000Z'
+
+  it('diffs any cumulative counter through the supplied accessor', () => {
+    const data = [
+      makePoint(START, 100),
+      makePoint('2026-05-20T00:00:00.000Z', 160),
+    ]
+
+    const deltas = computeDailyDeltas(data, marketplaceInstallAccessor)
+    expect(deltas.map((delta) => delta.date)).toEqual(['2026-05-18', '2026-05-19'])
+    expect(deltas.map((delta) => delta.value)).toEqual([30, 30])
+    expect(deltas[0].dayOfWeek).toBe(1)
+
+    const doubled = computeDailyDeltas(data, openVsxDownloadAccessor)
+    expect(doubled).toEqual([])
+  })
+
+  it('accepts a caller-supplied accessor', () => {
+    const data = [
+      makePoint(START, 100),
+      makePoint('2026-05-20T00:00:00.000Z', 160),
+    ]
+    expect(
+      computeDailyDeltas(data, (point) => point.marketplace.installs / 10).map(
+        (delta) => delta.value
+      )
+    ).toEqual([3, 3])
+  })
+
+  it('drops samples that do not carry the channel value', () => {
+    const data = [
+      { ...makePoint(START, 100), openVsx: { downloads: 10, averageRating: null, ratingCount: 0 } },
+      { ...makePoint('2026-05-19T00:00:00.000Z', 110), openVsx: null },
+      {
+        ...makePoint('2026-05-20T00:00:00.000Z', 120),
+        openVsx: { downloads: 30, averageRating: null, ratingCount: 0 },
+      },
+    ]
+
+    // Only May 18 and May 20 carry downloads; the 20-download gain is spread
+    // across the two days between them.
+    const deltas = computeDailyDeltas(data, openVsxDownloadAccessor)
+    expect(deltas.map((delta) => delta.date)).toEqual(['2026-05-18', '2026-05-19'])
+    expect(deltas.map((delta) => delta.value)).toEqual([10, 10])
+
+    // Marketplace deltas see all three samples.
+    expect(
+      computeDailyDeltas(data, marketplaceInstallAccessor).map((delta) => delta.date)
+    ).toEqual(['2026-05-18', '2026-05-19'])
+  })
+
+  it('clamps downward corrections and ignores unusable samples', () => {
+    const data = [
+      makePoint(START, 100),
+      { ...makePoint('2026-05-19T00:00:00.000Z', 90), ts: 'not-a-date' },
+      makePoint('2026-05-20T00:00:00.000Z', 100),
+    ]
+
+    const deltas = computeDailyDeltas(data, marketplaceInstallAccessor)
+    expect(deltas.map((delta) => delta.date)).toEqual(['2026-05-18', '2026-05-19'])
+    expect(deltas.every((delta) => delta.value === 0)).toBe(true)
+  })
+
+  it('returns empty for fewer than two usable samples', () => {
+    expect(computeDailyDeltas([], marketplaceInstallAccessor)).toEqual([])
+    expect(computeDailyDeltas([makePoint(START, 100)], marketplaceInstallAccessor)).toEqual([])
+  })
+
+  it('exposes accessors for each collected channel', () => {
+    const full = {
+      ...makePoint(START, 100),
+      openVsx: { downloads: 12, averageRating: null, ratingCount: 0 },
+      github: { stars: 7, forks: 1, contributions: 2 },
+    }
+    const noChannels = makePoint(START, 100)
+
+    expect(marketplaceInstallAccessor(full)).toBe(100)
+    expect(openVsxDownloadAccessor(full)).toBe(12)
+    expect(githubStarAccessor(full)).toBe(7)
+
+    expect(openVsxDownloadAccessor(noChannels)).toBeUndefined()
+    expect(githubStarAccessor(noChannels)).toBeUndefined()
+  })
+})
+

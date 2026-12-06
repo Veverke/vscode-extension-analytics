@@ -7,7 +7,10 @@
     "githubRepo": "Veverke/chatwizard",
     "requestedBy": "Veverke",
     "trackedSince": "2026-05-20T12:00:00Z",
-    "categories": ["AI", "Chat"],
+    "categories": [
+      "AI",
+      "Chat"
+    ],
     "primaryCategory": "AI"
   },
   {
@@ -18,7 +21,10 @@
     "githubRepo": "Veverke/CopilotReviewerAssistant",
     "requestedBy": "Veverke",
     "trackedSince": "2026-05-28T11:05:11.925Z",
-    "categories": ["SCM Providers", "AI"],
+    "categories": [
+      "SCM Providers",
+      "AI"
+    ],
     "primaryCategory": "SCM Providers"
   },
   {
@@ -29,7 +35,10 @@
     "githubRepo": "Veverke/vscode-extension-analytics",
     "requestedBy": "Veverke",
     "trackedSince": "2026-08-05T00:29:39.253Z",
-    "categories": ["Data Science", "Visualization"],
+    "categories": [
+      "Data Science",
+      "Visualization"
+    ],
     "primaryCategory": "Data Science"
   }
 ]

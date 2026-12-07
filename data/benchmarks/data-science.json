@@ -11,8 +11,440 @@
         "ratingCount": 0,
         "githubStars": 0,
         "githubRepo": "Veverke/vscode-extension-analytics",
-        "categories": ["Data Science", "Visualization"],
+        "categories": [
+          "Data Science",
+          "Visualization"
+        ],
         "lastUpdated": "2026-11-30T12:07:43.279Z"
+      }
+    ]
+  },
+  {
+    "capturedAt": "2026-12-07T06:06:34.596Z",
+    "category": "Data Science",
+    "population": 1686,
+    "peers": [
+      {
+        "id": "ms-python.python",
+        "displayName": "Python",
+        "installs": 248241951,
+        "averageRating": 4.211023807525635,
+        "ratingCount": 635,
+        "githubStars": 4656,
+        "githubRepo": "Microsoft/vscode-python",
+        "categories": [
+          "Programming Languages",
+          "Debuggers",
+          "Data Science",
+          "Machine Learning"
+        ],
+        "lastUpdated": "2026-12-02T21:07:48.07Z"
+      },
+      {
+        "id": "ms-toolsai.jupyter",
+        "displayName": "Jupyter",
+        "installs": 112056763,
+        "averageRating": 2.625,
+        "ratingCount": 376,
+        "githubStars": 1546,
+        "githubRepo": "Microsoft/vscode-jupyter",
+        "categories": [
+          "Extension Packs",
+          "Data Science",
+          "Machine Learning",
+          "Visualization",
+          "Notebooks"
+        ],
+        "lastUpdated": "2026-07-15T10:05:18.377Z"
+      },
+      {
+        "id": "ms-toolsai.jupyter-renderers",
+        "displayName": "Jupyter Notebook Renderers",
+        "installs": 90822709,
+        "averageRating": 2.923076923076923,
+        "ratingCount": 13,
+        "githubStars": 143,
+        "githubRepo": "Microsoft/vscode-notebook-renderers",
+        "categories": [
+          "Data Science",
+          "Machine Learning",
+          "Visualization",
+          "Notebooks"
+        ],
+        "lastUpdated": "2025-07-08T23:59:54.223Z"
+      },
+      {
+        "id": "mechatroner.rainbow-csv",
+        "displayName": "Rainbow CSV",
+        "installs": 25606736,
+        "averageRating": 4.785275936126709,
+        "ratingCount": 163,
+        "githubStars": 592,
+        "githubRepo": "mechatroner/vscode_rainbow_csv",
+        "categories": [
+          "Programming Languages",
+          "Data Science"
+        ],
+        "lastUpdated": "2026-01-17T02:55:42.63Z"
+      },
+      {
+        "id": "donjayamanne.python-environment-manager",
+        "displayName": "Python Environment Manager (deprecated)",
+        "installs": 14853141,
+        "averageRating": 3.9473683834075928,
+        "ratingCount": 38,
+        "githubStars": 126,
+        "githubRepo": "DonJayamanne/vscode-python-manager",
+        "categories": [
+          "Programming Languages",
+          "Data Science",
+          "Machine Learning"
+        ],
+        "lastUpdated": "2025-01-06T05:06:58.61Z"
+      },
+      {
+        "id": "writenothing.no-code",
+        "displayName": "No Code",
+        "installs": 5832166,
+        "averageRating": 3.60606050491333,
+        "ratingCount": 33,
+        "githubStars": null,
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Themes",
+          "Linters",
+          "Debuggers",
+          "Keymaps",
+          "Formatters",
+          "Extension Packs",
+          "SCM Providers",
+          "Azure",
+          "Language Packs",
+          "Data Science",
+          "Machine Learning",
+          "Visualization",
+          "Notebooks"
+        ],
+        "lastUpdated": "2020-12-23T04:21:17.653Z"
+      },
+      {
+        "id": "ms-azuretools.vscode-cosmosdb",
+        "displayName": "Azure Cosmos DB",
+        "installs": 3714832,
+        "averageRating": 3.261904716491699,
+        "ratingCount": 42,
+        "githubStars": 200,
+        "githubRepo": "microsoft/vscode-cosmosdb",
+        "categories": [
+          "Azure",
+          "Data Science"
+        ],
+        "lastUpdated": "2026-11-26T16:57:54.637Z"
+      },
+      {
+        "id": "mongodb.mongodb-vscode",
+        "displayName": "MongoDB for VS Code",
+        "installs": 3267855,
+        "averageRating": 4.418604850769043,
+        "ratingCount": 43,
+        "githubStars": 361,
+        "githubRepo": "mongodb-js/vscode",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Data Science",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-11-12T15:30:11.473Z"
+      },
+      {
+        "id": "DanielSanMedium.dscodegpt",
+        "displayName": "CodeGPT: AI Coding Agents & Chat",
+        "installs": 2575234,
+        "averageRating": 3.423076868057251,
+        "ratingCount": 338,
+        "githubStars": 668,
+        "githubRepo": "JudiniLabs/code-gpt-docs",
+        "categories": [
+          "Programming Languages",
+          "Linters",
+          "Formatters",
+          "Data Science",
+          "Machine Learning",
+          "Education",
+          "Testing"
+        ],
+        "lastUpdated": "2026-11-25T23:26:35.5Z"
+      },
+      {
+        "id": "ms-toolsai.datawrangler",
+        "displayName": "Data Wrangler",
+        "installs": 2454129,
+        "averageRating": 4.519999980926514,
+        "ratingCount": 75,
+        "githubStars": 615,
+        "githubRepo": "microsoft/vscode-data-wrangler",
+        "categories": [
+          "Data Science",
+          "Machine Learning"
+        ],
+        "lastUpdated": "2026-11-26T05:24:26.117Z"
+      },
+      {
+        "id": "ms-dotnettools.dotnet-interactive-vscode",
+        "displayName": "Polyglot Notebooks",
+        "installs": 1988077,
+        "averageRating": 4.122448921203613,
+        "ratingCount": 49,
+        "githubStars": 3196,
+        "githubRepo": "dotnet/interactive",
+        "categories": [
+          "Data Science",
+          "Machine Learning",
+          "Visualization",
+          "Notebooks"
+        ],
+        "lastUpdated": "2026-03-31T17:10:12.917Z"
+      },
+      {
+        "id": "ms-windows-ai-studio.windows-ai-studio",
+        "displayName": "Foundry Toolkit for VS Code",
+        "installs": 1628686,
+        "averageRating": 3.9473683834075928,
+        "ratingCount": 19,
+        "githubStars": 2060,
+        "githubRepo": "Microsoft/windows-ai-studio",
+        "categories": [
+          "Azure",
+          "Data Science",
+          "Machine Learning",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-02T09:06:04.627Z"
+      },
+      {
+        "id": "076923.python-image-preview",
+        "displayName": "Python Image Preview",
+        "installs": 1217014,
+        "averageRating": 4.818181991577148,
+        "ratingCount": 11,
+        "githubStars": 37,
+        "githubRepo": "076923/python-image-preview",
+        "categories": [
+          "Debuggers",
+          "Data Science",
+          "Machine Learning",
+          "Visualization"
+        ],
+        "lastUpdated": "2026-11-15T11:49:17.447Z"
+      },
+      {
+        "id": "julialang.language-julia",
+        "displayName": "Julia",
+        "installs": 1131693,
+        "averageRating": 4.530120372772217,
+        "ratingCount": 83,
+        "githubStars": 1345,
+        "githubRepo": "julia-vscode/julia-vscode",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Linters",
+          "Debuggers",
+          "Data Science",
+          "Machine Learning",
+          "Notebooks"
+        ],
+        "lastUpdated": "2026-11-22T00:13:38.173Z"
+      },
+      {
+        "id": "genieai.chatgpt-vscode",
+        "displayName": "ChatGPT - Genie AI",
+        "installs": 1101967,
+        "averageRating": 4.382550239562988,
+        "ratingCount": 149,
+        "githubStars": 1272,
+        "githubRepo": "ai-genie/chatgpt-vscode",
+        "categories": [
+          "Programming Languages",
+          "Linters",
+          "Formatters",
+          "Data Science",
+          "Testing"
+        ],
+        "lastUpdated": "2024-09-15T14:53:19.227Z"
+      },
+      {
+        "id": "ms-toolsai.vscode-jupyter-powertoys",
+        "displayName": "Jupyter PowerToys",
+        "installs": 1016932,
+        "averageRating": 4.666666507720947,
+        "ratingCount": 6,
+        "githubStars": 83,
+        "githubRepo": "Microsoft/vscode-jupyter-powertoys",
+        "categories": [
+          "Data Science",
+          "Machine Learning",
+          "Visualization",
+          "Notebooks"
+        ],
+        "lastUpdated": "2024-04-03T01:44:46.393Z"
+      },
+      {
+        "id": "FittenTech.Fitten-Code",
+        "displayName": "Fitten Code: Fitten Code: Faster and Better AI Assistant",
+        "installs": 811175,
+        "averageRating": 4.243589878082275,
+        "ratingCount": 78,
+        "githubStars": null,
+        "categories": [
+          "Programming Languages",
+          "Linters",
+          "Formatters",
+          "Data Science",
+          "Machine Learning",
+          "Education",
+          "Testing"
+        ],
+        "lastUpdated": "2026-08-12T02:22:51.87Z"
+      },
+      {
+        "id": "RandomFractalsInc.vscode-data-preview",
+        "displayName": "Data Preview",
+        "installs": 799943,
+        "averageRating": 3.865384578704834,
+        "ratingCount": 52,
+        "githubStars": 592,
+        "githubRepo": "RandomFractals/vscode-data-preview",
+        "categories": [
+          "Programming Languages",
+          "Formatters",
+          "Data Science",
+          "Visualization"
+        ],
+        "lastUpdated": "2023-04-13T18:08:11.957Z"
+      },
+      {
+        "id": "benjamin-simmonds.pythoncpp-debug",
+        "displayName": "Python C++ Debugger",
+        "installs": 797009,
+        "averageRating": 4.699999809265137,
+        "ratingCount": 10,
+        "githubStars": 65,
+        "githubRepo": "benibenj/vscode-pythonCpp",
+        "categories": [
+          "Debuggers",
+          "Data Science"
+        ],
+        "lastUpdated": "2022-08-14T13:14:07.363Z"
+      },
+      {
+        "id": "damms005.devdb",
+        "displayName": "DevDb",
+        "installs": 747723,
+        "averageRating": 4.333333492279053,
+        "ratingCount": 12,
+        "githubStars": 1463,
+        "githubRepo": "damms005/devdb-vscode",
+        "categories": [
+          "Programming Languages",
+          "Data Science",
+          "Visualization"
+        ],
+        "lastUpdated": "2026-12-07T05:14:25.34Z"
+      },
+      {
+        "id": "ReprEng.csv",
+        "displayName": "CSV",
+        "installs": 699821,
+        "averageRating": 4.538461685180664,
+        "ratingCount": 26,
+        "githubStars": 79,
+        "githubRepo": "jonaraphael/csv",
+        "categories": [
+          "Programming Languages",
+          "Data Science"
+        ],
+        "lastUpdated": "2026-10-29T03:17:51.85Z"
+      },
+      {
+        "id": "yy0931.vscode-sqlite3-editor",
+        "displayName": "SQLite3 Editor",
+        "installs": 682388,
+        "averageRating": 4.911110877990723,
+        "ratingCount": 90,
+        "githubStars": 2857,
+        "githubRepo": "yy0931/sqlite3-editor",
+        "categories": [
+          "Programming Languages",
+          "Data Science",
+          "Visualization",
+          "Education"
+        ],
+        "lastUpdated": "2026-06-06T04:26:09.87Z"
+      },
+      {
+        "id": "Google.colab",
+        "displayName": "Colab",
+        "installs": 642049,
+        "averageRating": 4.785714149475098,
+        "ratingCount": 14,
+        "githubStars": 395,
+        "githubRepo": "googlecolab/colab-vscode",
+        "categories": [
+          "Data Science",
+          "Machine Learning",
+          "Notebooks"
+        ],
+        "lastUpdated": "2026-10-01T18:02:20.957Z"
+      },
+      {
+        "id": "ms-toolsai.tensorboard",
+        "displayName": "Tensorboard",
+        "installs": 620670,
+        "averageRating": 5,
+        "ratingCount": 4,
+        "githubStars": 7,
+        "githubRepo": "Microsoft/vscode-tensorboard",
+        "categories": [
+          "Data Science",
+          "Machine Learning",
+          "Notebooks"
+        ],
+        "lastUpdated": "2026-12-04T09:25:13.287Z"
+      },
+      {
+        "id": "innoverio.vscode-dbt-power-user",
+        "displayName": "Power User for dbt",
+        "installs": 561558,
+        "averageRating": 4.920000076293945,
+        "ratingCount": 50,
+        "githubStars": 585,
+        "githubRepo": "AltimateAI/vscode-dbt-power-user",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Formatters",
+          "Data Science",
+          "Testing"
+        ],
+        "lastUpdated": "2026-11-27T02:09:02.01Z"
+      },
+      {
+        "id": "Veverke.vscode-extension-analytics",
+        "displayName": "VS Code Extension Analytics",
+        "installs": 14,
+        "averageRating": null,
+        "ratingCount": 0,
+        "githubStars": 0,
+        "githubRepo": "Veverke/vscode-extension-analytics",
+        "categories": [
+          "Data Science",
+          "Visualization"
+        ]
       }
     ]
   }

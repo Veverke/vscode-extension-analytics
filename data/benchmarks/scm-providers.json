@@ -11,8 +11,413 @@
         "ratingCount": 0,
         "githubStars": 0,
         "githubRepo": "Veverke/CopilotReviewerAssistant",
-        "categories": ["SCM Providers", "AI"],
+        "categories": [
+          "SCM Providers",
+          "AI"
+        ],
         "lastUpdated": "2026-11-30T12:07:41.548Z"
+      }
+    ]
+  },
+  {
+    "capturedAt": "2026-12-07T06:06:34.596Z",
+    "category": "SCM Providers",
+    "population": 2326,
+    "peers": [
+      {
+        "id": "eamodio.gitlens",
+        "displayName": "GitLens — Git supercharged",
+        "installs": 54310964,
+        "averageRating": 3.3624868392944336,
+        "ratingCount": 949,
+        "githubStars": 9984,
+        "githubRepo": "gitkraken/vscode-gitlens",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2026-12-05T09:24:29.123Z"
+      },
+      {
+        "id": "writenothing.no-code",
+        "displayName": "No Code",
+        "installs": 5832166,
+        "averageRating": 3.60606050491333,
+        "ratingCount": 33,
+        "githubStars": null,
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Themes",
+          "Linters",
+          "Debuggers",
+          "Keymaps",
+          "Formatters",
+          "Extension Packs",
+          "SCM Providers",
+          "Azure",
+          "Language Packs",
+          "Data Science",
+          "Machine Learning",
+          "Visualization",
+          "Notebooks"
+        ],
+        "lastUpdated": "2020-12-23T04:21:17.653Z"
+      },
+      {
+        "id": "johnstoncode.svn-scm",
+        "displayName": "SVN",
+        "installs": 1448736,
+        "averageRating": 4.378378391265869,
+        "ratingCount": 37,
+        "githubStars": 235,
+        "githubRepo": "JohnstonCode/svn-scm",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2023-06-22T19:21:26.153Z"
+      },
+      {
+        "id": "ms-vsts.team",
+        "displayName": "Azure Repos",
+        "installs": 1210103,
+        "averageRating": 1.976190447807312,
+        "ratingCount": 210,
+        "githubStars": 669,
+        "githubRepo": "Microsoft/azure-repos-vscode",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2020-11-06T14:19:28.113Z"
+      },
+      {
+        "id": "vivaxy.vscode-conventional-commits",
+        "displayName": "Conventional Commits",
+        "installs": 751881,
+        "averageRating": 4.897435665130615,
+        "ratingCount": 39,
+        "githubStars": 365,
+        "githubRepo": "vivaxy/vscode-conventional-commits",
+        "categories": [
+          "Snippets",
+          "SCM Providers"
+        ],
+        "lastUpdated": "2026-05-23T14:20:59.153Z"
+      },
+      {
+        "id": "Sixth.sixth-ai",
+        "displayName": "Claude Fable 5.2, Opus 5.5, GPT-6.2, GPT-6.2-Astra, GPT-6.2-Sol, Grok 4.7, GLM 5.3 Flash, Kimi k3.1, ChatGPT, Gemini 4, AI Agent, AI Copilot,and Debugger, Generative AI, Code Generator, Code Chat, Cur",
+        "installs": 537166,
+        "averageRating": 3.2571427822113037,
+        "ratingCount": 70,
+        "githubStars": 5,
+        "githubRepo": "SixHq/docs",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Debuggers",
+          "Extension Packs",
+          "SCM Providers",
+          "Machine Learning",
+          "Visualization",
+          "Education",
+          "Testing",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-11-24T21:36:46.343Z"
+      },
+      {
+        "id": "piotrpalarz.vscode-gitignore-generator",
+        "displayName": ".gitignore Generator",
+        "installs": 329827,
+        "averageRating": 4.933333396911621,
+        "ratingCount": 15,
+        "githubStars": 45,
+        "githubRepo": "piotrpalarz/vscode-gitignore-generator",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2025-07-12T10:45:33.34Z"
+      },
+      {
+        "id": "solomonkinard.git-blame",
+        "displayName": "Git Blame",
+        "installs": 254627,
+        "averageRating": 3.8333332538604736,
+        "ratingCount": 6,
+        "githubStars": 15,
+        "githubRepo": "solomonkinard/public",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2026-11-03T08:23:15.863Z"
+      },
+      {
+        "id": "micnil.vscode-checkpoints",
+        "displayName": "Checkpoints",
+        "installs": 246863,
+        "averageRating": 4.083333492279053,
+        "ratingCount": 12,
+        "githubStars": 48,
+        "githubRepo": "micnil/vscode-checkpoints",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2022-05-14T13:05:35.89Z"
+      },
+      {
+        "id": "eamodio.gitlens-insiders",
+        "displayName": "GitLens (Insiders)",
+        "installs": 187725,
+        "averageRating": 1.75,
+        "ratingCount": 4,
+        "githubStars": 9984,
+        "githubRepo": "gitkraken/vscode-gitlens",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2024-11-22T15:22:17.97Z"
+      },
+      {
+        "id": "mjcrouch.perforce",
+        "displayName": "Perforce for VS Code",
+        "installs": 167630,
+        "averageRating": 5,
+        "ratingCount": 14,
+        "githubStars": 70,
+        "githubRepo": "mjcrouch/vscode-perforce",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2025-11-02T12:26:47.773Z"
+      },
+      {
+        "id": "mrcrowl.hg",
+        "displayName": "Hg",
+        "installs": 151258,
+        "averageRating": 4.714285850524902,
+        "ratingCount": 21,
+        "githubStars": 76,
+        "githubRepo": "mrcrowl/vscode-hg",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2026-01-17T20:18:06.817Z"
+      },
+      {
+        "id": "GuodongSun.vscode-git-cruise",
+        "displayName": "Git History",
+        "installs": 113635,
+        "averageRating": 5,
+        "ratingCount": 18,
+        "githubStars": 96,
+        "githubRepo": "raymon-sun/vscode-git-history",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2026-10-21T11:07:21.927Z"
+      },
+      {
+        "id": "RamiroBerrelleza.bitbucket-pull-requests",
+        "displayName": "Bitbucket Pull Requests",
+        "installs": 111800,
+        "averageRating": 5,
+        "ratingCount": 5,
+        "githubStars": null,
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2019-09-28T02:22:14.437Z"
+      },
+      {
+        "id": "henriqueBruno.github-repository-manager",
+        "displayName": "GitHub Repository Manager",
+        "installs": 106775,
+        "averageRating": 4.900000095367432,
+        "ratingCount": 10,
+        "githubStars": 42,
+        "githubRepo": "SrBrahma/GitHub-Repository-Manager",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2023-06-12T14:58:05.023Z"
+      },
+      {
+        "id": "shengsuan-cloud.cline-shengsuan",
+        "displayName": "DSH Cline",
+        "installs": 104834,
+        "averageRating": 3,
+        "ratingCount": 13,
+        "githubStars": 10,
+        "githubRepo": "DM010727/dsh-cline",
+        "categories": [
+          "Programming Languages",
+          "Debuggers",
+          "SCM Providers",
+          "Machine Learning",
+          "Testing",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-10-29T09:27:55.823Z"
+      },
+      {
+        "id": "ivangabriele.vscode-git-add-and-commit",
+        "displayName": "Git Automator",
+        "installs": 98396,
+        "averageRating": 4.777777671813965,
+        "ratingCount": 9,
+        "githubStars": 84,
+        "githubRepo": "ivangabriele/vscode-git-automator-legacy",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2019-07-20T14:01:29.977Z"
+      },
+      {
+        "id": "kahole.magit",
+        "displayName": "edamagit",
+        "installs": 97596,
+        "averageRating": 5,
+        "ratingCount": 33,
+        "githubStars": 1539,
+        "githubRepo": "kahole/edamagit",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2026-09-13T18:18:22.053Z"
+      },
+      {
+        "id": "Sixth.sixth",
+        "displayName": "ChatGPT GPT-4o Cursor AI and Copilot, AI Copilot, AI Agent, Code Assistants, and Debugger,Code Chat,Code Completion,Code Generator, Autocomplete, Realtime Code Scanner, Generative AI and Code Search a",
+        "installs": 96262,
+        "averageRating": 4,
+        "ratingCount": 19,
+        "githubStars": null,
+        "githubRepo": "SixHq/GPT4-AI-Realtime-code-scanner-Autocomplete-and-Highlighter-for-Javascript-Py-JS-Java-Php-Sixth-SAST",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Debuggers",
+          "Extension Packs",
+          "SCM Providers",
+          "Machine Learning",
+          "Visualization",
+          "Education",
+          "Testing"
+        ],
+        "lastUpdated": "2025-01-29T19:16:05.86Z"
+      },
+      {
+        "id": "forevolve.git-extensions-for-vs-code",
+        "displayName": "Git Extensions for VS Code",
+        "installs": 96118,
+        "averageRating": 5,
+        "ratingCount": 1,
+        "githubStars": 10,
+        "githubRepo": "ForEvolve/git-extensions-for-vs-code",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2020-07-21T23:25:04.53Z"
+      },
+      {
+        "id": "argutec.argutec-azure-repos",
+        "displayName": "Argutec Azure Repos",
+        "installs": 95920,
+        "averageRating": 3.7142856121063232,
+        "ratingCount": 7,
+        "githubStars": 7,
+        "githubRepo": "argutec-sro/azure-repos-vscode",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2020-07-29T10:58:05.98Z"
+      },
+      {
+        "id": "Iterative.dvc",
+        "displayName": "DVC (deprecated)",
+        "installs": 89468,
+        "averageRating": 4.777777671813965,
+        "ratingCount": 9,
+        "githubStars": 218,
+        "githubRepo": "treeverse/vscode-dvc",
+        "categories": [
+          "Snippets",
+          "SCM Providers",
+          "Data Science",
+          "Machine Learning",
+          "Visualization"
+        ],
+        "lastUpdated": "2026-02-13T07:06:31.93Z"
+      },
+      {
+        "id": "ivangabriele.vscode-tfs",
+        "displayName": "TFS",
+        "installs": 80949,
+        "averageRating": 3.0999999046325684,
+        "ratingCount": 10,
+        "githubStars": null,
+        "githubRepo": "ivangabriele/vscode-tfs",
+        "categories": [
+          "SCM Providers"
+        ],
+        "lastUpdated": "2023-07-08T07:34:21.83Z"
+      },
+      {
+        "id": "wof.vscode-easy-print",
+        "displayName": "Easy Print",
+        "installs": 78866,
+        "averageRating": 5,
+        "ratingCount": 5,
+        "githubStars": null,
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Themes",
+          "Linters",
+          "Debuggers",
+          "Keymaps",
+          "Formatters",
+          "Extension Packs",
+          "SCM Providers",
+          "Azure",
+          "Language Packs",
+          "Data Science",
+          "Machine Learning",
+          "Visualization",
+          "Notebooks",
+          "Education",
+          "Testing"
+        ],
+        "lastUpdated": "2023-12-07T18:56:55.693Z"
+      },
+      {
+        "id": "OpenNingia.vscode-clearcase",
+        "displayName": "Unofficial ClearCase SCM Commands",
+        "installs": 78121,
+        "averageRating": 4.5,
+        "ratingCount": 4,
+        "githubStars": 10,
+        "githubRepo": "OpenNingia/vscode-clearcase",
+        "categories": [
+          "Programming Languages",
+          "SCM Providers"
+        ],
+        "lastUpdated": "2025-10-15T06:26:45.53Z"
+      },
+      {
+        "id": "Veverke.copilot-reviewer-assistant",
+        "displayName": "Copilot Reviewer Assistant",
+        "installs": 10,
+        "averageRating": null,
+        "ratingCount": 0,
+        "githubStars": 0,
+        "githubRepo": "Veverke/CopilotReviewerAssistant",
+        "categories": [
+          "SCM Providers",
+          "AI"
+        ]
       }
     ]
   }

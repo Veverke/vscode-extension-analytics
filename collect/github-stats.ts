@@ -1,4 +1,4 @@
-import type { GitHubSnapshot } from '../src/types/schema.js';
+import type { GitHubContributor, GitHubSnapshot } from '../src/types/schema.js';
 
 interface GitHubRepoData {
   stargazers_count: number;
@@ -31,7 +31,8 @@ interface GitHubPR {
   user: { login: string };
 }
 
-function buildHeaders(githubToken: string): Record<string, string> {
+/** Request headers for the GitHub REST API (authenticated when a token exists). */
+export function githubHeaders(githubToken: string): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
   };
@@ -48,7 +49,33 @@ function normalizeLogin(login: string | null | undefined): string {
   return (login ?? '').toLowerCase();
 }
 
-/** The two numbers derived from a single `/stats/contributors` response. */
+/**
+ * Contributions of one account of a single kind, keyed by lower-cased login so
+ * `TestOwner` and `testowner` never become two rows.
+ */
+interface LoginTally {
+  /** Login with the casing of the first sighting, used for display. */
+  login: string;
+  count: number;
+}
+
+/** Adds `count` to the tally of `login`; anonymous logins are ignored. */
+function addTally(
+  tallies: Map<string, LoginTally>,
+  login: string | null | undefined,
+  count = 1
+): void {
+  const key = normalizeLogin(login);
+  if (!key) return;
+  const existing = tallies.get(key);
+  if (existing) {
+    existing.count += count;
+  } else {
+    tallies.set(key, { login: login as string, count });
+  }
+}
+
+/** The numbers derived from a single `/stats/contributors` response. */
 interface ContributorStats {
   /** All-time commits by everyone except the repository owner. */
   nonOwnerCommits: number;
@@ -57,6 +84,14 @@ interface ContributorStats {
    * GitHub is still computing the statistics (`202`).
    */
   contributors: number | null;
+  /** Commits per account (bots included, anonymous commits excluded). */
+  commitsByLogin: Map<string, LoginTally>;
+}
+
+/** One paginated count plus the same count split per author. */
+interface LoginTotals {
+  total: number;
+  byLogin: Map<string, LoginTally>;
 }
 
 /**
@@ -71,23 +106,29 @@ async function fetchContributorStats(
   ownerLogin: string,
   githubToken: string
 ): Promise<ContributorStats> {
-  const headers = buildHeaders(githubToken);
+  const headers = githubHeaders(githubToken);
   const normalizedOwner = normalizeLogin(ownerLogin);
   const response = await fetch(
     `https://api.github.com/repos/${repoFullName}/stats/contributors`,
     { headers, signal: AbortSignal.timeout(30_000) }
   );
 
+  const commitsByLogin = new Map<string, LoginTally>();
+
   if (!response.ok) {
     // 202 means GitHub is computing stats — treat as 0 for now
-    if (response.status === 202) return { nonOwnerCommits: 0, contributors: null };
+    if (response.status === 202) {
+      return { nonOwnerCommits: 0, contributors: null, commitsByLogin };
+    }
     throw new Error(
       `[github-stats] Failed to fetch contributor stats for ${repoFullName}: ${response.status}`
     );
   }
 
   const data = (await response.json()) as GitHubContributorStats[];
-  if (!Array.isArray(data)) return { nonOwnerCommits: 0, contributors: null };
+  if (!Array.isArray(data)) {
+    return { nonOwnerCommits: 0, contributors: null, commitsByLogin };
+  }
 
   const logins = new Set<string>();
   let nonOwnerCommits = 0;
@@ -96,24 +137,27 @@ async function fetchContributorStats(
     const login = normalizeLogin(contributor.author?.login);
     // Anonymous commits have no account to count, but they still count as commits.
     if (login && !isBotLogin(contributor.author?.login)) logins.add(login);
+    addTally(commitsByLogin, contributor.author?.login, contributor.total || 0);
     if (login !== normalizedOwner) nonOwnerCommits += contributor.total || 0;
   }
 
-  return { nonOwnerCommits, contributors: logins.size };
+  return { nonOwnerCommits, contributors: logins.size, commitsByLogin };
 }
 
 /**
- * Fetches the count of non-owner issues (excluding pull requests).
+ * Fetches the count of non-owner issues (excluding pull requests) both in total
+ * and per author.
  * Searches for issues created by users other than the repo owner.
  */
 async function fetchNonOwnerIssues(
   repoFullName: string,
   ownerLogin: string,
   githubToken: string
-): Promise<number> {
-  const headers = buildHeaders(githubToken);
+): Promise<LoginTotals> {
+  const headers = githubHeaders(githubToken);
   const normalizedOwner = normalizeLogin(ownerLogin);
-  let totalCount = 0;
+  const byLogin = new Map<string, LoginTally>();
+  let total = 0;
   let page = 1;
   const perPage = 100;
 
@@ -134,29 +178,32 @@ async function fetchNonOwnerIssues(
 
     // Count non-owner, non-PR issues
     for (const issue of issues) {
-      if (normalizeLogin(issue.user?.login) !== normalizedOwner && !issue.pull_request) {
-        totalCount++;
+      if (normalizeLogin(issue.user?.login) === normalizedOwner || issue.pull_request) {
+        continue;
       }
+      total++;
+      addTally(byLogin, issue.user?.login);
     }
 
     if (issues.length < perPage) break;
     page++;
   }
 
-  return totalCount;
+  return { total, byLogin };
 }
 
 /**
- * Fetches the count of non-owner pull requests.
+ * Fetches non-owner pull requests both in total and per author.
  */
 async function fetchNonOwnerPRs(
   repoFullName: string,
   ownerLogin: string,
   githubToken: string
-): Promise<number> {
-  const headers = buildHeaders(githubToken);
+): Promise<LoginTotals> {
+  const headers = githubHeaders(githubToken);
   const normalizedOwner = normalizeLogin(ownerLogin);
-  let totalCount = 0;
+  const byLogin = new Map<string, LoginTally>();
+  let total = 0;
   let page = 1;
   const perPage = 100;
 
@@ -176,16 +223,16 @@ async function fetchNonOwnerPRs(
     if (!Array.isArray(prs) || prs.length === 0) break;
 
     for (const pr of prs) {
-      if (normalizeLogin(pr.user?.login) !== normalizedOwner) {
-        totalCount++;
-      }
+      if (normalizeLogin(pr.user?.login) === normalizedOwner) continue;
+      total++;
+      addTally(byLogin, pr.user?.login);
     }
 
     if (prs.length < perPage) break;
     page++;
   }
 
-  return totalCount;
+  return { total, byLogin };
 }
 
 /**
@@ -196,17 +243,18 @@ function isBotLogin(login: string | null | undefined): boolean {
 }
 
 /**
- * Fetches the count of non-owner code reviews on pull requests.
+ * Fetches non-owner code reviews on pull requests both in total and per author.
  * Excludes reviews by the repo owner, bots, and self-reviews (PR author reviewing their own PR).
  */
 async function fetchNonOwnerReviews(
   repoFullName: string,
   ownerLogin: string,
   githubToken: string
-): Promise<number> {
-  const headers = buildHeaders(githubToken);
+): Promise<LoginTotals> {
+  const headers = githubHeaders(githubToken);
   const normalizedOwner = normalizeLogin(ownerLogin);
-  let totalCount = 0;
+  const byLogin = new Map<string, LoginTally>();
+  let total = 0;
   let page = 1;
   const perPage = 100;
 
@@ -244,7 +292,8 @@ async function fetchNonOwnerReviews(
           reviewer !== normalizedPrAuthor &&
           !isBotLogin(review.user?.login)
         ) {
-          totalCount++;
+          total++;
+          addTally(byLogin, review.user?.login);
         }
       }
     }
@@ -253,11 +302,75 @@ async function fetchNonOwnerReviews(
     page++;
   }
 
-  return totalCount;
+  return { total, byLogin };
+}
+
+/** Result of one GitHub activity scan. */
+export interface GitHubActivityResult {
+  /** The aggregate snapshot appended to the time series. */
+  snapshot: GitHubSnapshot;
+  /** Non-owner people, busiest first, with their per-kind counts. */
+  contributors: GitHubContributor[];
 }
 
 /**
- * Fetches GitHub stats (stars, forks, contributions) for a given repository.
+ * Combines the per-list tallies into one row per person.
+ *
+ * The repository owner is dropped so the panel reconciles with the
+ * `contributions` metric (which deliberately excludes owner activity), and
+ * case-variant logins collapse into one row.
+ */
+function mergeContributors(input: {
+  ownerLogin: string;
+  commits: Map<string, LoginTally>;
+  issues: Map<string, LoginTally>;
+  prs: Map<string, LoginTally>;
+  reviews: Map<string, LoginTally>;
+}): GitHubContributor[] {
+  const owner = normalizeLogin(input.ownerLogin);
+  const rows = new Map<string, GitHubContributor>();
+
+  const rowFor = (login: string): GitHubContributor | null => {
+    const key = normalizeLogin(login);
+    if (!key || key === owner) return null;
+    let row = rows.get(key);
+    if (!row) {
+      row = { login, commits: 0, issues: 0, prs: 0, reviews: 0, contributions: 0 };
+      rows.set(key, row);
+    }
+    return row;
+  };
+
+  for (const tally of input.commits.values()) {
+    const row = rowFor(tally.login);
+    if (row) row.commits = tally.count;
+  }
+  for (const tally of input.issues.values()) {
+    const row = rowFor(tally.login);
+    if (row) row.issues = tally.count;
+  }
+  for (const tally of input.prs.values()) {
+    const row = rowFor(tally.login);
+    if (row) row.prs = tally.count;
+  }
+  for (const tally of input.reviews.values()) {
+    const row = rowFor(tally.login);
+    if (row) row.reviews = tally.count;
+  }
+
+  for (const row of rows.values()) {
+    row.contributions = row.commits + row.issues + row.prs + row.reviews;
+    if (isBotLogin(row.login)) row.isBot = true;
+  }
+
+  return [...rows.values()].sort(
+    (a, b) => b.contributions - a.contributions || a.login.localeCompare(b.login)
+  );
+}
+
+/**
+ * Fetches everything the GitHub workspace needs in one pass: the aggregate
+ * snapshot (stars, forks, composites) and the per-person contribution counts.
  *
  * Contributions is a composite metric: non-owner commits + non-owner issues +
  * non-owner PRs + non-owner code reviews.
@@ -265,11 +378,11 @@ async function fetchNonOwnerReviews(
  * @param repoFullName - Full repository name (e.g. "Veverke/ChatWizard")
  * @param githubToken - GitHub personal access token (optional, for higher rate limits)
  */
-export async function fetchGitHubStats(
+export async function fetchGitHubActivity(
   repoFullName: string,
   githubToken: string
-): Promise<GitHubSnapshot> {
-  const headers = buildHeaders(githubToken);
+): Promise<GitHubActivityResult> {
+  const headers = githubHeaders(githubToken);
 
   // Fetch repo info for stars, forks, and owner
   const repoResponse = await fetch(
@@ -299,16 +412,40 @@ export async function fetchGitHubStats(
   const { nonOwnerCommits: commits, contributors } = contributorStats;
 
   return {
-    stars: repoData.stargazers_count,
-    forks: repoData.forks_count,
-    contributions: commits + issues + prs + reviews,
-    contributionsBreakdown: {
-      commits,
-      issues,
-      prs,
-      reviews,
+    snapshot: {
+      stars: repoData.stargazers_count,
+      forks: repoData.forks_count,
+      contributions: commits + issues.total + prs.total + reviews.total,
+      contributionsBreakdown: {
+        commits,
+        issues: issues.total,
+        prs: prs.total,
+        reviews: reviews.total,
+      },
+      // Omitted (not zeroed) while GitHub computes the statistics.
+      ...(contributors === null ? {} : { contributors }),
     },
-    // Omitted (not zeroed) while GitHub computes the statistics.
-    ...(contributors === null ? {} : { contributors }),
+    contributors: mergeContributors({
+      ownerLogin: owner,
+      commits: contributorStats.commitsByLogin,
+      issues: issues.byLogin,
+      prs: prs.byLogin,
+      reviews: reviews.byLogin,
+    }),
   };
+}
+
+/**
+ * Fetches GitHub stats (stars, forks, contributions) for a given repository.
+ * Thin wrapper over {@link fetchGitHubActivity} for callers that do not need
+ * the per-contributor breakdown.
+ *
+ * @param repoFullName - Full repository name (e.g. "Veverke/ChatWizard")
+ * @param githubToken - GitHub personal access token (optional, for higher rate limits)
+ */
+export async function fetchGitHubStats(
+  repoFullName: string,
+  githubToken: string
+): Promise<GitHubSnapshot> {
+  return (await fetchGitHubActivity(repoFullName, githubToken)).snapshot;
 }

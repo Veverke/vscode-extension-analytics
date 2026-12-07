@@ -8,8 +8,12 @@ const registry = require('../../fixtures/data/extensions-single.json') as Array<
 >
 const githubSnapshots = require('../../fixtures/data/Veverke.chatwizard.github.json') as object[]
 const noGithubSnapshots = require('../../fixtures/data/Veverke.chatwizard.json') as object[]
+const contributorSnapshot = require('../../fixtures/data/Veverke.chatwizard.contributors.json') as object
 
-async function stub(page: Page, options: { registry: object[]; data: object[] }) {
+async function stub(
+  page: Page,
+  options: { registry: object[]; data: object[]; contributors?: object | null }
+) {
   await page.route('**/data/extensions.json', (route) =>
     route.fulfill({
       status: 200,
@@ -23,6 +27,15 @@ async function stub(page: Page, options: { registry: object[]; data: object[] })
       contentType: 'application/json',
       body: JSON.stringify(options.data),
     })
+  )
+  await page.route('**/data/Veverke/chatwizard/contributors.json', (route) =>
+    options.contributors
+      ? route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(options.contributors),
+        })
+      : route.fulfill({ status: 404, body: 'Not Found' })
   )
   await page.route('**/data/*/releases.json', (route) =>
     route.fulfill({ status: 404, body: 'Not Found' })
@@ -64,6 +77,44 @@ test.describe('GitHub workspace', () => {
 
     await expect(page.getByRole('region', { name: 'Contribution burst' })).toBeVisible()
     await expect(page.getByRole('list', { name: 'Repository health' })).toBeVisible()
+  })
+
+  test('distributes contributions per contributor, with their country', async ({ page }) => {
+    await stub(page, {
+      registry,
+      data: githubSnapshots,
+      contributors: contributorSnapshot,
+    })
+    await page.goto('/#/extension/Veverke.chatwizard/github')
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Chat Wizard' })).toBeVisible({
+      timeout: 10000,
+    })
+
+    const panel = page.getByRole('region', { name: 'Contributors' })
+    await expect(panel).toBeVisible()
+    await expect(panel.getByRole('table')).toBeVisible()
+
+    // The PR author and the issue authors, each linked to their profile.
+    await expect(panel.getByRole('link', { name: 'mikemikimike' })).toBeVisible()
+    await expect(panel.getByRole('link', { name: 'yuw0001' })).toBeVisible()
+    await expect(panel.getByRole('link', { name: 'ticzz' })).toBeVisible()
+
+    // Country of origin, as inferred from the self-reported profile location.
+    await expect(panel.getByText('Germany').first()).toBeVisible()
+    await expect(panel.getByText('India').first()).toBeVisible()
+    await expect(panel.getByRole('list', { name: 'Contributions by country' })).toBeVisible()
+  })
+
+  test('explains when per-contributor activity has not been collected yet', async ({
+    page,
+  }) => {
+    await stub(page, { registry, data: githubSnapshots })
+    await page.goto('/#/extension/Veverke.chatwizard/github')
+
+    const panel = page.getByRole('region', { name: 'Contributors' })
+    await expect(panel).toBeVisible({ timeout: 10000 })
+    await expect(panel.getByRole('status')).toContainText('not collected yet')
   })
 
   test('explains that no GitHub data has been collected yet', async ({ page }) => {

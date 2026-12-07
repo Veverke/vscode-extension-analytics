@@ -64,6 +64,44 @@ The system is composed of three decoupled layers:
 - `contributionsBreakdown` — Optional `{ commits, issues, prs, reviews }` split of `contributions`.
 - `contributors` — Optional count of distinct committers from `/stats/contributors` (bots excluded, owner included). Additive field (Phase 6): older snapshots do not have it, and it is omitted rather than zeroed when GitHub answers `202 Accepted` while computing the statistics.
 
+### Contributors (`data/<namespace>/<name>/contributors.json`)
+
+A current snapshot (rewritten on every collector run) of who contributed outside
+the repository owner, what they did, and where their profile says they are:
+
+```json
+{
+  "generatedAt": "2026-06-24T12:00:00.000Z",
+  "repo": "Veverke/chatwizard",
+  "contributors": [
+    {
+      "login": "mikemikimike",
+      "name": "Mike Mike",
+      "htmlUrl": "https://github.com/mikemikimike",
+      "location": "Berlin, Germany",
+      "country": "Germany",
+      "countryCode": "DE",
+      "commits": 3,
+      "issues": 0,
+      "prs": 4,
+      "reviews": 1,
+      "contributions": 8
+    }
+  ]
+}
+```
+
+- Per-kind counts come from the same paginated issues / pull requests / reviews /
+  contributor-stats reads that feed `contributions`, so a row reconciles with the
+  metric. The owner is excluded, and commits GitHub cannot attribute to an account
+  have no row (they stay in the total).
+- `country` / `countryCode` are inferred by `src/metrics/country.ts` from the
+  free-text `location` on the public GitHub profile (`GET /users/{login}`). This is
+  a best effort: an unrecognised location renders as "Unknown", never as a guess.
+- Bots (logins ending in `[bot]`) are listed and flagged but never looked up. When
+  a profile request fails (rate limit, deleted account), the collector keeps the
+  values from the previous snapshot instead of dropping the person.
+
 ### Release Timeline (`data/<namespace>.<name>.releases.json`)
 
 ```json
@@ -136,7 +174,7 @@ data/extensions.json ──► useExtensions (single fetch, in App)
                               ▼
                     AppSidebar / Layout
 
-data/<ns>.<name>/{data,releases,monthly}.json + data/events.json
+data/<ns>.<name>/{data,releases,monthly,contributors}.json + data/events.json
         └──► ExtensionWorkspaceLayout (one fetch per session)
                     └──► ExtensionWorkspaceContext
                               └──► the seven workspaces (pure metrics + charts)

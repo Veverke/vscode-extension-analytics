@@ -4,13 +4,20 @@ import {
   readExtensionRegistry,
   appendDataPoint,
   ensureDataDir,
+  readContributors,
   readReleases,
+  writeContributors,
   writeReleases,
   readTimeSeries,
 } from './storage.js';
 import { fetchMarketplaceStats, fetchReleaseHistory } from './marketplace.js';
 import { fetchOpenVsxStats } from './openvsx.js';
-import { fetchGitHubStats } from './github-stats.js';
+import { fetchGitHubActivity } from './github-stats.js';
+import {
+  buildProfileCache,
+  createContributorsSnapshot,
+  enrichGitHubContributors,
+} from './github-contributors.js';
 import { computeMonthlyRollup, writeMonthlyRollup } from './monthly.js';
 import { resolveRegistryCategories } from './categories.js';
 
@@ -71,11 +78,11 @@ export async function runCollector(): Promise<number> {
 
   const results = await Promise.allSettled(
     registry.map(async (entry) => {
-      const [marketplace, openVsx, fetchedReleases, github] = await Promise.all([
+      const [marketplace, openVsx, fetchedReleases, activity] = await Promise.all([
         fetchMarketplaceStats(entry.id),
         fetchOpenVsxStats(entry.namespace, entry.name),
         fetchReleaseHistory(entry.id),
-        fetchGitHubStats(entry.githubRepo, githubToken).catch((err) => {
+        fetchGitHubActivity(entry.githubRepo, githubToken).catch((err) => {
           console.warn(
             `[collector] Failed to fetch GitHub stats for ${entry.id}: ${err instanceof Error ? err.message : String(err)}`
           );
@@ -102,10 +109,25 @@ export async function runCollector(): Promise<number> {
         ts: new Date().toISOString(),
         marketplace,
         openVsx,
-        github,
+        github: activity?.snapshot ?? null,
       };
 
       appendDataPoint(entry.id, point);
+
+      // Per-contributor snapshot: who contributed, how often, and (from the
+      // profile's own location text) roughly where from. Only written when the
+      // GitHub scan succeeded — a failed run must not erase the last known list.
+      if (activity) {
+        const contributors = await enrichGitHubContributors(activity.contributors, {
+          githubToken,
+          cache: buildProfileCache(readContributors(entry.id)),
+          logger: (message) => console.warn(message),
+        });
+        writeContributors(
+          entry.id,
+          createContributorsSnapshot(entry.githubRepo, contributors, point.ts)
+        );
+      }
 
       // Merge and persist release history
       const storedReleases = readReleases(entry.id);

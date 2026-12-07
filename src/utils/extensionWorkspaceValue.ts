@@ -2,6 +2,7 @@ import type {
   DataPoint,
   EventAnnotation,
   ExtensionEntry,
+  GitHubContributorsSnapshot,
   MonthlyRollup,
   ReleaseEntry,
 } from '../types/schema';
@@ -19,6 +20,9 @@ export interface ExtensionWorkspaceInput {
   rollups: MonthlyRollup[];
   releasesLoading: boolean;
   rollupsLoading: boolean;
+  /** Optional so tests and non-GitHub workspaces do not have to supply it. */
+  contributors?: GitHubContributorsSnapshot | null;
+  contributorsLoading?: boolean;
   range: RangeKey;
 }
 
@@ -44,6 +48,8 @@ export function buildExtensionWorkspaceValue(
     rollups: input.rollups,
     releasesLoading: input.releasesLoading,
     rollupsLoading: input.rollupsLoading,
+    contributors: input.contributors ?? null,
+    contributorsLoading: input.contributorsLoading ?? false,
     clock,
     currentInstalls: latest.marketplace.installs,
     currentDownloads: latest.openVsx?.downloads ?? null,

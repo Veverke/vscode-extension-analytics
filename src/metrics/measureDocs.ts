@@ -97,6 +97,16 @@ export const MEASURE_DOCS = {
       'deliberately excludes the owner. Shown as "not reported" while GitHub is still computing ' +
       'the statistics or when the snapshot predates the field.',
   },
+  githubContributorDistribution: {
+    label: 'Contributions by contributor',
+    formula:
+      'contributions = commits + issues + pull requests + reviews, per account (repository owner excluded)',
+    description:
+      'How the non-owner activity splits across people. The counts are all-time and come ' +
+      'from the latest collector run; commits GitHub cannot attribute to an account are part ' +
+      'of the total but have no row. The country is inferred from the free-text location on ' +
+      'each contributor’s public GitHub profile, so it is a best effort rather than a fact.',
+  },
   githubStarsAdded: {
     label: 'Stars added in range',
     formula: 'added = stars at the latest sample − stars on the first sample of the range',

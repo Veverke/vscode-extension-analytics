@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { ExtensionWorkspaceContext } from '../../src/contexts/ExtensionWorkspaceContext'
 import {
@@ -7,7 +7,11 @@ import {
   type ExtensionWorkspaceInput,
 } from '../../src/utils/extensionWorkspaceValue'
 import { makePoint } from './helpers/series'
-import type { DataPoint, GitHubSnapshot } from '../../src/types/schema'
+import type {
+  DataPoint,
+  GitHubContributorsSnapshot,
+  GitHubSnapshot,
+} from '../../src/types/schema'
 
 vi.mock('../../src/components/charts/GitHubChart', () => ({
   default: () => <div>GitHubChart</div>,
@@ -78,7 +82,55 @@ const GITHUB: GitHubSnapshot = {
   contributionsBreakdown: { commits: 14, issues: 2, prs: 3, reviews: 1 },
 }
 
-function workspaceValue(options: { githubRepo?: string; data?: DataPoint[] } = {}) {
+const CONTRIBUTORS: GitHubContributorsSnapshot = {
+  generatedAt: '2026-01-07T00:00:00.000Z',
+  repo: 'test/ext',
+  contributors: [
+    {
+      login: 'mikemikimike',
+      name: 'Mike Mike',
+      location: 'Berlin, Germany',
+      country: 'Germany',
+      countryCode: 'DE',
+      commits: 0,
+      issues: 0,
+      prs: 3,
+      reviews: 0,
+      contributions: 3,
+    },
+    {
+      login: 'yuw0001',
+      location: 'Mumbai, India',
+      country: 'India',
+      countryCode: 'IN',
+      commits: 0,
+      issues: 2,
+      prs: 0,
+      reviews: 0,
+      contributions: 2,
+    },
+    {
+      login: 'ticzz',
+      location: 'Bangalore, India',
+      country: 'India',
+      countryCode: 'IN',
+      commits: 0,
+      issues: 1,
+      prs: 0,
+      reviews: 0,
+      contributions: 1,
+    },
+  ],
+}
+
+function workspaceValue(
+  options: {
+    githubRepo?: string
+    data?: DataPoint[]
+    contributors?: GitHubContributorsSnapshot | null
+    contributorsLoading?: boolean
+  } = {}
+) {
   const input: ExtensionWorkspaceInput = {
     extension: {
       id: 'test.ext',
@@ -96,12 +148,21 @@ function workspaceValue(options: { githubRepo?: string; data?: DataPoint[] } = {
     rollups: [],
     releasesLoading: false,
     rollupsLoading: false,
+    contributors: options.contributors ?? null,
+    contributorsLoading: options.contributorsLoading ?? false,
     range: 'all',
   }
   return buildExtensionWorkspaceValue(input)!
 }
 
-function renderWorkspace(options: { githubRepo?: string; data?: DataPoint[] } = {}) {
+function renderWorkspace(
+  options: {
+    githubRepo?: string
+    data?: DataPoint[]
+    contributors?: GitHubContributorsSnapshot | null
+    contributorsLoading?: boolean
+  } = {}
+) {
   return render(
     <MemoryRouter>
       <ExtensionWorkspaceContext.Provider value={workspaceValue(options)}>
@@ -163,6 +224,37 @@ describe('GithubWorkspace', () => {
     expect(screen.getByText('No GitHub data collected yet')).toBeInTheDocument()
     expect(screen.getByText(/for test\/ext on its next run/)).toBeInTheDocument()
     expect(screen.queryByText('GitHubChart')).not.toBeInTheDocument()
+  })
+
+  it('distributes contributions per contributor and names their country', () => {
+    renderWorkspace({ contributors: CONTRIBUTORS })
+
+    const panel = screen.getByRole('region', { name: 'Contributors' })
+    expect(within(panel).getByRole('table')).toBeInTheDocument()
+    expect(within(panel).getByRole('link', { name: 'mikemikimike' })).toHaveAttribute(
+      'href',
+      'https://github.com/mikemikimike'
+    )
+    expect(within(panel).getByRole('link', { name: 'yuw0001' })).toBeInTheDocument()
+    expect(within(panel).getByRole('link', { name: 'ticzz' })).toBeInTheDocument()
+    expect(within(panel).getAllByText('Germany').length).toBeGreaterThan(0)
+
+    // The country rollup shares the same totals as the table; on a tie the
+    // countries are ordered by name.
+    const countries = within(panel).getByRole('list', {
+      name: 'Contributions by country',
+    })
+    const rollups = within(countries).getAllByRole('listitem')
+    expect(rollups[0]).toHaveTextContent('Germany')
+    expect(rollups[1]).toHaveTextContent('India')
+  })
+
+  it('explains that per-contributor activity is not collected yet', () => {
+    renderWorkspace()
+
+    const panel = screen.getByRole('region', { name: 'Contributors' })
+    expect(within(panel).getByRole('status')).toHaveTextContent(/not collected yet/)
+    expect(within(panel).queryByRole('table')).not.toBeInTheDocument()
   })
 
   it('keeps every analysis honest when no week can be closed twice', () => {

@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-06-24T12:00:00.000Z",
+  "repo": "Veverke/chatwizard",
+  "contributors": [
+    {
+      "login": "mikemikimike",
+      "name": "Mike Mike",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/1000001?v=4",
+      "htmlUrl": "https://github.com/mikemikimike",
+      "location": "Berlin, Germany",
+      "country": "Germany",
+      "countryCode": "DE",
+      "commits": 3,
+      "issues": 0,
+      "prs": 4,
+      "reviews": 1,
+      "contributions": 8
+    },
+    {
+      "login": "yuw0001",
+      "name": "Yu Wang",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/1000002?v=4",
+      "htmlUrl": "https://github.com/yuw0001",
+      "location": "Mumbai, India",
+      "country": "India",
+      "countryCode": "IN",
+      "commits": 1,
+      "issues": 3,
+      "prs": 1,
+      "reviews": 0,
+      "contributions": 5
+    },
+    {
+      "login": "ticzz",
+      "htmlUrl": "https://github.com/ticzz",
+      "location": "Bangalore, India",
+      "country": "India",
+      "countryCode": "IN",
+      "commits": 0,
+      "issues": 2,
+      "prs": 0,
+      "reviews": 0,
+      "contributions": 2
+    },
+    {
+      "login": "dependabot[bot]",
+      "htmlUrl": "https://github.com/apps/dependabot",
+      "isBot": true,
+      "commits": 2,
+      "issues": 0,
+      "prs": 0,
+      "reviews": 0,
+      "contributions": 2
+    }
+  ]
+}

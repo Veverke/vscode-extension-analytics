@@ -56,6 +56,15 @@ export function extensionMonthlyPath(extensionId: string): string {
   return `./data/${parts[0]}/${parts.slice(1).join('.')}/monthly.json`;
 }
 
+/**
+ * Resolves the per-contributor snapshot path (who contributed, how often, and
+ * where from). New structure: data/<namespace>/<name>/contributors.json
+ */
+export function extensionContributorsPath(extensionId: string): string {
+  const parts = extensionId.split('.');
+  return `./data/${parts[0]}/${parts.slice(1).join('.')}/contributors.json`;
+}
+
 /** Path of the benchmark index (`data/benchmarks/index.json`). */
 export function benchmarkIndexPath(): string {
   return './data/benchmarks/index.json';

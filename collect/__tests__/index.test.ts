@@ -11,6 +11,8 @@ vi.mock('../storage.js', () => ({
   ensureDataDir: vi.fn(),
   readReleases: vi.fn().mockReturnValue([]),
   writeReleases: vi.fn(),
+  readContributors: vi.fn().mockReturnValue(null),
+  writeContributors: vi.fn(),
   readTimeSeries: vi.fn().mockReturnValue([]),
   getDataDir: vi.fn().mockReturnValue('/tmp'),
   extensionDir: vi.fn().mockReturnValue('/tmp'),
@@ -35,6 +37,26 @@ vi.mock('../openvsx.js', () => ({
 
 vi.mock('../github-stats.js', () => ({
   fetchGitHubStats: vi.fn().mockResolvedValue({ stars: 10, forks: 3, contributions: 25 }),
+  fetchGitHubActivity: vi.fn().mockResolvedValue({
+    snapshot: { stars: 10, forks: 3, contributions: 25 },
+    contributors: [],
+  }),
+  githubHeaders: vi.fn().mockReturnValue({}),
+}));
+
+// The real enrichment reads GitHub profiles; the wiring tests below only need
+// to see the people come through, so the module is stubbed and profiled in its
+// own test file.
+vi.mock('../github-contributors.js', () => ({
+  buildProfileCache: vi.fn().mockReturnValue({}),
+  createContributorsSnapshot: vi.fn(
+    (repo: string, contributors: unknown[], generatedAt: string) => ({
+      repo,
+      contributors,
+      generatedAt,
+    })
+  ),
+  enrichGitHubContributors: vi.fn(async (contributors: unknown[]) => contributors),
 }));
 
 import { runCollector, mergeReleases } from '../index.js';
@@ -153,6 +175,51 @@ describe('collector index', () => {
     expect(storage.writeReleases).not.toHaveBeenCalled();
   });
 
+  it('writes the per-contributor snapshot when GitHub activity is available', async () => {
+    vi.mocked(storage.readExtensionRegistry).mockReturnValue([mockEntry]);
+    vi.mocked(marketplace.fetchMarketplaceStats).mockResolvedValue(mockMarketplace);
+    vi.mocked(marketplace.fetchReleaseHistory).mockResolvedValue([]);
+    vi.mocked(openvsx.fetchOpenVsxStats).mockResolvedValue(mockOpenVsx);
+    vi.mocked(storage.readReleases).mockReturnValue([]);
+
+    const githubStats = await import('../github-stats.js');
+    vi.mocked(githubStats.fetchGitHubActivity).mockResolvedValue({
+      snapshot: { stars: 10, forks: 3, contributions: 6 },
+      contributors: [
+        { login: 'mikemikimike', commits: 0, issues: 0, prs: 1, reviews: 0, contributions: 1 },
+        { login: 'yuw0001', commits: 0, issues: 1, prs: 0, reviews: 0, contributions: 1 },
+        { login: 'ticzz', commits: 0, issues: 1, prs: 0, reviews: 0, contributions: 1 },
+      ],
+    });
+
+    // The enrichment logger must surface a failed profile lookup as a warning.
+    const githubContributors = await import('../github-contributors.js');
+    vi.mocked(githubContributors.enrichGitHubContributors).mockImplementationOnce(
+      async (contributors, options) => {
+        options.logger?.('[github-contributors] Profile lookup failed for mikemikimike');
+        return [...contributors];
+      }
+    );
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const code = await runCollector();
+
+    expect(code).toBe(0);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('Profile lookup failed for mikemikimike')
+    );
+    warn.mockRestore();
+    expect(storage.writeContributors).toHaveBeenCalledOnce();
+    const [id, snapshot] = vi.mocked(storage.writeContributors).mock.calls[0];
+    expect(id).toBe('Veverke.chatwizard');
+    expect(snapshot.repo).toBe('Veverke/chatwizard');
+    expect(snapshot.contributors.map((contributor) => contributor.login)).toEqual([
+      'mikemikimike',
+      'yuw0001',
+      'ticzz',
+    ]);
+  });
+
   it('handles GitHub stats fetch failure gracefully', async () => {
     vi.mocked(storage.readExtensionRegistry).mockReturnValue([mockEntry]);
     vi.mocked(marketplace.fetchMarketplaceStats).mockResolvedValue(mockMarketplace);
@@ -162,11 +229,13 @@ describe('collector index', () => {
 
     // Import the mocked module to override the mock
     const githubStats = await import('../github-stats.js');
-    vi.mocked(githubStats.fetchGitHubStats).mockRejectedValue(new Error('API error'));
+    vi.mocked(githubStats.fetchGitHubActivity).mockRejectedValue(new Error('API error'));
 
     const code = await runCollector();
     expect(code).toBe(0);
     expect(storage.appendDataPoint).toHaveBeenCalledOnce();
+    // A failed scan must not erase the last known contributors list.
+    expect(storage.writeContributors).not.toHaveBeenCalled();
   });
 });
 

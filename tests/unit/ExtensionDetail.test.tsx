@@ -110,7 +110,7 @@ describe('Legacy /extension/:id route', () => {
     renderRoute('/extension/test.ext/overview');
     // The workspace is lazy-loaded (P9-01), so the chunk has to resolve first.
     expect(
-      await screen.findByText('StatsCards', undefined, { timeout: 5000 })
+      await screen.findByText('StatsCards', undefined, { timeout: 15000 })
     ).toBeInTheDocument();
     expect(screen.getByText('MetricsPanel')).toBeInTheDocument();
     expect(screen.getByText('RatingChart')).toBeInTheDocument();

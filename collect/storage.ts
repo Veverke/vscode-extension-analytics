@@ -7,6 +7,7 @@ import type {
   BenchmarkSnapshot,
   ExtensionRegistry,
   DataPoint,
+  GitHubContributorsSnapshot,
   ReleaseEntry,
 } from '../src/types/schema.js';
 
@@ -89,6 +90,37 @@ export function readReleases(extensionId: string): ReleaseEntry[] {
   }
   const content = fs.readFileSync(filePath, 'utf-8');
   return JSON.parse(content) as ReleaseEntry[];
+}
+
+/**
+ * Reads the per-contributor snapshot (`contributors.json`).
+ *
+ * Returns `null` when the file is missing, unreadable, or not valid JSON: the
+ * collector then treats the run as "no cache yet" and rewrites the file, and
+ * the UI shows its "not collected yet" state.
+ */
+export function readContributors(
+  extensionId: string
+): GitHubContributorsSnapshot | null {
+  const filePath = path.join(extensionDir(extensionId), 'contributors.json');
+  if (!fs.existsSync(filePath)) return null;
+
+  const content = fs.readFileSync(filePath, 'utf-8');
+  try {
+    return JSON.parse(content) as GitHubContributorsSnapshot;
+  } catch {
+    console.warn('[storage] contributors.json is not valid JSON; it will be rebuilt.');
+    return null;
+  }
+}
+
+export function writeContributors(
+  extensionId: string,
+  snapshot: GitHubContributorsSnapshot
+): void {
+  const dir = ensureExtensionDir(extensionId);
+  const filePath = path.join(dir, 'contributors.json');
+  fs.writeFileSync(filePath, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf-8');
 }
 
 

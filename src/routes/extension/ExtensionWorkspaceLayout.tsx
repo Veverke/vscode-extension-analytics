@@ -4,6 +4,7 @@ import { useExtensionData } from '../../hooks/useExtensionData';
 import { useReleaseData } from '../../hooks/useReleaseData';
 import { useEvents } from '../../hooks/useEvents';
 import { useMonthlyRollups } from '../../hooks/useMonthlyRollups';
+import { useContributors } from '../../hooks/useContributors';
 import { useRangeParam } from '../../hooks/useRangeParam';
 import { buildExtensionWorkspaceValue } from '../../utils/extensionWorkspaceValue';
 import { ExtensionWorkspaceContext } from '../../contexts/ExtensionWorkspaceContext';
@@ -61,6 +62,8 @@ export default function ExtensionWorkspaceLayout() {
   const { releases, loading: releasesLoading } = useReleaseData(extensionId);
   const { events } = useEvents();
   const { rollups, loading: rollupsLoading } = useMonthlyRollups(extensionId);
+  const { snapshot: contributors, loading: contributorsLoading } =
+    useContributors(extensionId);
 
   const extension = extensions.find((candidate) => candidate.id === extensionId);
   const workspaceValue = buildExtensionWorkspaceValue({
@@ -71,6 +74,8 @@ export default function ExtensionWorkspaceLayout() {
     rollups,
     releasesLoading,
     rollupsLoading,
+    contributors,
+    contributorsLoading,
     range,
   });
 

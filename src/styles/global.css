@@ -5461,6 +5461,223 @@ ol {
   color: var(--color-primary);
 }
 
+/* ============================================================
+   CONTRIBUTOR PANEL (GitHub workspace)
+   ============================================================ */
+.contributor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.contributor-panel__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.contributor-panel__summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.contributor-panel__summary-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.contributor-panel__summary-value {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.contributor-panel__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.contributor-panel__table caption {
+  padding-bottom: var(--space-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-align: left;
+  line-height: 1.5;
+}
+
+.contributor-panel__table th,
+.contributor-panel__table td {
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 1px solid var(--color-border-subtle);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.contributor-panel__table thead th {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.contributor-panel__table tbody th {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.contributor-panel__num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.contributor-panel__person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.contributor-panel__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-subtle);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.contributor-panel__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+.contributor-panel__identity a {
+  color: var(--color-primary);
+}
+
+.contributor-panel__identity a:hover {
+  color: var(--color-primary-hover);
+}
+
+.contributor-panel__name {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.contributor-panel__badge {
+  padding: 0 var(--space-xs);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-dim);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm, 6px);
+}
+
+.contributor-panel__country {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.contributor-panel__total {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.contributor-panel__bar {
+  position: relative;
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-border-subtle);
+  overflow: hidden;
+}
+
+.contributor-panel__bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--color-primary);
+  border-radius: inherit;
+}
+
+.contributor-panel__share {
+  min-width: 34px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-dim);
+  text-align: right;
+}
+
+.contributor-panel__subtitle {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.contributor-panel__country-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-xs) var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contributor-panel__country-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.contributor-panel__country-name {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.contributor-panel__country-value {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.contributor-panel__note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-dim);
+  line-height: 1.5;
+}
+
 .github-methodology {
   display: flex;
   flex-direction: column;

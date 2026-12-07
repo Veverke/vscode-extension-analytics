@@ -39,6 +39,57 @@ export interface GitHubSnapshot {
   contributors?: number;
 }
 
+/**
+ * One person's all-time activity on the linked repository, captured by the
+ * collector into `data/<namespace>/<name>/contributors.json`.
+ *
+ * Only accounts other than the repository owner are listed, so the counts here
+ * reconcile with `GitHubSnapshot.contributions`. Commits GitHub cannot attribute
+ * to an account are part of that total but have no row here.
+ */
+export interface GitHubContributor {
+  /** GitHub login exactly as the API reports it (display casing). */
+  login: string;
+  /** Display name from the contributor's public GitHub profile. */
+  name?: string;
+  avatarUrl?: string;
+  htmlUrl?: string;
+  /** Free-text location the contributor set on their GitHub profile. */
+  location?: string;
+  /** Country name inferred from `location`; absent when it cannot be inferred. */
+  country?: string;
+  /** ISO 3166-1 alpha-2 code of `country`. */
+  countryCode?: string;
+  /** True for bot accounts (GitHub logins ending in `[bot]`). */
+  isBot?: boolean;
+  /** Non-owner commits authored by this account. */
+  commits: number;
+  /** Non-owner issues (pull requests excluded) opened by this account. */
+  issues: number;
+  /** Non-owner pull requests opened by this account. */
+  prs: number;
+  /** Reviews this account left on other people's pull requests. */
+  reviews: number;
+  /** `commits + issues + prs + reviews`. */
+  contributions: number;
+}
+
+/**
+ * `data/<namespace>/<name>/contributors.json`.
+ *
+ * One current snapshot (rewritten on every collector run), unlike the
+ * append-only time series: who contributed is a fact about the repository, not
+ * a per-sample measurement.
+ */
+export interface GitHubContributorsSnapshot {
+  /** ISO 8601 capture timestamp (UTC). */
+  generatedAt: string;
+  /** Repository full name the counts describe (`owner/name`). */
+  repo: string;
+  /** Non-owner contributors, busiest first. */
+  contributors: GitHubContributor[];
+}
+
 export interface DataPoint {
   ts: string;
   marketplace: MarketplaceSnapshot;

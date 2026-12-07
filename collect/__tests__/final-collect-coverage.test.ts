@@ -200,6 +200,8 @@ describe('index.ts — remaining coverage', () => {
       ensureDataDir: vi.fn(),
       readReleases: vi.fn().mockReturnValue([]),
       writeReleases: vi.fn(),
+      readContributors: vi.fn().mockReturnValue(null),
+      writeContributors: vi.fn(),
       readTimeSeries: vi.fn().mockReturnValue([
         { ts: '2026-06-01T00:00:00Z', marketplace: { installs: 1000, updates: 0, averageRating: 4.0, ratingCount: 1, trendingWeekly: 0, trendingMonthly: 0 }, openVsx: null, github: null },
       ]),
@@ -227,6 +229,11 @@ describe('index.ts — remaining coverage', () => {
 
     vi.doMock('../github-stats.js', () => ({
       fetchGitHubStats: vi.fn().mockResolvedValue({ stars: 10, forks: 3, contributions: 5 }),
+      fetchGitHubActivity: vi.fn().mockResolvedValue({
+        snapshot: { stars: 10, forks: 3, contributions: 5 },
+        contributors: [],
+      }),
+      githubHeaders: vi.fn().mockReturnValue({}),
     }));
 
     // Re-import with mocks applied

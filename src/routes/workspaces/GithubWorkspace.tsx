@@ -5,6 +5,7 @@ import ContributionBurstChart from '../../components/charts/ContributionBurstCha
 import GitHubChart from '../../components/charts/GitHubChart'
 import StarsVsInstallsScatter from '../../components/charts/StarsVsInstallsScatter'
 import ContributionBreakdown from '../../components/cards/ContributionBreakdown'
+import ContributorPanel from '../../components/cards/ContributorPanel'
 import CorrelationCard from '../../components/cards/CorrelationCard'
 import GithubRepoHealthCard from '../../components/cards/GithubRepoHealthCard'
 import CollapsibleSection from '../../components/ui/CollapsibleSection'
@@ -43,7 +44,8 @@ import {
  *     contributions chart.
  * L2: stars-vs-installs scatter with its regression line, the correlation card
  *     with the star-lead lag sweep, the normalized contribution burst, the
- *     contribution breakdown links, and the repository-health summary.
+ *     contribution breakdown links, the repository-health summary, and the
+ *     per-contributor distribution with its country rollup.
  * L3: methodology — correlation is not causation, the p-value approximation is
  *     only shown from 12 buckets, weekly deltas are clamped because cumulative
  *     counters get corrected downward, and the lag sweep stops at 8 weeks.
@@ -52,7 +54,8 @@ import {
  * range, so a paused collector never shifts a week.
  */
 export default function GithubWorkspace() {
-  const { extension, data, releases, range, currentInstalls } = useExtensionWorkspace()
+  const { extension, data, releases, range, currentInstalls, contributors, contributorsLoading } =
+    useExtensionWorkspace()
   const filteredData = useFilteredData(data, range)
 
   const weekly = useMemo(
@@ -248,6 +251,26 @@ export default function GithubWorkspace() {
           />
         </SectionCard>
       </div>
+
+      <SectionCard
+        title="Contributors"
+        measure="githubContributorDistribution"
+        description="Contributions distributed per GitHub account — who opened the PRs, filed the issues, left the reviews — plus the country each profile names. All-time counts from the latest collector run."
+      >
+        {contributors && contributors.contributors.length > 0 ? (
+          <ContributorPanel
+            contributors={contributors.contributors}
+            githubRepo={contributors.repo || extension.githubRepo}
+            generatedAt={contributors.generatedAt}
+          />
+        ) : (
+          <p role="status">
+            {contributorsLoading
+              ? 'Loading the contributor breakdown…'
+              : 'Per-contributor activity is not collected yet — the next collector run records who contributed, how often, and the location on their GitHub profile.'}
+          </p>
+        )}
+      </SectionCard>
 
       <CollapsibleSection title="Methodology">
         <div className="github-methodology">

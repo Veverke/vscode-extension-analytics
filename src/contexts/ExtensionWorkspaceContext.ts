@@ -4,6 +4,7 @@ import type {
   DataPoint,
   EventAnnotation,
   ExtensionEntry,
+  GitHubContributorsSnapshot,
   MonthlyRollup,
   ReleaseEntry,
 } from '../types/schema';
@@ -22,6 +23,12 @@ export interface ExtensionWorkspaceValue {
   rollups: MonthlyRollup[];
   releasesLoading: boolean;
   rollupsLoading: boolean;
+  /**
+   * Latest per-contributor snapshot (`contributors.json`), or `null` until the
+   * collector has written it.
+   */
+  contributors: GitHubContributorsSnapshot | null;
+  contributorsLoading: boolean;
   /** Injectable "now" — the latest collected sample, never wall-clock time. */
   clock: MetricClock;
   currentInstalls: number;

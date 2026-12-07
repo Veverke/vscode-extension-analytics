@@ -11,6 +11,10 @@
 # extension, creates a GitHub Release with auto-extracted CHANGELOG
 # notes, and publishes to both extension registries.
 #
+# IMPORTANT: tag a commit whose package.json *and* extension/package.json
+# versions already equal the tag. Bumping the version in a commit that lands
+# *after* the tagged merge commit makes the version check below fail.
+#
 # Required secrets:
 #   VSCE_TOKEN  — VS Code Publisher PAT (https://marketplace.visualstudio.com/manage)
 #   OVSX_TOKEN     — Open VSX PAT (https://open-vsx.org/user-settings/tokens)
@@ -51,6 +55,22 @@ jobs:
           node-version: "20"
           cache: "npm"
 
+      # Fails fast (before lint/tests/E2E spend ~5 minutes) when the tag does not
+      # match the versions committed in the tagged revision.
+      - name: Verify package versions match tag
+        run: |
+          check_version() {
+            file="$1"
+            found="v$(node -p "require('./${file}').version")"
+            if [ "$found" != "${{ env.TAG }}" ]; then
+              echo "::error::${file} version (${found}) does not match tag (${{ env.TAG }})"
+              exit 1
+            fi
+            echo "OK: ${file} -> ${found}"
+          }
+          check_version package.json
+          check_version extension/package.json
+
       - name: Install dependencies
         run: npm ci
 
@@ -81,16 +101,6 @@ jobs:
 
       - name: E2E tests
         run: npm run test:e2e
-
-      # Prevents a mismatch between the git tag and the published package version
-      - name: Verify package.json version matches tag
-        run: |
-          PKG_VERSION="v$(node -p "require('./package.json').version")"
-          if [ "$PKG_VERSION" != "${{ env.TAG }}" ]; then
-            echo "::error::package.json version ($PKG_VERSION) does not match tag (${{ env.TAG }})"
-            exit 1
-          fi
-          echo "Version check passed: $PKG_VERSION"
 
       - name: Build static site
         run: npm run build

@@ -17,6 +17,7 @@
     "verify:marketplace": "node scripts/spike-marketplace-category.mjs --probe",
     "collect:benchmarks": "tsx collect/benchmarks-cli.ts",
     "collect:benchmarks:dry": "tsx collect/benchmarks-cli.ts --dry-run",
+    "release:bump": "node scripts/bump-version.mjs",
     "preview": "vite preview",
     "vsix": "npm run build:extension && cd extension && npx --no-install vsce package --no-dependencies",
     "postinstall": "cd extension && npm install"

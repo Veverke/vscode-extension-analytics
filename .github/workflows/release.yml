@@ -11,9 +11,11 @@
 # extension, creates a GitHub Release with auto-extracted CHANGELOG
 # notes, and publishes to both extension registries.
 #
-# IMPORTANT: tag a commit whose package.json *and* extension/package.json
-# versions already equal the tag. Bumping the version in a commit that lands
-# *after* the tagged merge commit makes the version check below fail.
+# IMPORTANT: tag a commit whose package.json, package-lock.json and both
+# extension/package*.json versions already equal the tag — that is exactly what
+# `npm run release:bump -- x.y.z` produces. Tagging a commit that the bump lands
+# *after* (e.g. tagging a merge commit, then bumping in a follow-up commit) makes
+# the version check below fail, because the workflow validates the *tagged* tree.
 #
 # Required secrets:
 #   VSCE_TOKEN  — VS Code Publisher PAT (https://marketplace.visualstudio.com/manage)
@@ -59,17 +61,33 @@ jobs:
       # match the versions committed in the tagged revision.
       - name: Verify package versions match tag
         run: |
+          mismatched=""
           check_version() {
             file="$1"
             found="v$(node -p "require('./${file}').version")"
             if [ "$found" != "${{ env.TAG }}" ]; then
               echo "::error::${file} version (${found}) does not match tag (${{ env.TAG }})"
-              exit 1
+              mismatched="${mismatched} ${file}"
+            else
+              echo "OK: ${file} -> ${found}"
             fi
-            echo "OK: ${file} -> ${found}"
           }
+          # All four files that duplicate the version, so a half-finished bump
+          # (root only, or package.json without its lockfile) cannot get through.
           check_version package.json
+          check_version package-lock.json
           check_version extension/package.json
+          check_version extension/package-lock.json
+
+          if [ -n "${mismatched}" ]; then
+            echo "::error::tagged revision does not carry ${{ env.TAG }} in:${mismatched}"
+            echo "The tag points at a commit that predates the version bump (or the bump never landed)."
+            echo "Fix one of these ways, then re-run this workflow:"
+            echo "  a) move the tag onto the commit that contains the bump:"
+            echo "       git tag -f ${{ env.TAG }} <commit> && git push origin ${{ env.TAG }} --force"
+            echo "  b) cut a fresh version: npm run release:bump -- <x.y.z>, commit, then tag that commit"
+            exit 1
+          fi
 
       - name: Install dependencies
         run: npm ci

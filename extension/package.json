@@ -2,7 +2,7 @@
   "name": "vscode-extension-analytics",
   "displayName": "VS Code Extension Analytics",
   "description": "View analytics and trends for tracked VS Code extensions directly inside VS Code",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "publisher": "Veverke",
   "author": "Avraham Y. Kahana",
   "license": "MIT",
@@ -81,7 +81,7 @@
   },
   "main": "./out/extension.js",
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "vscode:prepublish": "node ../scripts/sync-marketplace-readme.mjs && npm run compile",
     "compile": "tsc -p ./tsconfig.json",
     "watch": "tsc -watch -p ./tsconfig.json",
     "package": "vsce package"

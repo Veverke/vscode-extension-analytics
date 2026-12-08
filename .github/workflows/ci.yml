@@ -40,6 +40,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The Marketplace/Open VSX "Overview" tab renders the README embedded in
+      # the .vsix, i.e. extension/README.md — not the root README.md. Packaging
+      # regenerates that copy (extension's vscode:prepublish), but it is
+      # committed so the diff is visible in review; this fails when someone
+      # edits one README and forgets the other.
+      - name: Verify extension README is in sync
+        run: npm run check:readme
+
       - name: Run ESLint
         run: npm run lint
 

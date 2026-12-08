@@ -512,6 +512,8 @@ The dev server reads `./data/` from this repository, so a fresh clone shows the 
 | `npm run build:webview`          | Build the webview bundle for the VS Code extension.                  |
 | `npm run build:extension`        | Build the webview + compile the extension host.                      |
 | `npm run vsix`                   | Package `extension/vscode-extension-analytics-<version>.vsix`.       |
+| `npm run sync:readme`            | Copy `README.md` over `extension/README.md` (what vsce embeds).      |
+| `npm run check:readme`           | Fail if `extension/README.md` drifted from `README.md` (CI).         |
 | `npm run lint`                   | ESLint over `src`, `collect`, `extension`, `tests`.                  |
 | `npm run format`                 | Prettier write.                                                      |
 | `npm run test`                   | Vitest unit + component tests.                                       |
@@ -522,6 +524,8 @@ The dev server reads `./data/` from this repository, so a fresh clone shows the 
 | `npm run collect:benchmarks:dry` | Same, without writing files.                                         |
 | `npm run verify:marketplace`     | Probe the Marketplace API contract (installs, categories, versions). |
 | `npm run release:bump -- 2.0.2`  | Bump the version in every `package*.json`.                           |
+
+> **Marketplace README.** The VS Code Marketplace and Open VSX "Overview" tabs render the README embedded in the published `.vsix` — not this file. `vsce package` therefore runs `npm run sync:readme` (via `extension`'s `vscode:prepublish`) and regenerates `extension/README.md` from this README, and CI fails when the committed copy drifts. Edit this file only.
 
 ### Project structure
 

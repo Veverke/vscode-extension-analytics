@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "screenshots": "node scripts/capture-screenshots.mjs",
     "verify:marketplace": "node scripts/spike-marketplace-category.mjs --probe",
     "collect:benchmarks": "tsx collect/benchmarks-cli.ts",
     "collect:benchmarks:dry": "tsx collect/benchmarks-cli.ts --dry-run",

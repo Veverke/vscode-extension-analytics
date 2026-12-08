@@ -95,12 +95,25 @@ the repository owner, what they did, and where their profile says they are:
   contributor-stats reads that feed `contributions`, so a row reconciles with the
   metric. The owner is excluded, and commits GitHub cannot attribute to an account
   have no row (they stay in the total).
+- `stars` and `forks` come from the paginated `stargazers` and `forks` lists: an
+  account stars a repository once, while a fork counts every copy the account
+  made. An account that only starred or forked keeps a row with zero
+  contributions, so support is visible next to activity. Both fields are additive
+  and omitted rather than written as `0`. A failure to read either list is logged
+  and yields no support data — the contributions of the same run still land.
+- The UI never mixes the two: the `Contributors` panel distributes commits,
+  issues, PRs, and reviews, while the `Supporters` panel distributes stars and
+  forks (`src/metrics/contributors.ts` builds each from its own kinds, so the two
+  share no denominator).
 - `country` / `countryCode` are inferred by `src/metrics/country.ts` from the
   free-text `location` on the public GitHub profile (`GET /users/{login}`). This is
   a best effort: an unrecognised location renders as "Unknown", never as a guess.
 - Bots (logins ending in `[bot]`) are listed and flagged but never looked up. When
   a profile request fails (rate limit, deleted account), the collector keeps the
-  values from the previous snapshot instead of dropping the person.
+  values from the previous snapshot instead of dropping the person. Contributors
+  are re-read every run; a supporter's cached profile is reused, and at most
+  `SUPPORTER_PROFILE_LIMIT` unknown supporters are looked up per run, so thousands
+  of stars cannot exhaust the token budget.
 
 ### Release Timeline (`data/<namespace>.<name>.releases.json`)
 

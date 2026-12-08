@@ -79,7 +79,7 @@ test.describe('GitHub workspace', () => {
     await expect(page.getByRole('list', { name: 'Repository health' })).toBeVisible()
   })
 
-  test('distributes contributions per contributor, with their country', async ({ page }) => {
+  test('separates active contributors from passive supporters', async ({ page }) => {
     await stub(page, {
       registry,
       data: githubSnapshots,
@@ -103,18 +103,28 @@ test.describe('GitHub workspace', () => {
     // Country of origin, as inferred from the self-reported profile location.
     await expect(panel.getByText('Germany').first()).toBeVisible()
     await expect(panel.getByText('India').first()).toBeVisible()
+    await expect(panel.getByRole('list', { name: 'Contributions by type' })).toBeVisible()
     await expect(panel.getByRole('list', { name: 'Contributions by country' })).toBeVisible()
+
+    // Passive support is its own panel: stars and forks, never contributions.
+    const supporters = page.getByRole('region', { name: 'Supporters' })
+    await expect(supporters).toBeVisible()
+    await expect(supporters.getByRole('table')).toBeVisible()
+    await expect(supporters.getByRole('list', { name: 'Support by type' })).toBeVisible()
+    await expect(supporters.getByText(/GitHub reports .* stars and .* forks in total/)).toBeVisible()
   })
 
-  test('explains when per-contributor activity has not been collected yet', async ({
+  test('explains when per-person activity has not been collected yet', async ({
     page,
   }) => {
     await stub(page, { registry, data: githubSnapshots })
     await page.goto('/#/extension/Veverke.chatwizard/github')
 
-    const panel = page.getByRole('region', { name: 'Contributors' })
-    await expect(panel).toBeVisible({ timeout: 10000 })
-    await expect(panel.getByRole('status')).toContainText('not collected yet')
+    for (const name of ['Contributors', 'Supporters']) {
+      const panel = page.getByRole('region', { name })
+      await expect(panel).toBeVisible({ timeout: 10000 })
+      await expect(panel.getByRole('status')).toContainText('not collected yet')
+    }
   })
 
   test('explains that no GitHub data has been collected yet', async ({ page }) => {

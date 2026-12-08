@@ -98,14 +98,27 @@ export const MEASURE_DOCS = {
       'the statistics or when the snapshot predates the field.',
   },
   githubContributorDistribution: {
-    label: 'Contributions by contributor',
+    label: 'Contributions by contributor (active)',
     formula:
       'contributions = commits + issues + pull requests + reviews, per account (repository owner excluded)',
     description:
-      'How the non-owner activity splits across people. The counts are all-time and come ' +
-      'from the latest collector run; commits GitHub cannot attribute to an account are part ' +
-      'of the total but have no row. The country is inferred from the free-text location on ' +
-      'each contributor’s public GitHub profile, so it is a best effort rather than a fact.',
+      'How the *work* splits across people: commits, issues, pull requests, and reviews. Only ' +
+      'active engagement is counted here — stars and forks are passive signals and are shown ' +
+      'in the supporters panel, so a single click can never outrank a day of work. The counts ' +
+      'are all-time and come from the latest collector run; commits GitHub cannot attribute to ' +
+      'an account are part of the total but have no row. The country is inferred from the ' +
+      'free-text location on each profile, so it is a best effort rather than a fact.',
+  },
+  githubSupporterDistribution: {
+    label: 'Stars and forks by supporter (passive)',
+    formula:
+      'support = stars + forks, per account (repository owner excluded; one star per account)',
+    description:
+      'How *interest* splits across people: who starred or forked the repository, and where they ' +
+      'are from. A star is one click and a fork one copy, so these are passive signals and are ' +
+      'never added to the contributions panel — the two panels keep separate totals and shares. ' +
+      'When GitHub reports more stars or forks than the listed accounts add up to, the difference ' +
+      'belongs to the owner or to accounts GitHub did not return, and the panel says so.',
   },
   githubStarsAdded: {
     label: 'Stars added in range',

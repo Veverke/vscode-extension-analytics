@@ -40,12 +40,15 @@ export interface GitHubSnapshot {
 }
 
 /**
- * One person's all-time activity on the linked repository, captured by the
- * collector into `data/<namespace>/<name>/contributors.json`.
+ * One person's all-time activity and support on the linked repository, captured
+ * by the collector into `data/<namespace>/<name>/contributors.json`.
  *
  * Only accounts other than the repository owner are listed, so the counts here
  * reconcile with `GitHubSnapshot.contributions`. Commits GitHub cannot attribute
  * to an account are part of that total but have no row here.
+ *
+ * A row is not necessarily a contributor: someone who only starred or forked the
+ * repository is listed too, with zero contributions and a `stars`/`forks` count.
  */
 export interface GitHubContributor {
   /** GitHub login exactly as the API reports it (display casing). */
@@ -70,7 +73,18 @@ export interface GitHubContributor {
   prs: number;
   /** Reviews this account left on other people's pull requests. */
   reviews: number;
-  /** `commits + issues + prs + reviews`. */
+  /**
+   * Times this account starred the repository (0 or 1: GitHub lets an account
+   * star a repository once).
+   *
+   * Optional because it is additive: snapshots written before stars and forks
+   * were attributed per account do not have it, and the collector omits a zero
+   * instead of writing it.
+   */
+  stars?: number;
+  /** Forks this account created; optional for the same reason as `stars`. */
+  forks?: number;
+  /** `commits + issues + prs + reviews` — the activity composite, no support. */
   contributions: number;
 }
 
@@ -86,7 +100,10 @@ export interface GitHubContributorsSnapshot {
   generatedAt: string;
   /** Repository full name the counts describe (`owner/name`). */
   repo: string;
-  /** Non-owner contributors, busiest first. */
+  /**
+   * Non-owner people, busiest first: contributors and accounts that only
+   * starred or forked the repository.
+   */
   contributors: GitHubContributor[];
 }
 

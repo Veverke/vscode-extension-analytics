@@ -243,6 +243,108 @@ function isBotLogin(login: string | null | undefined): boolean {
 }
 
 /**
+ * Upper bound on pages read from the stargazers and forks lists (100 accounts
+ * per page).
+ *
+ * Contributions stay complete regardless: this cap only bounds the supporting
+ * signals, so one viral repository cannot stall the collector for minutes.
+ */
+export const SOCIAL_LIST_PAGE_LIMIT = 20;
+
+/** One paginated GitHub list endpoint read as per-account tallies. */
+interface LoginListSource {
+  /** Path below `/repos/{repo}/`, e.g. `stargazers`. */
+  path: string;
+  /** Login a list entry points at, or `null`/`undefined` when it names none. */
+  loginOf: (entry: Record<string, unknown>) => string | null | undefined;
+  /** Name used in the warning when a page cannot be read. */
+  label: string;
+}
+
+/**
+ * Tallies one paginated GitHub list endpoint per account.
+ *
+ * Stars and forks are supporting signals: a failure (rate limit, network,
+ * timeout) is logged and ends the read with whatever was tallied so far,
+ * because a scan that cannot read them must still return the contributions it
+ * did read.
+ */
+async function fetchLoginTallies(
+  repoFullName: string,
+  githubToken: string,
+  source: LoginListSource
+): Promise<Map<string, LoginTally>> {
+  const headers = githubHeaders(githubToken);
+  const tallies = new Map<string, LoginTally>();
+  const perPage = 100;
+
+  for (let page = 1; page <= SOCIAL_LIST_PAGE_LIMIT; page++) {
+    let entries: unknown[] = [];
+
+    try {
+      const response = await fetch(
+        `https://api.github.com/repos/${repoFullName}/${source.path}?per_page=${perPage}&page=${page}`,
+        { headers, signal: AbortSignal.timeout(15_000) }
+      );
+
+      if (!response.ok) {
+        console.warn(
+          `[github-stats] Failed to fetch ${source.label} for ${repoFullName}: ${response.status}`
+        );
+        break;
+      }
+
+      const payload = (await response.json()) as unknown;
+      if (!Array.isArray(payload)) break;
+      entries = payload;
+    } catch (error) {
+      console.warn(
+        `[github-stats] Failed to fetch ${source.label} for ${repoFullName}: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      );
+      break;
+    }
+
+    for (const entry of entries) {
+      const record = (entry ?? {}) as Record<string, unknown>;
+      addTally(tallies, source.loginOf(record));
+    }
+
+    if (entries.length < perPage) break;
+  }
+
+  return tallies;
+}
+
+/** Tallies who starred the repository; an account stars a repository once. */
+async function fetchStargazers(
+  repoFullName: string,
+  githubToken: string
+): Promise<Map<string, LoginTally>> {
+  return fetchLoginTallies(repoFullName, githubToken, {
+    path: 'stargazers',
+    label: 'stargazers',
+    loginOf: (entry) => (typeof entry.login === 'string' ? entry.login : null),
+  });
+}
+
+/** Tallies forks per owning account; one account may have forked more than once. */
+async function fetchForkOwners(
+  repoFullName: string,
+  githubToken: string
+): Promise<Map<string, LoginTally>> {
+  return fetchLoginTallies(repoFullName, githubToken, {
+    path: 'forks',
+    label: 'forks',
+    loginOf: (entry) => {
+      const owner = entry.owner as { login?: unknown } | undefined;
+      return typeof owner?.login === 'string' ? owner.login : null;
+    },
+  });
+}
+
+/**
  * Fetches non-owner code reviews on pull requests both in total and per author.
  * Excludes reviews by the repo owner, bots, and self-reviews (PR author reviewing their own PR).
  */
@@ -309,7 +411,11 @@ async function fetchNonOwnerReviews(
 export interface GitHubActivityResult {
   /** The aggregate snapshot appended to the time series. */
   snapshot: GitHubSnapshot;
-  /** Non-owner people, busiest first, with their per-kind counts. */
+  /**
+   * Non-owner people, busiest first, with their per-kind counts and (when they
+   * starred or forked) their support. Accounts that only starred or forked are
+   * listed as well.
+   */
   contributors: GitHubContributor[];
 }
 
@@ -318,7 +424,8 @@ export interface GitHubActivityResult {
  *
  * The repository owner is dropped so the panel reconciles with the
  * `contributions` metric (which deliberately excludes owner activity), and
- * case-variant logins collapse into one row.
+ * case-variant logins collapse into one row. Accounts that only starred or
+ * forked keep a row too: support is a different kind of engagement, not noise.
  */
 function mergeContributors(input: {
   ownerLogin: string;
@@ -326,6 +433,8 @@ function mergeContributors(input: {
   issues: Map<string, LoginTally>;
   prs: Map<string, LoginTally>;
   reviews: Map<string, LoginTally>;
+  stars: Map<string, LoginTally>;
+  forks: Map<string, LoginTally>;
 }): GitHubContributor[] {
   const owner = normalizeLogin(input.ownerLogin);
   const rows = new Map<string, GitHubContributor>();
@@ -357,6 +466,16 @@ function mergeContributors(input: {
     const row = rowFor(tally.login);
     if (row) row.reviews = tally.count;
   }
+  // Support is stored only when it happened: these tallies are built from the
+  // star and fork lists, so a supporter always carries at least one.
+  for (const tally of input.stars.values()) {
+    const row = rowFor(tally.login);
+    if (row) row.stars = tally.count;
+  }
+  for (const tally of input.forks.values()) {
+    const row = rowFor(tally.login);
+    if (row) row.forks = tally.count;
+  }
 
   for (const row of rows.values()) {
     row.contributions = row.commits + row.issues + row.prs + row.reviews;
@@ -364,16 +483,25 @@ function mergeContributors(input: {
   }
 
   return [...rows.values()].sort(
-    (a, b) => b.contributions - a.contributions || a.login.localeCompare(b.login)
+    (a, b) =>
+      interactionsOf(b) - interactionsOf(a) ||
+      b.contributions - a.contributions ||
+      a.login.localeCompare(b.login)
   );
+}
+
+/** Everything a person did with the repository: activity plus support. */
+function interactionsOf(row: GitHubContributor): number {
+  return row.contributions + (row.stars ?? 0) + (row.forks ?? 0);
 }
 
 /**
  * Fetches everything the GitHub workspace needs in one pass: the aggregate
- * snapshot (stars, forks, composites) and the per-person contribution counts.
+ * snapshot (stars, forks, composites) and the per-person counts.
  *
  * Contributions is a composite metric: non-owner commits + non-owner issues +
- * non-owner PRs + non-owner code reviews.
+ * non-owner PRs + non-owner code reviews. Stars and forks are read per account
+ * as well, so the contributor panel can show support next to activity.
  *
  * @param repoFullName - Full repository name (e.g. "Veverke/ChatWizard")
  * @param githubToken - GitHub personal access token (optional, for higher rate limits)
@@ -401,12 +529,16 @@ export async function fetchGitHubActivity(
   // Get repo owner to filter out owner contributions
   const owner = repoData.owner.login;
 
-  // Fetch contribution components in parallel
-  const [contributorStats, issues, prs, reviews] = await Promise.all([
+  // Fetch contribution components and the supporting per-account signals in
+  // parallel. The star and fork lists never reject: they degrade to an empty
+  // tally so the contributions of the same run survive.
+  const [contributorStats, issues, prs, reviews, stars, forks] = await Promise.all([
     fetchContributorStats(repoFullName, owner, githubToken),
     fetchNonOwnerIssues(repoFullName, owner, githubToken),
     fetchNonOwnerPRs(repoFullName, owner, githubToken),
     fetchNonOwnerReviews(repoFullName, owner, githubToken),
+    fetchStargazers(repoFullName, githubToken),
+    fetchForkOwners(repoFullName, githubToken),
   ]);
 
   const { nonOwnerCommits: commits, contributors } = contributorStats;
@@ -431,6 +563,8 @@ export async function fetchGitHubActivity(
       issues: issues.byLogin,
       prs: prs.byLogin,
       reviews: reviews.byLogin,
+      stars,
+      forks,
     }),
   };
 }

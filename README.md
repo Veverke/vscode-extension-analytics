@@ -152,7 +152,7 @@ Every extension opens a shared shell — header with Marketplace / Open VSX / Gi
 | 🚀 **Releases**    | Which releases created growth?             | Release KPIs, impact ranking (top three highlighted), release timeline, release frequency, adoption curves, and a per-release drill-down table.                                                                                                                                                            |
 | 🔮 **Forecasting** | Where am I headed?                         | Forecast cone with 50 / 80 / 95 % bands, model comparison (linear vs exponential vs polynomial), goal projection, and a 30-day backtest of the chosen model.                                                                                                                                               |
 | 🏁 **Benchmarks**  | How do I compare to others?                | Install / growth / rating / star percentiles, positioning matrix, category percentiles, growth leaderboard, sortable peer table, and a live competitor comparison.                                                                                                                                         |
-| 🐙 **GitHub**      | Is community activity generating installs? | Stars, forks and contributions chart; stars-vs-installs scatter; weekly correlation with a star-lead sweep (always shown with its sample size and a “correlation ≠ causation” caveat); contribution burst; contribution breakdown; repository health; contributor distribution per person and per country. |
+| 🐙 **GitHub**      | Is community activity generating installs? | Stars, forks and contributions chart; stars-vs-installs scatter; weekly correlation with a star-lead sweep (always shown with its sample size and a “correlation ≠ causation” caveat); contribution burst; contribution breakdown; repository health; and two per-person distributions — active **contributors** (commits, issues, PRs, reviews) and passive **supporters** (stars, forks), each split by person, by type, and by country. |
 | 💡 **Insights**    | Explain the data for me.                   | Lifecycle stage with the evidence behind it, ranked findings, growth-quality verdict, acceleration waterfall, install-spike investigation, data-quality report, and a filterable insight feed.                                                                                                             |
 
 Every workspace is ordered **L1 → L3**: the answer without scrolling, then the evidence and charts, then collapsible methodology, full tables and exports. Rule-based only — no AI provider, no network call.
@@ -365,6 +365,10 @@ data/
 
 Rewritten on every collector run; the owner is excluded, bots are flagged, and `country` is a best-effort inference from the profile's free-text location (unrecognised locations render as “Unknown”, never as a guess).
 
+Besides activity (`commits`, `issues`, `prs`, `reviews`, summed into `contributions`), each row carries the account's support for the repository — `stars` (0 or 1, GitHub lets an account star once) and `forks` (every copy the account made) — read from the stargazer and fork lists. An account that only starred or forked keeps a row with zero contributions, and both fields are omitted rather than written as `0`.
+
+The dashboard keeps the two apart: **contributors** (active engagement) and **supporters** (passive signals) are separate panels with separate totals and shares, because one click must never weigh as much as a commit.
+
 ```json
 {
   "generatedAt": "2026-08-30T00:00:00.000Z",
@@ -382,6 +386,8 @@ Rewritten on every collector run; the owner is excluded, bots are flagged, and `
       "issues": 0,
       "prs": 4,
       "reviews": 1,
+      "stars": 1,
+      "forks": 0,
       "contributions": 8
     }
   ]

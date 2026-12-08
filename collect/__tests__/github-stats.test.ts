@@ -2,7 +2,23 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { fetchGitHubStats } from '../github-stats'
 
 const mockFetch = vi.fn()
-global.fetch = mockFetch
+
+/**
+ * These stubs answer by call order, but the star and fork lists are two extra
+ * requests the activity scan reads in parallel. They always answer an empty list
+ * here — none of these cases asserts on per-account support.
+ */
+function withEmptySupport(queue: (url: string, init?: RequestInit) => unknown) {
+  return ((url: string, init?: RequestInit) => {
+    const target = String(url)
+    if (target.includes('/stargazers?') || target.includes('/forks?')) {
+      return Promise.resolve({ ok: true, json: async () => [] })
+    }
+    return Promise.resolve(queue(url, init))
+  }) as unknown as typeof fetch
+}
+
+global.fetch = withEmptySupport(mockFetch)
 
 describe('fetchGitHubStats', () => {
   beforeEach(() => {

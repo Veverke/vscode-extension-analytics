@@ -107,6 +107,7 @@ const CONTRIBUTORS: GitHubContributorsSnapshot = {
       issues: 2,
       prs: 0,
       reviews: 0,
+      forks: 1,
       contributions: 2,
     },
     {
@@ -118,7 +119,18 @@ const CONTRIBUTORS: GitHubContributorsSnapshot = {
       issues: 1,
       prs: 0,
       reviews: 0,
+      stars: 1,
       contributions: 1,
+    },
+    // Passive only: this account starred the repository and did nothing else.
+    {
+      login: 'starmie',
+      commits: 0,
+      issues: 0,
+      prs: 0,
+      reviews: 0,
+      stars: 1,
+      contributions: 0,
     },
   ],
 }
@@ -226,7 +238,7 @@ describe('GithubWorkspace', () => {
     expect(screen.queryByText('GitHubChart')).not.toBeInTheDocument()
   })
 
-  it('distributes contributions per contributor and names their country', () => {
+  it('separates active contributors from passive supporters', () => {
     renderWorkspace({ contributors: CONTRIBUTORS })
 
     const panel = screen.getByRole('region', { name: 'Contributors' })
@@ -238,6 +250,12 @@ describe('GithubWorkspace', () => {
     expect(within(panel).getByRole('link', { name: 'yuw0001' })).toBeInTheDocument()
     expect(within(panel).getByRole('link', { name: 'ticzz' })).toBeInTheDocument()
     expect(within(panel).getAllByText('Germany').length).toBeGreaterThan(0)
+    // A star-only account is nobody's contribution.
+    expect(within(panel).queryByRole('link', { name: 'starmie' })).toBeNull()
+
+    // The by-type rollup distributes the same rows across the four active kinds.
+    const types = within(panel).getByRole('list', { name: 'Contributions by type' })
+    expect(within(types).getAllByRole('listitem')).toHaveLength(4)
 
     // The country rollup shares the same totals as the table; on a tie the
     // countries are ordered by name.
@@ -247,14 +265,26 @@ describe('GithubWorkspace', () => {
     const rollups = within(countries).getAllByRole('listitem')
     expect(rollups[0]).toHaveTextContent('Germany')
     expect(rollups[1]).toHaveTextContent('India')
+
+    // Passive support has its own panel, its own table, and its own rollups.
+    const supporters = screen.getByRole('region', { name: 'Supporters' })
+    expect(within(supporters).getByRole('link', { name: 'starmie' })).toBeInTheDocument()
+    expect(within(supporters).getByRole('link', { name: 'ticzz' })).toBeInTheDocument()
+    expect(within(supporters).getByRole('link', { name: 'yuw0001' })).toBeInTheDocument()
+    // `mike` contributed but never starred or forked.
+    expect(within(supporters).queryByRole('link', { name: 'mikemikimike' })).toBeNull()
+    const supportTypes = within(supporters).getByRole('list', { name: 'Support by type' })
+    expect(within(supportTypes).getAllByRole('listitem')).toHaveLength(2)
   })
 
-  it('explains that per-contributor activity is not collected yet', () => {
+  it('explains that per-person activity is not collected yet', () => {
     renderWorkspace()
 
-    const panel = screen.getByRole('region', { name: 'Contributors' })
-    expect(within(panel).getByRole('status')).toHaveTextContent(/not collected yet/)
-    expect(within(panel).queryByRole('table')).not.toBeInTheDocument()
+    for (const name of ['Contributors', 'Supporters']) {
+      const panel = screen.getByRole('region', { name })
+      expect(within(panel).getByRole('status')).toHaveTextContent(/not collected yet/)
+      expect(within(panel).queryByRole('table')).not.toBeInTheDocument()
+    }
   })
 
   it('keeps every analysis honest when no week can be closed twice', () => {

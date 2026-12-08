@@ -8,12 +8,12 @@ import { githubHeaders } from './github-stats.js';
 /**
  * Profile enrichment for the contributors panel.
  *
- * `github-stats.ts` knows who contributed and how often, but not who they are:
- * a name, an avatar, and a country only exist on the GitHub *user* profile.
- * This module reads that profile once per person per collector run (the token
- * covers the extra requests), falls back to the values stored in the previous
- * `contributors.json` when a lookup fails, and derives the country from the
- * free-text `location` field.
+ * `github-stats.ts` knows who contributed (and who starred or forked), but not
+ * who they are: a name, an avatar, and a country only exist on the GitHub *user*
+ * profile. This module reads that profile once per person per collector run (the
+ * token covers the extra requests), falls back to the values stored in the
+ * previous `contributors.json` when a lookup fails, and derives the country from
+ * the free-text `location` field.
  */
 
 /** The public profile fields the contributors panel shows. */
@@ -103,14 +103,35 @@ export type ProfileFetcher = (
   githubToken: string
 ) => Promise<GitHubProfileFields | null>;
 
+/**
+ * Cap on *fresh* profile lookups for supporters per run.
+ *
+ * Contributors are always re-read. An account that only starred or forked is a
+ * different case: a star is one click, repositories can collect thousands of
+ * them, and a name or location barely changes — so supporters are reused from
+ * the previous snapshot and only the first {@link SUPPORTER_PROFILE_LIMIT}
+ * unknown ones are looked up per run.
+ */
+export const SUPPORTER_PROFILE_LIMIT = 100;
+
 export interface EnrichContributorsOptions {
   githubToken: string;
   /** Fields from the previous snapshot, used when a lookup fails. */
   cache?: GitHubProfileCache;
   /** Swappable lookup; defaults to {@link fetchGitHubProfile}. */
   fetchProfile?: ProfileFetcher;
+  /**
+   * How many supporter-only accounts may be looked up when the cache knows
+   * nothing about them; defaults to {@link SUPPORTER_PROFILE_LIMIT}.
+   */
+  maxSupporterProfiles?: number;
   /** Receives warnings; defaults to no-op so tests stay quiet. */
   logger?: (message: string) => void;
+}
+
+/** True when the account did something on the repository besides supporting it. */
+function isParticipant(contributor: GitHubContributor): boolean {
+  return contributor.commits + contributor.issues + contributor.prs + contributor.reviews > 0;
 }
 
 /** Copies the profile (and the country derived from it) onto one contributor. */
@@ -140,7 +161,9 @@ function withProfile(
  *
  * Bots are skipped (GitHub gives them no location), profile requests run in
  * parallel, and a failed lookup falls back to the cached fields instead of
- * dropping the person.
+ * dropping the person. Supporters (accounts that only starred or forked) are
+ * kept cheap: their cached profile is reused, and only a bounded number of
+ * unknown ones is looked up per run.
  */
 export async function enrichGitHubContributors(
   contributors: readonly GitHubContributor[],
@@ -149,11 +172,24 @@ export async function enrichGitHubContributors(
   const cache = options.cache ?? {};
   const fetchProfile = options.fetchProfile ?? fetchGitHubProfile;
   const logger = options.logger ?? (() => undefined);
+  const maxSupporterProfiles = Math.max(
+    0,
+    Math.trunc(options.maxSupporterProfiles ?? SUPPORTER_PROFILE_LIMIT)
+  );
+  let supporterLookups = 0;
 
   const profiles = await Promise.all(
     contributors.map(async (contributor) => {
       const cached = cache[contributor.login.toLowerCase()] ?? null;
       if (contributor.isBot) return cached;
+
+      // A supporter's profile is stable, so the remainder of the budget goes to
+      // the people who actually worked on the repository.
+      if (!isParticipant(contributor)) {
+        if (cached) return cached;
+        if (supporterLookups >= maxSupporterProfiles) return null;
+        supporterLookups += 1;
+      }
 
       try {
         return (await fetchProfile(contributor.login, options.githubToken)) ?? cached;

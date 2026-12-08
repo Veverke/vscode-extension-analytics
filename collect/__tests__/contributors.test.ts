@@ -24,8 +24,19 @@ function jsonResponse(body: unknown) {
   return { ok: true, json: async () => body }
 }
 
-function jsonSequence(...bodies: unknown[]) {
-  return bodies.map(jsonResponse)
+/**
+ * Responds by URL fragment instead of by call order: the activity scan reads
+ * several endpoints in parallel and paginates some of them, so a positional
+ * queue would be fragile. The first matching fragment wins; anything unmatched
+ * is an empty list.
+ */
+function mockGitHub(handlers: Array<[fragment: string, respond: (url: string) => unknown]>) {
+  mockFetch.mockImplementation(async (url: string) => {
+    for (const [fragment, respond] of handlers) {
+      if (url.includes(fragment)) return respond(url)
+    }
+    return jsonResponse([])
+  })
 }
 
 function contributor(overrides: Partial<GitHubContributor>): GitHubContributor {
@@ -50,59 +61,72 @@ describe('fetchGitHubActivity', () => {
   })
 
   it('returns the aggregate snapshot and one row per non-owner account', async () => {
-    const [
-      repoResponse,
-      statsResponse,
-      issuesResponse,
-      prsResponse,
-      prsForReviewsResponse,
-      reviewsResponse,
-      ownerReviewsResponse,
-    ] = jsonSequence(
-      { stargazers_count: 42, forks_count: 7, owner: { login: 'testowner' } },
+    mockGitHub([
       [
-        { author: { login: 'testowner' }, total: 10 },
-        { author: { login: 'mikemikimike' }, total: 4 },
-        { author: { login: 'dependabot[bot]' }, total: 2 },
-        // Anonymous commits have no account: counted, never listed.
-        { author: null, total: 3 },
+        '/stargazers?',
+        () =>
+          jsonResponse([
+            { login: 'ticzz' },
+            { login: 'starmie' },
+            // The owner's own star never becomes a row.
+            { login: 'testowner' },
+          ]),
+      ],
+      ['/forks?', () => jsonResponse([{ owner: { login: 'mikemikimike' } }])],
+      [
+        '/pulls/1/reviews',
+        () =>
+          jsonResponse([
+            { user: { login: 'yuw0001' } },
+            // A self-review on your own PR is not a review.
+            { user: { login: 'mikemikimike' } },
+            { user: { login: 'dependabot[bot]' } },
+          ]),
+      ],
+      ['/pulls/2/reviews', () => jsonResponse([{ user: { login: 'testowner' } }])],
+      [
+        '/stats/contributors',
+        () =>
+          jsonResponse([
+            { author: { login: 'testowner' }, total: 10 },
+            { author: { login: 'mikemikimike' }, total: 4 },
+            { author: { login: 'dependabot[bot]' }, total: 2 },
+            // Anonymous commits have no account: counted, never listed.
+            { author: null, total: 3 },
+          ]),
       ],
       [
-        { user: { login: 'yuw0001' } },
-        { user: { login: 'ticzz' } },
-        { user: { login: 'ticzz' } },
-        // A pull request in the issues feed is not an issue.
-        { user: { login: 'yuw0001' }, pull_request: {} },
-        { user: { login: 'testowner' } },
-        // An issue with no author account still counts in the total.
-        {},
+        '/issues?',
+        () =>
+          jsonResponse([
+            { user: { login: 'yuw0001' } },
+            { user: { login: 'ticzz' } },
+            { user: { login: 'ticzz' } },
+            // A pull request in the issues feed is not an issue.
+            { user: { login: 'yuw0001' }, pull_request: {} },
+            { user: { login: 'testowner' } },
+            // An issue with no author account still counts in the total.
+            {},
+          ]),
       ],
       [
-        { number: 1, user: { login: 'mikemikimike' } },
-        { number: 2, user: { login: 'testowner' } },
+        '/pulls?',
+        () =>
+          jsonResponse([
+            { number: 1, user: { login: 'mikemikimike' } },
+            { number: 2, user: { login: 'testowner' } },
+          ]),
       ],
-      // fetchNonOwnerReviews lists the pull requests again.
       [
-        { number: 1, user: { login: 'mikemikimike' } },
-        { number: 2, user: { login: 'testowner' } },
+        '/repos/testowner/test-repo',
+        () =>
+          jsonResponse({
+            stargazers_count: 42,
+            forks_count: 7,
+            owner: { login: 'testowner' },
+          }),
       ],
-      [
-        { user: { login: 'yuw0001' } },
-        // A self-review on your own PR is not a review.
-        { user: { login: 'mikemikimike' } },
-        { user: { login: 'dependabot[bot]' } },
-      ],
-      [{ user: { login: 'testowner' } }]
-    )
-
-    mockFetch
-      .mockResolvedValueOnce(repoResponse)
-      .mockResolvedValueOnce(statsResponse)
-      .mockResolvedValueOnce(issuesResponse)
-      .mockResolvedValueOnce(prsResponse)
-      .mockResolvedValueOnce(prsForReviewsResponse)
-      .mockResolvedValueOnce(reviewsResponse)
-      .mockResolvedValueOnce(ownerReviewsResponse)
+    ])
 
     const { snapshot, contributors } = await fetchGitHubActivity(
       'testowner/test-repo',
@@ -119,6 +143,8 @@ describe('fetchGitHubActivity', () => {
       contributors: 2,
     })
 
+    // Ranked by everything the account did, not just its activity: one fork is
+    // more than one review.
     expect(contributors).toEqual([
       {
         login: 'mikemikimike',
@@ -126,7 +152,17 @@ describe('fetchGitHubActivity', () => {
         issues: 0,
         prs: 1,
         reviews: 0,
+        forks: 1,
         contributions: 5,
+      },
+      {
+        login: 'ticzz',
+        commits: 0,
+        issues: 2,
+        prs: 0,
+        reviews: 0,
+        stars: 1,
+        contributions: 2,
       },
       {
         login: 'dependabot[bot]',
@@ -137,7 +173,6 @@ describe('fetchGitHubActivity', () => {
         reviews: 0,
         contributions: 2,
       },
-      { login: 'ticzz', commits: 0, issues: 2, prs: 0, reviews: 0, contributions: 2 },
       {
         login: 'yuw0001',
         commits: 0,
@@ -146,21 +181,32 @@ describe('fetchGitHubActivity', () => {
         reviews: 1,
         contributions: 2,
       },
+      // A supporter with no contributions keeps a row of its own.
+      {
+        login: 'starmie',
+        commits: 0,
+        issues: 0,
+        prs: 0,
+        reviews: 0,
+        stars: 1,
+        contributions: 0,
+      },
     ])
   })
 
   it('collapses case-variant logins into one row', async () => {
-    mockFetch
-      .mockResolvedValueOnce(
-        jsonResponse({ stargazers_count: 1, forks_count: 0, owner: { login: 'TestOwner' } })
-      )
-      .mockResolvedValueOnce(
+    mockGitHub([
+      ['/stats/contributors', () =>
         jsonResponse([
           { author: { login: 'Contributor' }, total: 2 },
           { author: { login: 'contributor' }, total: 3 },
-        ])
-      )
-      .mockResolvedValue(jsonResponse([]))
+        ])],
+      ['/stargazers?', () => jsonResponse([{ login: 'Contributor' }])],
+      [
+        '/repos/TestOwner/repo',
+        () => jsonResponse({ stargazers_count: 1, forks_count: 0, owner: { login: 'TestOwner' } }),
+      ],
+    ])
 
     const { contributors } = await fetchGitHubActivity('TestOwner/repo', '')
 
@@ -171,23 +217,120 @@ describe('fetchGitHubActivity', () => {
         issues: 0,
         prs: 0,
         reviews: 0,
+        stars: 1,
         contributions: 5,
       },
     ])
   })
 
   it('lists nobody while the contributor statistics are still being computed', async () => {
-    mockFetch
-      .mockResolvedValueOnce(
-        jsonResponse({ stargazers_count: 3, forks_count: 1, owner: { login: 'owner' } })
-      )
-      .mockResolvedValueOnce({ ok: false, status: 202 })
-      .mockResolvedValue(jsonResponse([]))
+    mockGitHub([
+      ['/stats/contributors', () => ({ ok: false, status: 202 })],
+      [
+        '/repos/owner/repo',
+        () => jsonResponse({ stargazers_count: 3, forks_count: 1, owner: { login: 'owner' } }),
+      ],
+    ])
 
     const { snapshot, contributors } = await fetchGitHubActivity('owner/repo', 'token')
 
     expect(snapshot.contributions).toBe(0)
     expect(contributors).toEqual([])
+  })
+
+  it('keeps the contributions when the star and fork lists cannot be read', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    mockGitHub([
+      ['/stargazers?', () => ({ ok: false, status: 403 })],
+      [
+        '/forks?',
+        () => {
+          throw new Error('network down')
+        },
+      ],
+      [
+        '/stats/contributors',
+        () => jsonResponse([{ author: { login: 'mikemikimike' }, total: 3 }]),
+      ],
+      [
+        '/repos/owner/repo',
+        () => jsonResponse({ stargazers_count: 12, forks_count: 4, owner: { login: 'owner' } }),
+      ],
+    ])
+
+    const { snapshot, contributors } = await fetchGitHubActivity('owner/repo', 'token')
+
+    expect(snapshot.stars).toBe(12)
+    expect(contributors).toEqual([
+      { login: 'mikemikimike', commits: 3, issues: 0, prs: 0, reviews: 0, contributions: 3 },
+    ])
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('stargazers'))
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('forks'))
+    warn.mockRestore()
+  })
+
+  it('pages through the star and fork lists and skips nameless entries', async () => {
+    const starPage1 = Array.from({ length: 100 }, (_unused, index) => ({
+      login: `fan${index}`,
+    }))
+    const forkPage1 = Array.from({ length: 100 }, (_unused, index) => ({
+      owner: { login: `forker${index}` },
+    }))
+
+    mockGitHub([
+      [
+        '/stargazers?per_page=100&page=2',
+        // A repeated account, an entry with no account, and a broken one.
+        () => jsonResponse([{ login: 'fan0' }, {}, null, { login: 42 }]),
+      ],
+      ['/stargazers?', () => jsonResponse(starPage1)],
+      [
+        '/forks?per_page=100&page=2',
+        () => jsonResponse([{ owner: { login: 'forker0' } }, { owner: null }]),
+      ],
+      ['/forks?', () => jsonResponse(forkPage1)],
+      [
+        '/repos/owner/repo',
+        () =>
+          jsonResponse({
+            stargazers_count: 104,
+            forks_count: 102,
+            owner: { login: 'owner' },
+          }),
+      ],
+    ])
+
+    const { contributors, snapshot } = await fetchGitHubActivity('owner/repo', 'token')
+    const stars = Object.fromEntries(
+      contributors.filter((row) => row.stars).map((row) => [row.login, row.stars])
+    )
+    const forks = Object.fromEntries(
+      contributors.filter((row) => row.forks).map((row) => [row.login, row.forks])
+    )
+
+    // One row per account across both pages, and a repeat counts twice.
+    expect(contributors).toHaveLength(200)
+    expect(stars.fan0).toBe(2)
+    expect(stars.fan99).toBe(1)
+    expect(forks.forker0).toBe(2)
+    expect(forks.forker99).toBe(1)
+    // The repository's own counters are untouched by the attribution.
+    expect(snapshot).toMatchObject({ stars: 104, forks: 102 })
+  })
+
+  it('ignores a star list that is not an array', async () => {
+    mockGitHub([
+      ['/stargazers?', () => jsonResponse({ not: 'a list' })],
+      [
+        '/repos/owner/repo',
+        () => jsonResponse({ stargazers_count: 9, forks_count: 0, owner: { login: 'owner' } }),
+      ],
+    ])
+
+    const { contributors, snapshot } = await fetchGitHubActivity('owner/repo', 'token')
+
+    expect(contributors).toEqual([])
+    expect(snapshot.stars).toBe(9)
   })
 })
 
@@ -339,6 +482,49 @@ describe('enrichGitHubContributors', () => {
     })
 
     expect(enriched[0]).toEqual(CONTRIBUTORS[1])
+  })
+
+  it('reuses the cached profile of a supporter instead of re-reading it', async () => {
+    const fetchProfile = vi.fn(async (login: string) => ({ name: login }))
+    const supporter = contributor({ login: 'fan', stars: 1 })
+
+    const enriched = await enrichGitHubContributors([CONTRIBUTORS[0], supporter], {
+      githubToken: 'token',
+      cache: { fan: { name: 'Cached Fan', location: 'Berlin, Germany' } },
+      fetchProfile,
+    })
+
+    // The contributor is re-read; the star-only account keeps its cached row.
+    expect(fetchProfile).toHaveBeenCalledTimes(1)
+    expect(fetchProfile).toHaveBeenCalledWith('mikemikimike', 'token')
+    expect(enriched[1]).toMatchObject({
+      login: 'fan',
+      name: 'Cached Fan',
+      country: 'Germany',
+      stars: 1,
+    })
+  })
+
+  it('bounds the fresh profile lookups for unknown supporters', async () => {
+    const fetchProfile = vi.fn(async (login: string) => ({ name: login }))
+    const supporters = Array.from({ length: 5 }, (_unused, index) =>
+      contributor({ login: `fan${index}`, stars: 1 })
+    )
+
+    const enriched = await enrichGitHubContributors(supporters, {
+      githubToken: 'token',
+      fetchProfile,
+      maxSupporterProfiles: 2,
+    })
+
+    expect(fetchProfile).toHaveBeenCalledTimes(2)
+    expect(enriched.map((person) => person.name)).toEqual([
+      'fan0',
+      'fan1',
+      undefined,
+      undefined,
+      undefined,
+    ])
   })
 })
 

@@ -82,6 +82,21 @@ describe('github.ts — remaining coverage', () => {
 
 // ─── github-stats.ts uncovered branches ───────────────────────────────────────
 
+/**
+ * The stubs below answer by call order. The star and fork lists are two extra
+ * requests the activity scan reads in parallel, so they are answered here with
+ * an empty list instead of consuming a queued response.
+ */
+function withEmptySupport(queue: (url: string, init?: RequestInit) => unknown) {
+  return ((url: string, init?: RequestInit) => {
+    const target = String(url);
+    if (target.includes('/stargazers?') || target.includes('/forks?')) {
+      return Promise.resolve({ ok: true, json: async () => [] });
+    }
+    return Promise.resolve(queue(url, init));
+  }) as unknown as typeof fetch;
+}
+
 describe('github-stats.ts — remaining coverage', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -118,7 +133,7 @@ describe('github-stats.ts — remaining coverage', () => {
       // [6] fetchNonOwnerPRs page 2 (1 item — breaks pagination)
       .mockResolvedValueOnce({ ok: true, json: async () => prsPage2 });
 
-    global.fetch = mockFetch as unknown as typeof fetch;
+    global.fetch = withEmptySupport(mockFetch);
 
     const { fetchGitHubStats } = await import('../github-stats.js');
     const result = await fetchGitHubStats('owner/repo', 'token');
@@ -162,7 +177,7 @@ describe('github-stats.ts — remaining coverage', () => {
       // [107] reviews for the last PR
       .mockResolvedValueOnce({ ok: true, json: async () => [] });
 
-    global.fetch = mockFetch as unknown as typeof fetch;
+    global.fetch = withEmptySupport(mockFetch);
 
     const { fetchGitHubStats } = await import('../github-stats.js');
     const result = await fetchGitHubStats('owner/repo', 'token');

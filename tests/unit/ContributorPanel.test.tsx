@@ -3,7 +3,11 @@ import { render, screen, within } from '@testing-library/react'
 import ContributorPanel from '../../src/components/cards/ContributorPanel'
 import type { GitHubContributor } from '../../src/types/schema'
 
-const CONTRIBUTORS: GitHubContributor[] = [
+/**
+ * Everyone the collector knows, supporters included: the panel must pick the
+ * active side out of this list and ignore every star and fork.
+ */
+export const CONTRIBUTORS: GitHubContributor[] = [
   {
     login: 'ticzz',
     name: 'Tic Zz',
@@ -16,6 +20,7 @@ const CONTRIBUTORS: GitHubContributor[] = [
     issues: 1,
     prs: 0,
     reviews: 0,
+    stars: 1,
     contributions: 5,
   },
   {
@@ -29,6 +34,7 @@ const CONTRIBUTORS: GitHubContributor[] = [
     issues: 0,
     prs: 1,
     reviews: 0,
+    forks: 2,
     contributions: 1,
   },
   {
@@ -38,6 +44,7 @@ const CONTRIBUTORS: GitHubContributor[] = [
     issues: 2,
     prs: 0,
     reviews: 0,
+    stars: 1,
     contributions: 2,
   },
   {
@@ -64,12 +71,12 @@ describe('ContributorPanel', () => {
     expect(screen.getByRole('table')).toBeInTheDocument()
     expect(screen.getByText(/collected 2026-12-07/)).toBeInTheDocument()
 
-    // Summary tiles.
-    const summary = screen.getByLabelText('Contributor summary')
+    // Summary tiles count active engagement only.
+    const summary = screen.getByLabelText('Distribution summary')
     const terms = within(summary).getAllByRole('term')
     const values = within(summary).getAllByRole('definition')
     expect(terms.map((term) => term.textContent)).toEqual([
-      'Contributors',
+      'People',
       'Contributions',
       'Countries',
     ])
@@ -101,12 +108,50 @@ describe('ContributorPanel', () => {
     )
   })
 
+  it('has no stars or forks column: passive signals never mix with work', () => {
+    render(<ContributorPanel contributors={CONTRIBUTORS} />)
+
+    const headers = within(screen.getByRole('table'))
+      .getAllByRole('columnheader')
+      .map((cell) => cell.textContent)
+    expect(headers).toEqual([
+      'Contributor',
+      'Country',
+      'Commits',
+      'Issues',
+      'Pull requests',
+      'Reviews',
+      'Total',
+    ])
+
+    // `mike` forked twice and `ticzz` starred once: neither counts here.
+    const mikeRow = screen.getByRole('link', { name: 'mikemikimike' }).closest('tr')!
+    const mikeCells = within(mikeRow)
+      .getAllByRole('cell')
+      .map((cell) => cell.textContent)
+    expect(mikeCells[0]).toContain('Germany')
+    expect(mikeCells.slice(1, 5)).toEqual(['0', '0', '1', '0'])
+    expect(mikeCells[5]).toContain('1')
+    expect(mikeCells[5]).toContain('11%')
+  })
+
+  it('orders contributors by contributions, ties by login', () => {
+    render(<ContributorPanel contributors={CONTRIBUTORS} />)
+
+    const rows = screen.getAllByRole('row').slice(1)
+    expect(
+      rows.map((row) => within(row).getByRole('link').textContent)
+    ).toEqual(['ticzz', 'yuw0001', 'dependabot[bot]', 'mikemikimike'])
+  })
+
   it('rolls the same totals up per country, busiest first and unknown last', () => {
     render(<ContributorPanel contributors={CONTRIBUTORS} />)
 
     const countries = screen.getByRole('list', { name: 'Contributions by country' })
     const items = within(countries).getAllByRole('listitem')
     expect(items).toHaveLength(3)
+    // `yuw0001` has no country on its profile, so it lands in "Unknown" with the
+    // bot — geography is never guessed.
     expect(items[0]).toHaveTextContent('India')
     expect(items[0]).toHaveTextContent('5 contributions · 1 person · 56%')
     expect(items[1]).toHaveTextContent('Germany')
@@ -115,17 +160,35 @@ describe('ContributorPanel', () => {
     expect(items[2]).toHaveTextContent('3 contributions · 2 people · 33%')
   })
 
-  it('explains that the country is inferred and names the repository', () => {
+  it('distributes the same totals by type, so "who" and "what" cannot disagree', () => {
+    render(<ContributorPanel contributors={CONTRIBUTORS} />)
+
+    const types = screen.getByRole('list', { name: 'Contributions by type' })
+    const items = within(types).getAllByRole('listitem')
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Commits5 commits · 2 people · 56%',
+      'Issues3 issues · 2 people · 33%',
+      'Pull requests1 pull request · 1 person · 11%',
+      'Reviews0 reviews · 0 people · 0%',
+    ])
+  })
+
+  it('explains the country inference, the active scope, and the repository', () => {
     render(<ContributorPanel contributors={CONTRIBUTORS} githubRepo="Veverke/chatwizard" />)
 
     expect(
       screen.getByText(/Country is inferred from the free-text location/)
     ).toBeInTheDocument()
+    expect(screen.getByText(/a star or a fork is a passive signal/)).toBeInTheDocument()
     expect(screen.getByText(/Counts describe Veverke\/chatwizard, all time/)).toBeInTheDocument()
   })
 
   it('says nothing has been recorded yet instead of drawing an empty table', () => {
-    render(<ContributorPanel contributors={[]} />)
+    render(
+      <ContributorPanel
+        contributors={[{ login: 'fan', stars: 1, commits: 0, issues: 0, prs: 0, reviews: 0, contributions: 0 }]}
+      />
+    )
 
     expect(screen.getByRole('status')).toHaveTextContent(/No outside contributions/)
     expect(screen.queryByRole('table')).not.toBeInTheDocument()

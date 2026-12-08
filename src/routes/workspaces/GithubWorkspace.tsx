@@ -6,6 +6,7 @@ import GitHubChart from '../../components/charts/GitHubChart'
 import StarsVsInstallsScatter from '../../components/charts/StarsVsInstallsScatter'
 import ContributionBreakdown from '../../components/cards/ContributionBreakdown'
 import ContributorPanel from '../../components/cards/ContributorPanel'
+import SupporterPanel from '../../components/cards/SupporterPanel'
 import CorrelationCard from '../../components/cards/CorrelationCard'
 import GithubRepoHealthCard from '../../components/cards/GithubRepoHealthCard'
 import CollapsibleSection from '../../components/ui/CollapsibleSection'
@@ -44,8 +45,9 @@ import {
  *     contributions chart.
  * L2: stars-vs-installs scatter with its regression line, the correlation card
  *     with the star-lead lag sweep, the normalized contribution burst, the
- *     contribution breakdown links, the repository-health summary, and the
- *     per-contributor distribution with its country rollup.
+ *     contribution breakdown links, the repository-health summary, and the two
+ *     per-person distributions — active contributors and passive supporters,
+ *     each with its own by-type and by-country rollups.
  * L3: methodology — correlation is not causation, the p-value approximation is
  *     only shown from 12 buckets, weekly deltas are clamped because cumulative
  *     counters get corrected downward, and the lag sweep stops at 8 weeks.
@@ -176,6 +178,17 @@ export default function GithubWorkspace() {
     ])
   )
 
+  // Both per-person panels read the same optional file, so they share one
+  // explanation for its absence — "still loading" and "not collected yet" must
+  // never be confused with "nobody engaged".
+  const contributorsFallback = (
+    <p role="status">
+      {contributorsLoading
+        ? 'Loading the per-person breakdown…'
+        : 'Per-person activity is not collected yet — the next collector run records who contributed, who starred or forked the repository, how often, and the location on their GitHub profile.'}
+    </p>
+  )
+
   return (
     <WorkspaceShell>
       <KpiStrip kpis={kpis} ariaLabel="GitHub key metrics" />
@@ -255,7 +268,7 @@ export default function GithubWorkspace() {
       <SectionCard
         title="Contributors"
         measure="githubContributorDistribution"
-        description="Contributions distributed per GitHub account — who opened the PRs, filed the issues, left the reviews — plus the country each profile names. All-time counts from the latest collector run."
+        description="Active engagement: who committed, filed issues, opened pull requests, and reviewed them — per person, per type, and per country. Stars and forks are passive signals and live in the next panel."
       >
         {contributors && contributors.contributors.length > 0 ? (
           <ContributorPanel
@@ -264,11 +277,25 @@ export default function GithubWorkspace() {
             generatedAt={contributors.generatedAt}
           />
         ) : (
-          <p role="status">
-            {contributorsLoading
-              ? 'Loading the contributor breakdown…'
-              : 'Per-contributor activity is not collected yet — the next collector run records who contributed, how often, and the location on their GitHub profile.'}
-          </p>
+          contributorsFallback
+        )}
+      </SectionCard>
+
+      <SectionCard
+        title="Supporters"
+        measure="githubSupporterDistribution"
+        description="Passive support: which accounts starred or forked the repository and where they are from, with the share of the repository's star and fork counts that is attributed to them."
+      >
+        {contributors && contributors.contributors.length > 0 ? (
+          <SupporterPanel
+            contributors={contributors.contributors}
+            githubRepo={contributors.repo || extension.githubRepo}
+            generatedAt={contributors.generatedAt}
+            repoStars={latestGithub?.stars ?? null}
+            repoForks={latestGithub?.forks ?? null}
+          />
+        ) : (
+          contributorsFallback
         )}
       </SectionCard>
 
@@ -298,6 +325,20 @@ export default function GithubWorkspace() {
             <strong>Contributions</strong> is a composite of non-owner commits, issues, pull
             requests, and code reviews, which is why the burst overlay plots commit deltas
             separately: a commit spike inside an unchanged total would otherwise stay invisible.
+          </p>
+          <p>
+            <strong>Active and passive engagement stay apart.</strong> The contributors panel
+            counts what people did — commits, issues, pull requests, reviews. The supporters
+            panel counts what people signalled — a star, a fork — read per account from the
+            repository&apos;s stargazer and fork lists. An account stars a repository once and a
+            fork counts every copy it made; the owner is excluded from both, exactly as in the
+            contributions total. The two panels never share a total or a share, because one
+            click must not weigh as much as a day of work.
+          </p>
+          <p>
+            When GitHub reports more stars or forks than the listed accounts add up to, the
+            difference belongs to the owner or to accounts GitHub did not return, so the
+            supporters panel states it instead of inventing rows.
           </p>
           <p>
             Stars, forks, and contributors describe the repository, not the extension. They are

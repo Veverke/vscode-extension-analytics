@@ -238,7 +238,7 @@ workspace says so instead of inventing a rank.
 | Level | Content |
 |---|---|
 | L1 | Star, fork, contributor, and correlation KPIs, star/fork/contribution chart |
-| L2 | Stars-vs-installs scatter with regression line, correlation card with star-lead sweep, contribution burst, contribution breakdown, repository health |
+| L2 | Stars-vs-installs scatter with regression line, correlation card with star-lead sweep, contribution burst, contribution breakdown, repository health, and two per-person distributions: active contributors (commits, issues, PRs, reviews) and passive supporters (stars, forks), each by person, type, and country |
 | L3 | Methodology: correlation is not causation, weekly deltas are clamped, the lag sweep stops at 8 weeks |
 
 ### 5.7 Insights â€” â€œExplain the data for me.â€

@@ -5462,7 +5462,9 @@ ol {
 }
 
 /* ============================================================
-   CONTRIBUTOR PANEL (GitHub workspace)
+   DISTRIBUTION PANELS (GitHub workspace)
+   Shared by the active "Contributors" panel and the passive
+   "Supporters" panel — same structure, different kinds.
    ============================================================ */
 .contributor-panel {
   display: flex;
@@ -5632,6 +5634,20 @@ ol {
   text-align: right;
 }
 
+.contributor-panel__scroll {
+  overflow-x: auto;
+}
+
+.contributor-panel__table {
+  min-width: 100%;
+}
+
+.contributor-panel__rollups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-md);
+}
+
 .contributor-panel__subtitle {
   margin: 0 0 var(--space-xs);
   font-size: var(--font-size-sm);
@@ -5639,7 +5655,7 @@ ol {
   color: var(--color-text);
 }
 
-.contributor-panel__country-list {
+.contributor-panel__rollup-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-xs) var(--space-md);
@@ -5648,7 +5664,7 @@ ol {
   list-style: none;
 }
 
-.contributor-panel__country-item {
+.contributor-panel__rollup-item {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -5660,16 +5676,17 @@ ol {
   border-radius: var(--radius-md);
 }
 
-.contributor-panel__country-name {
+.contributor-panel__rollup-name {
   font-weight: 600;
   color: var(--color-text);
 }
 
-.contributor-panel__country-value {
+.contributor-panel__rollup-value {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
+
 
 .contributor-panel__note {
   margin: 0;

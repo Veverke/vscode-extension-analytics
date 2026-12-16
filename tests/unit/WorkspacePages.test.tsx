@@ -183,6 +183,12 @@ describe('GrowthWorkspace', () => {
 
     // L2: cohort heatmap, funnel, milestone velocity, spikes, velocity.
     expect(screen.getByText('InstallCohortHeatmap')).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Best and worst periods' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('list', { name: 'Best and worst periods across all collections' })
+    ).toBeInTheDocument();
     expect(screen.getByText('GrowthFunnelChart')).toBeInTheDocument();
     expect(screen.getByText('MilestoneVelocityChart')).toBeInTheDocument();
     expect(screen.getByText('InstallSpikesCard')).toBeInTheDocument();

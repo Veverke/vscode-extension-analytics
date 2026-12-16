@@ -13,6 +13,7 @@ import VelocityChart from '../../components/charts/VelocityChart'
 import InstallSpikesCard from '../../components/cards/InstallSpikesCard'
 import MilestoneProgressCard from '../../components/cards/MilestoneProgressCard'
 import MonthlyTableCard from '../../components/cards/MonthlyTableCard'
+import PeriodHighlightsCard from '../../components/cards/PeriodHighlightsCard'
 import CollapsibleSection from '../../components/ui/CollapsibleSection'
 import KpiStrip from '../../components/ui/KpiStrip'
 import SectionCard from '../../components/ui/SectionCard'
@@ -21,6 +22,7 @@ import { computeCohortMatrices, type CohortMode } from '../../metrics/cohorts'
 import { computeDailyInstalls } from '../../metrics/dailyInstalls'
 import { computeGrowthFunnel } from '../../metrics/growthFunnel'
 import { detectPeaks } from '../../metrics/peaks'
+import { computePeriodHighlights } from '../../metrics/periodHighlights'
 import { detectInstallSpikes } from '../../metrics/spikes'
 import { computeVelocity } from '../../metrics/velocity'
 import { exportMonthlyCsv, exportMonthlyJson } from '../../utils/download'
@@ -93,6 +95,13 @@ export default function GrowthWorkspace() {
   const spikeAnalysis = useMemo(
     () => detectInstallSpikes({ data: filteredData, releases, events }),
     [filteredData, releases, events]
+  )
+
+  // Lifetime records: the range picker deliberately does not apply here, so the
+  // best/worst day and week never change with the selected window.
+  const periodHighlights = useMemo(
+    () => computePeriodHighlights({ data, releases }),
+    [data, releases]
   )
 
   const insightsHref = extensionWorkspaceHref(extension.id, 'insights', location.search)
@@ -173,6 +182,13 @@ export default function GrowthWorkspace() {
           mode={cohortMode}
           onModeChange={setCohortMode}
         />
+      </SectionCard>
+
+      <SectionCard
+        title="Best and worst periods"
+        description="The strongest day and week, the weakest week, and the same extremes inside each release's active window. Ranked by Marketplace installs + Open VSX downloads over the whole collected history, so the range picker does not apply."
+      >
+        <PeriodHighlightsCard result={periodHighlights} />
       </SectionCard>
 
       <SectionCard

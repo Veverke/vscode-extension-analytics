@@ -76,6 +76,13 @@ test.describe('Growth workspace', () => {
     // L2: cohort heatmap, funnel, milestone velocity, spikes, velocity.
     await expect(page.getByRole('region', { name: 'Cohort heatmap' })).toBeVisible()
     await expect(page.getByRole('table', { name: /calendar view/ })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Best and worst periods' })).toBeVisible()
+    await expect(
+      page.getByRole('list', { name: 'Best and worst periods across all collections' })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('table', { name: 'Best and worst periods per release' })
+    ).toBeVisible()
     await expect(page.getByRole('region', { name: 'Growth funnel' })).toBeVisible()
     await expect(page.getByRole('region', { name: 'Milestone velocity' })).toBeVisible()
     await expect(page.getByRole('list', { name: 'Milestone crossings' })).toBeVisible()

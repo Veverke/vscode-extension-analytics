@@ -421,6 +421,48 @@ export const MEASURE_DOCS = {
   },
 
   // ---------------------------------------------------------------------------
+  // Best / worst periods
+  // ---------------------------------------------------------------------------
+  bestPeriodDay: {
+    label: 'Best day',
+    formula:
+      'argmax over fully observed UTC days of (Marketplace installs gained + Open VSX downloads gained)',
+    description:
+      'The single UTC day with the highest additive growth across the whole collected history. ' +
+      'Daily gains are derived from consecutive snapshots, and growth spanning a collector gap is ' +
+      'spread across the days it covers instead of landing on one day. Only fully observed days ' +
+      'are ranked, so a half-collected current day can never win; ties resolve to the earlier day.',
+  },
+  bestPeriodWeek: {
+    label: 'Best week',
+    formula:
+      'argmax over complete ISO weeks (Monday → Sunday) of (installs gained + downloads gained)',
+    description:
+      'The strongest complete ISO week in the collected history. Only weeks whose seven UTC days ' +
+      'are fully covered by collected samples are ranked, so a partial first or current week can ' +
+      'neither win nor lose a title. Ties resolve to the earlier week.',
+  },
+  worstPeriodWeek: {
+    label: 'Worst week',
+    formula:
+      'argmin over complete ISO weeks (Monday → Sunday) of (installs gained + downloads gained)',
+    description:
+      'The weakest fully observed ISO week — the answer to "when did the extension grow least", ' +
+      'not "when did it lose installs". Cumulative counters are clamped at zero, so a registry ' +
+      'correction reads as a flat week rather than a negative one.',
+  },
+  releasePeriodHighlights: {
+    label: 'Best and worst periods per release',
+    formula:
+      'best day over full days inside the release window; best/worst week over complete ISO weeks fully inside it',
+    description:
+      'The same extremes restricted to the span in which a version was the newest release — from ' +
+      'its publish date to the next publish date, or to the latest collected sample for the ' +
+      'current release. A release shorter than a complete ISO week is reported as having no ' +
+      'complete week instead of being compared on a partial one.',
+  },
+
+  // ---------------------------------------------------------------------------
   // Release measures
   // ---------------------------------------------------------------------------
   releaseCount: {

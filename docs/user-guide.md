@@ -184,7 +184,7 @@ you switch:
 | Level | Content |
 |---|---|
 | L1 | Growth KPIs (30-day gain, daily velocity, acceleration), install history, momentum gauge, milestone progress |
-| L2 | Install cohort heatmap, growth funnel, milestone velocity, install spikes, velocity chart |
+| L2 | Install cohort heatmap, best and worst periods, growth funnel, milestone velocity, install spikes, velocity chart |
 | L3 | Monthly detail (bar chart, sortable month table, CSV/JSON export) |
 
 **Cohort heatmap.** Each cell is the installs gained on one calendar day, coloured
@@ -194,6 +194,14 @@ table alternative lists the same numbers.
 **Growth funnel.** Marketplace installs and Open VSX downloads are *additive*
 channels and are stacked. GitHub stars, releases, and events are *signals* and
 are overlaid â€” they explain the channels and are never added to them.
+
+**Best and worst periods.** The strongest day and week, the weakest week, and the
+same extremes inside each release's active window, ranked by additive growth
+(Marketplace installs + Open VSX downloads) over the whole collected history, so
+the range picker does not apply. Only fully observed UTC days and complete ISO
+weeks (Monday → Sunday) are ranked, so a half-collected current day or week can
+never win or lose a title. A release shorter than one complete week shows "—" for
+its weeks instead of being compared on a partial one.
 
 ### 5.3 Releases â€” â€œWhich releases created growth?â€
 

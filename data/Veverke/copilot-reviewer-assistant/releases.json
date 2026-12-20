@@ -3,5 +3,11 @@
     "version": "1.0.2",
     "publishedAt": "2026-06-01T13:35:02.43Z",
     "installsAtRelease": 2
+  },
+  {
+    "version": "1.0.3",
+    "publishedAt": "2026-12-20T13:05:00.13Z",
+    "installsAtRelease": 11,
+    "downloadsAtRelease": 6751
   }
 ]

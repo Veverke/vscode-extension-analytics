@@ -1,35 +1,35 @@
 {
-  "generatedAt": "2026-12-14T06:07:30.828Z",
+  "generatedAt": "2026-12-21T06:05:54.044Z",
   "categories": [
     {
       "category": "AI",
       "slug": "ai",
       "file": "ai.json",
-      "population": 6310,
+      "population": 6482,
       "peerCount": 26,
       "firstCapturedAt": "2026-11-30T06:00:00.000Z",
-      "lastCapturedAt": "2026-12-14T06:07:30.828Z",
-      "snapshotCount": 3
+      "lastCapturedAt": "2026-12-21T06:05:54.044Z",
+      "snapshotCount": 4
     },
     {
       "category": "Data Science",
       "slug": "data-science",
       "file": "data-science.json",
-      "population": 1734,
+      "population": 1784,
       "peerCount": 26,
       "firstCapturedAt": "2026-11-30T06:00:00.000Z",
-      "lastCapturedAt": "2026-12-14T06:07:30.828Z",
-      "snapshotCount": 3
+      "lastCapturedAt": "2026-12-21T06:05:54.044Z",
+      "snapshotCount": 4
     },
     {
       "category": "SCM Providers",
       "slug": "scm-providers",
       "file": "scm-providers.json",
-      "population": 2385,
+      "population": 2435,
       "peerCount": 26,
       "firstCapturedAt": "2026-11-30T06:00:00.000Z",
-      "lastCapturedAt": "2026-12-14T06:07:30.828Z",
-      "snapshotCount": 3
+      "lastCapturedAt": "2026-12-21T06:05:54.044Z",
+      "snapshotCount": 4
     }
   ]
 }

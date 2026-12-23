@@ -15,6 +15,7 @@ import { ProjectionResult } from '../../metrics/projections'
 import { computeVelocity } from '../../metrics/velocity'
 import { MAX_CHART_POINTS, downsampleLttb } from '../../utils/range'
 import { formatDate } from '../../utils/normalize'
+import MaxValueLine from './MaxValueLine'
 
 export const EMPTY_DATA_MESSAGE = "No data yet — the collector hasn't run yet"
 
@@ -178,6 +179,11 @@ export default function InstallsChart({ data, projections, openVsxProjections, p
           formatter={formatInstallsTooltipValue}
         />
         <Legend />
+        <MaxValueLine
+          values={chartData.map((point) => point.installs)}
+          labels={chartData.map((point) => formatDate(point.ts))}
+          name="installs"
+        />
         <Line
           type="monotone"
           dataKey="installs"

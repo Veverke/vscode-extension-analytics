@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts'
 import type { ReleaseImpact } from '../../metrics/releaseCorrelation'
+import MaxValueLine from './MaxValueLine'
 
 export const EMPTY_DATA_MESSAGE = 'No release impact data available yet'
 
@@ -163,6 +164,12 @@ export default function ReleaseImpactChart({ impacts }: Props) {
           />
           <Tooltip content={<ReleaseImpactTooltip />} />
           <Legend />
+          <MaxValueLine
+            yAxisId="gained"
+            values={chartData.map((point) => point.installsGained)}
+            labels={chartData.map((point) => point.version)}
+            name="installs gained"
+          />
           {hasNegativeGained && (
             <ReferenceLine yAxisId="gained" y={0} stroke="#888" strokeDasharray="4 4" />
           )}

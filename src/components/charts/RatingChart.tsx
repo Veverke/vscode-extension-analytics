@@ -12,6 +12,7 @@ import { DataPoint } from '../../types/schema'
 import { MAX_CHART_POINTS, downsampleLttb } from '../../utils/range'
 import { formatDate } from '../../utils/normalize'
 import { EMPTY_DATA_MESSAGE } from './InstallsChart'
+import MaxValueLine from './MaxValueLine'
 
 interface Props {
   data: DataPoint[]
@@ -61,6 +62,13 @@ export default function RatingChart({ data }: Props) {
           labelFormatter={(label: unknown) => formatDate(label as number)}
         />
         <Legend />
+        <MaxValueLine
+          yAxisId="left"
+          values={chartData.map((point) => point.rating)}
+          labels={chartData.map((point) => formatDate(point.ts))}
+          name="rating"
+          formatValue={(value) => value.toFixed(2)}
+        />
         <Line
           yAxisId="left"
           type="monotone"

@@ -10,6 +10,7 @@ import {
 import { DataPoint } from '../../types/schema'
 import { MAX_CHART_POINTS, downsampleLttb } from '../../utils/range'
 import { formatDate } from '../../utils/normalize'
+import MaxValueLine from './MaxValueLine'
 
 export const EMPTY_DATA_MESSAGE = "No GitHub data yet — the collector hasn't run yet"
 
@@ -106,6 +107,12 @@ export default function GitHubChart({ data }: Props) {
           formatter={formatTooltipValue}
         />
         <Legend />
+        <MaxValueLine
+          yAxisId="stars"
+          values={chartData.map((point) => point.stars)}
+          labels={chartData.map((point) => formatDate(point.ts))}
+          name="stars"
+        />
         {METRICS.map(metric => (
           <Line
             key={metric.dataKey}

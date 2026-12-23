@@ -17,6 +17,7 @@ import {
 import ChartDataTable from '../ui/ChartDataTable'
 import { buildDataTable, formatTableCount, formatTableDate } from '../../utils/chartTables'
 import { formatDate } from '../../utils/normalize'
+import MaxValueLine from './MaxValueLine'
 
 /**
  * Install forecast cone (P5-05, L1 primary chart).
@@ -193,6 +194,13 @@ export default function ForecastConeChart({ cone, history, level, onLevelChange 
               typeof value === 'number' ? value.toLocaleString('en-US') : '—',
               name === undefined ? '' : String(name),
             ]}
+          />
+          <MaxValueLine
+            values={rows.map((row) =>
+              row.lower !== null && row.band !== null ? row.lower + row.band : null
+            )}
+            labels={rows.map((row) => formatDate(row.ts))}
+            name="projected upper bound"
           />
           <Area
             type="monotone"

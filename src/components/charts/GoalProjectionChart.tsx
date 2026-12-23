@@ -13,6 +13,7 @@ import type { DataPoint } from '../../types/schema'
 import { forecastSamples, formatForecastValue } from '../../metrics/forecastCone'
 import type { GoalProjection } from '../../metrics/goalProjection'
 import { formatDate } from '../../utils/normalize'
+import MaxValueLine from './MaxValueLine'
 
 /**
  * Goal projection chart (P5-05, L2).
@@ -115,6 +116,13 @@ export default function GoalProjectionChart({ projection, history }: Props) {
               typeof value === 'number' ? value.toLocaleString('en-US') : '—',
               name === undefined ? '' : String(name),
             ]}
+          />
+          <MaxValueLine
+            values={rows.map((row) =>
+              row.lower !== null && row.band !== null ? row.lower + row.band : null
+            )}
+            labels={rows.map((row) => formatDate(row.ts))}
+            name="projected upper bound"
           />
           <Area
             type="monotone"

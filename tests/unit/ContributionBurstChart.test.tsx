@@ -12,6 +12,7 @@ vi.mock('recharts', () => ({
   Tooltip: () => <div>Tooltip</div>,
   Legend: () => <div>Legend</div>,
   CartesianGrid: () => <div>Grid</div>,
+  ReferenceLine: () => <div>ReferenceLine</div>,
 }))
 
 import ContributionBurstChart, {

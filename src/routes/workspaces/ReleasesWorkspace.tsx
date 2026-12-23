@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 import { useExtensionWorkspace } from '../../contexts/ExtensionWorkspaceContext'
+import { useFilteredData } from '../../hooks/useFilteredData'
 import ReleaseDrilldown from '../../components/cards/ReleaseDrilldown'
 import ReleaseImpactPanel from '../../components/cards/ReleaseImpactPanel'
+import ChannelGrowthChart from '../../components/charts/ChannelGrowthChart'
 import ReleaseAdoptionCurves from '../../components/charts/ReleaseAdoptionCurves'
 import ReleaseFrequencyChart from '../../components/charts/ReleaseFrequencyChart'
 import ReleaseRankingChart from '../../components/charts/ReleaseRankingChart'
@@ -11,6 +13,7 @@ import KpiStrip from '../../components/ui/KpiStrip'
 import SectionCard from '../../components/ui/SectionCard'
 import WorkspaceShell from '../../components/ui/WorkspaceShell'
 import { computeReleaseAdoptionCurves } from '../../metrics/releaseAdoption'
+import { computeChannelGrowth } from '../../metrics/channelGrowth'
 import { computeReleaseCadence } from '../../metrics/releaseCadence'
 import { computeReleaseImpact } from '../../metrics/releaseCorrelation'
 import { computeReleaseDrilldowns } from '../../metrics/releaseDrilldown'
@@ -44,8 +47,9 @@ function adoptionGainAt(
 /**
  * Releases workspace — "Which releases created growth?" (P0 §5.4, P4).
  *
- * L1: KPI strip (release counts, cadence, best and newest release) plus the
- *     release impact ranking with its top-3 podium.
+ * L1: KPI strip (release counts, cadence, best and newest release), the daily
+ *     and weekly installs/downloads trends that frame them, and the release
+ *     impact ranking with its top-3 podium.
  * L2: timeline (which version was active on any date), monthly frequency with
  *     rolling intervals, and adoption curves normalised to 90 days.
  * L3: the unchanged version table with cadence cards and diff links, the
@@ -65,7 +69,15 @@ export default function ReleasesWorkspace() {
     currentDownloads,
     lastDataPointMs,
     range,
+    annotations,
   } = useExtensionWorkspace()
+
+  const filteredData = useFilteredData(data, range)
+
+  const channelGrowth = useMemo(
+    () => computeChannelGrowth(filteredData),
+    [filteredData]
+  )
 
   const impacts = useMemo(
     () => computeReleaseImpact(releases, currentInstalls, currentDownloads, lastDataPointMs),
@@ -128,6 +140,42 @@ export default function ReleasesWorkspace() {
         ])
       ),
     [impacts]
+  )
+
+  const dailyChannelTable = useMemo(
+    () =>
+      buildDataTable(
+        'Daily installs and downloads',
+        [
+          { key: 'date', label: 'Date' },
+          { key: 'installs', label: 'Marketplace installs', align: 'end' },
+          { key: 'downloads', label: 'Open VSX downloads', align: 'end' },
+        ],
+        channelGrowth.daily.buckets.map((bucket) => [
+          bucket.startDate,
+          formatTableCount(bucket.marketplaceInstalls),
+          formatTableCount(bucket.openVsxDownloads),
+        ])
+      ),
+    [channelGrowth]
+  )
+
+  const weeklyChannelTable = useMemo(
+    () =>
+      buildDataTable(
+        'Weekly installs and downloads',
+        [
+          { key: 'week', label: 'Week starting' },
+          { key: 'installs', label: 'Marketplace installs', align: 'end' },
+          { key: 'downloads', label: 'Open VSX downloads', align: 'end' },
+        ],
+        channelGrowth.weekly.buckets.map((bucket) => [
+          bucket.startDate,
+          formatTableCount(bucket.marketplaceInstalls),
+          formatTableCount(bucket.openVsxDownloads),
+        ])
+      ),
+    [channelGrowth]
   )
 
   const timelineTable = useMemo(
@@ -211,6 +259,24 @@ export default function ReleasesWorkspace() {
             dataTable={rankingTable}
           >
             <ReleaseRankingChart impacts={impacts} />
+          </SectionCard>
+
+          <SectionCard
+            title="Daily installs and downloads"
+            measure="dailyChannelGrowth"
+            description="Marketplace installs and Open VSX downloads gained per UTC day in the selected range, with release and event markers. Each channel reads off its own axis so the smaller one stays readable."
+            dataTable={dailyChannelTable}
+          >
+            <ChannelGrowthChart result={channelGrowth.daily} annotations={annotations} />
+          </SectionCard>
+
+          <SectionCard
+            title="Weekly installs and downloads"
+            measure="weeklyChannelGrowth"
+            description="The same daily gains summed into ISO weeks (Monday → Sunday, UTC), with release and event markers. A partial first or current week stays a partial total."
+            dataTable={weeklyChannelTable}
+          >
+            <ChannelGrowthChart result={channelGrowth.weekly} annotations={annotations} />
           </SectionCard>
 
           <div className="workspace-grid workspace-grid--2">

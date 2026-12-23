@@ -11,6 +11,7 @@ import {
 } from 'recharts'
 import type { ReleaseFrequency } from '../../metrics/releaseFrequency'
 import { formatMonthLabel } from '../../utils/dateBuckets'
+import MaxValueLine from './MaxValueLine'
 
 /**
  * Release frequency (P4-04, L2).
@@ -98,6 +99,12 @@ export default function ReleaseFrequencyChart({ frequency }: Props) {
           />
           <Tooltip />
           <Legend />
+          <MaxValueLine
+            yAxisId="releases"
+            values={data.map((datum) => datum.count)}
+            labels={data.map((datum) => datum.label)}
+            name="releases"
+          />
           <Bar
             yAxisId="releases"
             dataKey="count"

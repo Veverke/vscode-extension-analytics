@@ -11,6 +11,7 @@ import {
 } from 'recharts'
 import { measureTitle } from '../../metrics/measureDocs'
 import { TIME_SERIES_THRESHOLDS, type WeeklyBurstRow } from '../../metrics/timeSeries'
+import MaxValueLine from './MaxValueLine'
 
 /**
  * Contribution burst overlay (P6-04, L2).
@@ -105,6 +106,14 @@ export default function ContributionBurstChart({ rows }: Props) {
           )}
           <Tooltip formatter={formatBurstTooltip} />
           <Legend />
+
+          <MaxValueLine
+            yAxisId="burst"
+            values={rows.map((row) => row.installsZ)}
+            labels={rows.map((row) => row.label)}
+            name="installs z-score"
+            formatValue={(value) => value.toFixed(2)}
+          />
 
           {hasReleases && (
             <Bar

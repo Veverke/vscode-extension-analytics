@@ -207,7 +207,7 @@ its weeks instead of being compared on a partial one.
 
 | Level | Content |
 |---|---|
-| L1 | Release KPIs (count, cadence, best release, newest release), impact ranking with podium |
+| L1 | Release KPIs (count, cadence, best release, newest release), daily and weekly installs/downloads trends, impact ranking with podium |
 | L2 | Active-window timeline, release frequency, adoption curves |
 | L3 | Version table with cadence cards and diff links, per-release drill-down, methodology |
 

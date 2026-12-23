@@ -29,7 +29,24 @@ vi.mock('recharts', () => {
     ),
     Tooltip: () => <div>Tooltip</div>,
     Legend: () => <div>Legend</div>,
-    ReferenceLine: () => <div>ReferenceLine</div>,
+    ReferenceLine: ({
+      y,
+      label,
+    }: {
+      y?: number
+      label?:
+        | { value?: string }
+        | ((props: { viewBox?: { x?: number; y?: number; width?: number; height?: number } }) => React.ReactNode)
+    }) => (
+      <div>
+        <svg>
+          {typeof label === 'function'
+            ? label({ viewBox: { x: 0, y: 0, width: 300, height: 0 } })
+            : label?.value ??
+              (y !== undefined ? `ReferenceLine y=${y}` : 'ReferenceLine')}
+        </svg>
+      </div>
+    ),
     Bar: MockBar,
     Line: MockLine,
     default: {},
@@ -134,7 +151,8 @@ describe('ReleaseImpactChart', () => {
 
   it('omits the zero baseline when every release gained installs', () => {
     render(<ReleaseImpactChart impacts={getImpacts()} />)
-    expect(screen.queryByText('ReferenceLine')).not.toBeInTheDocument()
+    expect(screen.queryByText('ReferenceLine y=0')).not.toBeInTheDocument()
+    expect(screen.getByText(/Max .*installs gained/)).toBeInTheDocument()
   })
 
   it('draws a zero baseline when a release lost installs (marketplace correction)', () => {
@@ -152,7 +170,7 @@ describe('ReleaseImpactChart', () => {
       />
     )
 
-    expect(screen.getByText('ReferenceLine')).toBeInTheDocument()
+    expect(screen.getByText('ReferenceLine y=0')).toBeInTheDocument()
   })
 
   it('exports distinct series colours for the legend and tooltip', () => {

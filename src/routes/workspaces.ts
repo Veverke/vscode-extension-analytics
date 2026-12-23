@@ -52,7 +52,8 @@ export const WORKSPACES: WorkspaceDefinition[] = [
     label: 'Releases',
     icon: '🚀',
     goal: 'Which releases created growth?',
-    description: 'Impact ranking, timeline, cadence, and adoption curves.',
+    description:
+      'Installs/downloads trends, impact ranking, timeline, cadence, and adoption curves.',
   },
   {
     id: 'forecasts',

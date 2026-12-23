@@ -39,5 +39,11 @@
     "publishedAt": "2026-12-16T19:16:54.6Z",
     "installsAtRelease": 14,
     "downloadsAtRelease": 2677
+  },
+  {
+    "version": "2.0.4",
+    "publishedAt": "2026-12-23T17:12:32.5Z",
+    "installsAtRelease": 14,
+    "downloadsAtRelease": 2804
   }
 ]

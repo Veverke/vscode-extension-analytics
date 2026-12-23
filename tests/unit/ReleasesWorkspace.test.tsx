@@ -86,6 +86,14 @@ describe('ReleasesWorkspace', () => {
     expect(screen.getByRole('region', { name: 'Release impact ranking' })).toBeInTheDocument()
     expect(screen.getByText('ReleaseRankingChart')).toBeInTheDocument()
 
+    // Daily and weekly installs/downloads trends sit beside the ranking.
+    expect(
+      screen.getByRole('region', { name: 'Daily installs and downloads' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: 'Weekly installs and downloads' })
+    ).toBeInTheDocument()
+
     // L2: timeline, frequency, adoption.
     expect(screen.getByRole('region', { name: 'Release timeline' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Release frequency' })).toBeInTheDocument()

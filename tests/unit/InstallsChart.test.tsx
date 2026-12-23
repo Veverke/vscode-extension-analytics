@@ -30,6 +30,11 @@ describe('InstallsChart', () => {
     expect(container.querySelector('svg')).toBeInTheDocument()
   })
 
+  it('labels the highest install point with a compact max chip', () => {
+    render(<InstallsChart data={fixture} />)
+    expect(screen.getByText(/^Max .* installs$/)).toBeInTheDocument()
+  })
+
   it('renders without error for a single data point', () => {
     const { container } = render(<InstallsChart data={singlePoint} />)
     expect(container.querySelector('svg')).toBeInTheDocument()

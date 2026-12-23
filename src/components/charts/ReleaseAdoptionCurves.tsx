@@ -13,6 +13,7 @@ import {
   type OmittedReleaseAdoption,
   type ReleaseAdoptionResult,
 } from '../../metrics/releaseAdoption'
+import MaxValueLine from './MaxValueLine'
 
 /**
  * Release adoption curves (P4-04, L2).
@@ -139,6 +140,13 @@ export default function ReleaseAdoptionCurves({ result }: Props) {
           />
           <Tooltip />
           <Legend />
+          <MaxValueLine
+            values={result.curves.flatMap((curve) => curve.gains)}
+            labels={result.curves.flatMap((curve) =>
+              curve.days.map((day) => `${curve.version} · day ${day}`)
+            )}
+            name="cumulative gain"
+          />
           {result.curves.map((curve, index) => (
             <Line
               key={curve.version}

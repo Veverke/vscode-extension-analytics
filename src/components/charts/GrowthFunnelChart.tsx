@@ -15,6 +15,7 @@ import {
   type GrowthFunnelResult,
 } from '../../metrics/growthFunnel'
 import { measureTitle } from '../../metrics/measureDocs'
+import MaxValueLine from './MaxValueLine'
 
 interface Props {
   funnel: GrowthFunnelResult
@@ -69,6 +70,13 @@ export default function GrowthFunnelChart({ funnel }: Props) {
           />
           <Tooltip formatter={formatFunnelTooltipValue} />
           <Legend />
+
+          <MaxValueLine
+            yAxisId="channels"
+            values={funnel.buckets.map((bucket) => bucket.total)}
+            labels={funnel.buckets.map((bucket) => bucket.label)}
+            name="additive gains"
+          />
 
           <Bar
             yAxisId="channels"

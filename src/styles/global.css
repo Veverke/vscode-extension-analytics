@@ -4731,6 +4731,21 @@ ol {
   color: var(--color-text-muted);
 }
 
+.channel-growth {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.channel-growth__note {
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+}
+
 .release-adoption__omissions {
   margin-top: var(--space-md);
 }

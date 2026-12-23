@@ -11,6 +11,7 @@ import {
 import { DataPoint } from '../../types/schema'
 import { computeVelocity } from '../../metrics/velocity'
 import { formatDate } from '../../utils/normalize'
+import MaxValueLine from './MaxValueLine'
 
 interface Props {
   data: DataPoint[]
@@ -60,6 +61,11 @@ export default function VelocityChart({ data }: Props) {
         <Tooltip
           labelFormatter={(label: unknown) => formatDate(label as number)}
           formatter={formatVelocityTooltipValue}
+        />
+        <MaxValueLine
+          values={chartData.map((point) => point.velocity)}
+          labels={chartData.map((point) => formatDate(point.ts))}
+          name="installs/day"
         />
         <ReferenceLine y={0} stroke="#888" strokeDasharray="4 4" />
         <Bar dataKey="velocity" name="Velocity">

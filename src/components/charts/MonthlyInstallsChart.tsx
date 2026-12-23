@@ -1,5 +1,6 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { MonthlyRollup } from '../../types/schema'
+import MaxValueLine from './MaxValueLine'
 
 export const EMPTY_DATA_MESSAGE = 'No monthly rollups available yet'
 
@@ -54,6 +55,11 @@ export default function MonthlyInstallsChart({ rollups }: Props) {
           tick={{ fontSize: 11, fill: '#94a3b8' }}
         />
         <Tooltip content={<CustomTooltip />} />
+        <MaxValueLine
+          values={sorted.map((rollup) => rollup.installsGained)}
+          labels={sorted.map((rollup) => formatMonthLabel(rollup.yearMonth))}
+          name="installs"
+        />
         <Bar
           dataKey="installsGained"
           name="Installs Gained"

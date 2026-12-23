@@ -25,6 +25,7 @@ vi.mock('recharts', () => {
     Tooltip: MockTooltip,
     Legend: MockLegend,
     CartesianGrid: MockCartesianGrid,
+    ReferenceLine: () => <div>ReferenceLine</div>,
   }
 })
 

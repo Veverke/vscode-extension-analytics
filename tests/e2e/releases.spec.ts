@@ -60,8 +60,14 @@ test.describe('Releases workspace', () => {
       timeout: 10000,
     })
 
-    // L1: KPIs and the impact ranking with its podium.
+    // L1: KPIs, the install/download trends, and the impact ranking with its podium.
     await expect(page.getByRole('list', { name: 'Release key metrics' })).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Daily installs and downloads' })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Weekly installs and downloads' })
+    ).toBeVisible()
     await expect(page.getByRole('region', { name: 'Release impact ranking' })).toBeVisible()
     await expect(page.getByRole('list', { name: 'Top releases' })).toBeVisible()
 

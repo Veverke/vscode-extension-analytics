@@ -420,6 +420,26 @@ export const MEASURE_DOCS = {
       'are already counted in the Marketplace numbers.',
   },
 
+  dailyChannelGrowth: {
+    label: 'Daily installs and downloads',
+    formula: 'day = Marketplace installs gained + Open VSX downloads gained per UTC day',
+    description:
+      'Per-day growth derived from consecutive cumulative snapshots. Growth spanning a ' +
+      'collector gap is spread evenly across the days it covers, and downward marketplace ' +
+      'corrections are clamped to zero. The Open VSX downloads line appears only once the ' +
+      'registry has at least two collected samples; it is a separate channel, so its scale is ' +
+      'read from its own axis rather than added to the installs line.',
+  },
+  weeklyChannelGrowth: {
+    label: 'Weekly installs and downloads',
+    formula: 'week = Σ of the same daily gains inside one ISO week (Monday → Sunday, UTC)',
+    description:
+      'The daily installs and downloads series aggregated into ISO-8601 weeks. Because it sums ' +
+      'the identical daily values, a week always equals the days it contains — a partial first ' +
+      'or current week stays a partial total instead of being compared under a different ' +
+      'definition. Release markers show which versions shipped inside the window.',
+  },
+
   // ---------------------------------------------------------------------------
   // Best / worst periods
   // ---------------------------------------------------------------------------

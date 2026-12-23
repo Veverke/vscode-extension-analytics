@@ -24,6 +24,7 @@ vi.mock('recharts', () => {
     YAxis: MockYAxis,
     Tooltip: MockTooltip,
     Legend: MockLegend,
+    ReferenceLine: () => <div>ReferenceLine</div>,
   }
 })
 

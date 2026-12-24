@@ -1,17 +1,7 @@
 {
-  "generatedAt": "2026-12-23T18:06:20.535Z",
+  "generatedAt": "2026-12-24T00:12:25.636Z",
   "repo": "Veverke/vscode-extension-analytics",
   "contributors": [
-    {
-      "login": "Analytics-bot",
-      "commits": 838,
-      "issues": 0,
-      "prs": 0,
-      "reviews": 0,
-      "contributions": 838,
-      "avatarUrl": "https://avatars.githubusercontent.com/u/162317852?v=4",
-      "htmlUrl": "https://github.com/Analytics-bot"
-    },
     {
       "login": "tkkogiso",
       "commits": 0,

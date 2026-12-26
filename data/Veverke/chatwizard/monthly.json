@@ -85,12 +85,12 @@
   },
   {
     "yearMonth": "2026-12",
-    "installsEndOfMonth": 485,
-    "installsGained": 38,
+    "installsEndOfMonth": 486,
+    "installsGained": 39,
     "avgRating": 5,
     "ratingCountEndOfMonth": 1,
-    "openVsxDownloadsEndOfMonth": 6649,
-    "dataPointsInMonth": 101,
+    "openVsxDownloadsEndOfMonth": 6657,
+    "dataPointsInMonth": 102,
     "starsEndOfMonth": 9,
     "forksEndOfMonth": 1,
     "contributionsEndOfMonth": 6

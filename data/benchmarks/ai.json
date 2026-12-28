@@ -1347,5 +1347,428 @@
         ]
       }
     ]
+  },
+  {
+    "capturedAt": "2026-12-28T06:05:57.023Z",
+    "category": "AI",
+    "population": 6687,
+    "peers": [
+      {
+        "id": "GitHub.copilot-chat",
+        "displayName": "GitHub Copilot Chat",
+        "installs": 79859206,
+        "averageRating": 2.7285382747650146,
+        "ratingCount": 431,
+        "githubStars": 9922,
+        "githubRepo": "microsoft/vscode-copilot-chat",
+        "categories": [
+          "Programming Languages",
+          "Machine Learning",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-05-15T22:33:59.767Z"
+      },
+      {
+        "id": "GitHub.copilot",
+        "displayName": "GitHub Copilot",
+        "installs": 75090429,
+        "averageRating": 4.077212810516357,
+        "ratingCount": 1062,
+        "githubStars": null,
+        "categories": [
+          "Programming Languages",
+          "Machine Learning",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2025-10-24T17:25:13.55Z"
+      },
+      {
+        "id": "GitHub.vscode-pull-request-github",
+        "displayName": "GitHub Pull Requests",
+        "installs": 38082308,
+        "averageRating": 3.9395973682403564,
+        "ratingCount": 149,
+        "githubStars": 2651,
+        "githubRepo": "Microsoft/vscode-pull-request-github",
+        "categories": [
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-18T04:37:45.143Z"
+      },
+      {
+        "id": "anthropic.claude-code",
+        "displayName": "Claude Code for VS Code",
+        "installs": 33009573,
+        "averageRating": 3.715708017349243,
+        "ratingCount": 904,
+        "githubStars": null,
+        "categories": [
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-24T04:18:22.883Z"
+      },
+      {
+        "id": "openai.chatgpt",
+        "displayName": "Codex – OpenAI’s coding agent",
+        "installs": 18218495,
+        "averageRating": 2.6546547412872314,
+        "ratingCount": 999,
+        "githubStars": null,
+        "categories": [
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-23T03:23:28.533Z"
+      },
+      {
+        "id": "rangav.vscode-thunder-client",
+        "displayName": "Thunder Client",
+        "installs": 7793575,
+        "averageRating": 2.3320658206939697,
+        "ratingCount": 789,
+        "githubStars": 3716,
+        "githubRepo": "thunderclient/thunder-client-support",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Testing",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-20T08:44:48.883Z"
+      },
+      {
+        "id": "saoudrizwan.claude-dev",
+        "displayName": "Cline",
+        "installs": 6352143,
+        "averageRating": 3.9315476417541504,
+        "ratingCount": 336,
+        "githubStars": 72401,
+        "githubRepo": "cline/cline",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Education",
+          "Testing",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-16T21:11:29.65Z"
+      },
+      {
+        "id": "vmware.vscode-spring-boot",
+        "displayName": "Spring Boot Tools",
+        "installs": 6166959,
+        "averageRating": 5,
+        "ratingCount": 9,
+        "githubStars": 1012,
+        "githubRepo": "spring-projects/spring-tools",
+        "categories": [
+          "Programming Languages",
+          "Linters",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-26T00:59:36.643Z"
+      },
+      {
+        "id": "Google.geminicodeassist",
+        "displayName": "Gemini Code Assist",
+        "installs": 5957241,
+        "averageRating": 1.84994637966156,
+        "ratingCount": 933,
+        "githubStars": null,
+        "categories": [
+          "Programming Languages",
+          "Machine Learning",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-10T20:46:03.453Z"
+      },
+      {
+        "id": "SonarSource.sonarlint-vscode",
+        "displayName": "SonarQube for IDE",
+        "installs": 4861809,
+        "averageRating": 4.160583972930908,
+        "ratingCount": 137,
+        "githubStars": 630,
+        "githubRepo": "SonarSource/sonarlint-vscode",
+        "categories": [
+          "Programming Languages",
+          "Linters",
+          "Notebooks",
+          "Education",
+          "AI"
+        ],
+        "lastUpdated": "2026-12-21T15:39:13.737Z"
+      },
+      {
+        "id": "Continue.continue",
+        "displayName": "Continue - open-source AI code agent",
+        "installs": 4760164,
+        "averageRating": 3.130000114440918,
+        "ratingCount": 200,
+        "githubStars": 36748,
+        "githubRepo": "continuedev/continue",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Machine Learning",
+          "Education",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-06-19T00:47:34.92Z"
+      },
+      {
+        "id": "Codeium.codeium",
+        "displayName": "Windsurf Plugin (formerly Codeium): AI Coding Autocomplete and Chat for Python, JavaScript, TypeScript, and more",
+        "installs": 3977625,
+        "averageRating": 4.726222991943359,
+        "ratingCount": 1472,
+        "githubStars": null,
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Machine Learning",
+          "Education",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-08-21T15:40:55.957Z"
+      },
+      {
+        "id": "mongodb.mongodb-vscode",
+        "displayName": "MongoDB for VS Code",
+        "installs": 3285188,
+        "averageRating": 4.418604850769043,
+        "ratingCount": 43,
+        "githubStars": 361,
+        "githubRepo": "mongodb-js/vscode",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Data Science",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-15T16:53:52.753Z"
+      },
+      {
+        "id": "Blackboxapp.blackboxagent",
+        "displayName": "Blackbox Agent - Coding Copilot",
+        "installs": 2933597,
+        "averageRating": 4.351778507232666,
+        "ratingCount": 253,
+        "githubStars": null,
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Machine Learning",
+          "Education",
+          "AI"
+        ],
+        "lastUpdated": "2026-08-25T15:58:00.153Z"
+      },
+      {
+        "id": "DanielSanMedium.dscodegpt",
+        "displayName": "CodeGPT: AI Coding Agents & Chat",
+        "installs": 2585587,
+        "averageRating": 3.4277286529541016,
+        "ratingCount": 339,
+        "githubStars": 668,
+        "githubRepo": "JudiniLabs/code-gpt-docs",
+        "categories": [
+          "Programming Languages",
+          "Linters",
+          "Formatters",
+          "Data Science",
+          "Machine Learning",
+          "Education",
+          "Testing",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-28T01:21:31.153Z"
+      },
+      {
+        "id": "ms-azuretools.vscode-azure-github-copilot",
+        "displayName": "GitHub Copilot for Azure",
+        "installs": 2413275,
+        "averageRating": 3.769230842590332,
+        "ratingCount": 13,
+        "githubStars": 282,
+        "githubRepo": "microsoft/GitHub-Copilot-for-Azure",
+        "categories": [
+          "Azure",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-11-16T18:13:03.993Z"
+      },
+      {
+        "id": "RooVeterinaryInc.roo-cline",
+        "displayName": "Roo Code",
+        "installs": 2120774,
+        "averageRating": 4.666666507720947,
+        "ratingCount": 354,
+        "githubStars": 24215,
+        "githubRepo": "RooCodeInc/Roo-Code",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Education",
+          "Testing",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-11-01T17:55:23.423Z"
+      },
+      {
+        "id": "vscjava.migrate-java-to-azure",
+        "displayName": "GitHub Copilot modernization",
+        "installs": 2009356,
+        "averageRating": 1.8918918371200562,
+        "ratingCount": 37,
+        "githubStars": null,
+        "categories": [
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-07T12:59:43.96Z"
+      },
+      {
+        "id": "Shopify.ruby-lsp",
+        "displayName": "Ruby LSP",
+        "installs": 2000684,
+        "averageRating": 2.819672107696533,
+        "ratingCount": 61,
+        "githubStars": 2051,
+        "githubRepo": "Shopify/ruby-lsp",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Testing",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-15T19:56:43.467Z"
+      },
+      {
+        "id": "AmazonWebServices.amazon-q-vscode",
+        "displayName": "Amazon Q",
+        "installs": 1907635,
+        "averageRating": 3.9629628658294678,
+        "ratingCount": 54,
+        "githubStars": 67,
+        "githubRepo": "aws/amazon-q-vscode",
+        "categories": [
+          "Programming Languages",
+          "Machine Learning",
+          "Education",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-16T23:22:52.07Z"
+      },
+      {
+        "id": "kilocode.Kilo-Code",
+        "displayName": "Kilo Code: AI Coding Agent and Copilot",
+        "installs": 1857358,
+        "averageRating": 3.8689956665039062,
+        "ratingCount": 229,
+        "githubStars": 28423,
+        "githubRepo": "Kilo-Org/kilocode",
+        "categories": [
+          "Programming Languages",
+          "Snippets",
+          "Education",
+          "Testing",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-23T19:50:39.34Z"
+      },
+      {
+        "id": "ms-azuretools.vscode-azure-mcp-server",
+        "displayName": "Azure MCP Server",
+        "installs": 1856955,
+        "averageRating": 4,
+        "ratingCount": 8,
+        "githubStars": 3960,
+        "githubRepo": "microsoft/mcp",
+        "categories": [
+          "Extension Packs",
+          "Azure",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-17T02:55:58.477Z"
+      },
+      {
+        "id": "ms-windows-ai-studio.windows-ai-studio",
+        "displayName": "Foundry Toolkit for VS Code",
+        "installs": 1665675,
+        "averageRating": 3.9473683834075928,
+        "ratingCount": 19,
+        "githubStars": 2062,
+        "githubRepo": "Microsoft/windows-ai-studio",
+        "categories": [
+          "Azure",
+          "Data Science",
+          "Machine Learning",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-23T06:39:38.68Z"
+      },
+      {
+        "id": "WallabyJs.console-ninja",
+        "displayName": "Console Ninja",
+        "installs": 1518385,
+        "averageRating": 2.882978677749634,
+        "ratingCount": 94,
+        "githubStars": null,
+        "categories": [
+          "Debuggers",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-24T04:04:28.297Z"
+      },
+      {
+        "id": "Google.google-antigravity",
+        "displayName": "Google Antigravity",
+        "installs": 1494052,
+        "averageRating": 3.144444465637207,
+        "ratingCount": 180,
+        "githubStars": null,
+        "categories": [
+          "Programming Languages",
+          "Machine Learning",
+          "AI",
+          "Chat"
+        ],
+        "lastUpdated": "2026-12-03T20:37:32.537Z"
+      },
+      {
+        "id": "Veverke.chatwizard",
+        "displayName": "Chat Wizard — AI Chat History Manager",
+        "installs": 486,
+        "averageRating": 5,
+        "ratingCount": 1,
+        "githubStars": 9,
+        "githubRepo": "Veverke/chatwizard",
+        "categories": [
+          "AI",
+          "Chat"
+        ]
+      }
+    ]
   }
 ]

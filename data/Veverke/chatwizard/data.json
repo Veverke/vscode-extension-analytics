@@ -19696,5 +19696,32 @@
       },
       "contributors": 2
     }
+  },
+  {
+    "ts": "2026-12-30T00:12:56.446Z",
+    "marketplace": {
+      "installs": 491,
+      "updates": 571,
+      "averageRating": 5,
+      "ratingCount": 1,
+      "trendingWeekly": 2.4489795918367347,
+      "trendingMonthly": 8.775510204081632
+    },
+    "openVsx": {
+      "downloads": 6747,
+      "averageRating": null,
+      "ratingCount": 0
+    },
+    "github": {
+      "stars": 9,
+      "forks": 1,
+      "contributions": 4,
+      "contributionsBreakdown": {
+        "commits": 0,
+        "issues": 3,
+        "prs": 1,
+        "reviews": 0
+      }
+    }
   }
 ]
